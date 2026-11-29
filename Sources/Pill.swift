@@ -420,60 +420,121 @@ struct Held: View {
         .padding(.horizontal, 16)
     }
 
+    /// Arc's shape, in Lun's greys: where you are and the arrows round it,
+    /// the four things done most as tiles under the thumb, then the rest
+    /// in one quiet group, and Close Tab on its own.
     private var rows: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                arrow("chevron.left", enabled: tab.canGoBack, list: tab.web.backForwardList.backList.reversed()) { tab.back() }
-                arrow("chevron.right", enabled: tab.canGoForward, list: tab.web.backForwardList.forwardList) { tab.forward() }
+        VStack(spacing: 10) {
+            here
+            HStack(spacing: 8) {
+                tile("doc.plaintext", tab.reading ? "Leave Reader" : "Reader", on: tab.reading) { browser.read(tab) }
+                tile("text.magnifyingglass", "Find") { browser.find(tab) }
+                tile("link", "Copy", enabled: !tab.isBlank) { browser.copyAddress(tab) }
+                tile("square.and.arrow.up", "Share") { browser.share(tab) }
             }
-            Rectangle().fill(Palette.hairline).frame(height: 1)
-            HStack(spacing: 0) {
-                half("doc.on.doc", "Copy address", enabled: !tab.isBlank) { browser.copyAddress(tab) }
-                Rectangle().fill(Palette.hairline).frame(width: 1, height: 26)
-                half("doc.on.clipboard", "Paste and go", enabled: UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs) {
-                    browser.pasteAndGo()
+            VStack(spacing: 0) {
+                if !tab.isBlank {
+                    sizes
+                    line
+                }
+                item("doc.on.clipboard", "Paste and go",
+                     enabled: UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs) { browser.pasteAndGo() }
+                if !tab.isBlank {
+                    line
+                    item("eye.slash", "Hide Elements") { browser.zap(tab) }
+                    line
+                    item("slider.horizontal.3", "This site") { browser.siteSheet = true }
+                }
+                line
+                item(tab.pin != nil ? "pin.slash" : "pin", tab.pin != nil ? "Unpin" : "Pin") { browser.pin(tab) }
+                if browser.roomy, !Prefs.shared.sidebar {
+                    line
+                    item("sidebar.left", "Show Sidebar") { Prefs.shared.sidebar = true }
                 }
             }
-            line
-            if !tab.isBlank {
-                sizes
-                line
-            }
-            item(tab.loading ? "xmark" : "arrow.clockwise", tab.loading ? "Stop" : "Reload") {
-                tab.loading ? tab.stop() : tab.reload()
-            }
-            line
-            item("square.and.arrow.up", "Share") { browser.share(tab) }
-            line
-            item("text.magnifyingglass", "Find on page") { browser.find(tab) }
-            line
-            item("doc.plaintext", tab.reading ? "Leave Reader" : "Reader") { browser.read(tab) }
-            if !tab.isBlank {
-                line
-                item("eye.slash", "Hide Elements") { browser.zap(tab) }
-                line
-                item("slider.horizontal.3", "This site") { browser.siteSheet = true }
-            }
-            line
-            item(tab.pin != nil ? "pin.slash" : "pin", tab.pin != nil ? "Unpin" : "Pin") { browser.pin(tab) }
+            .background(Palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            item("xmark", "Close Tab") { browser.close(tab) }
+                .background(Palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .padding(12)
+    }
+
+    /// Back and forward either side of the site's name, Bookmarks and
+    /// Reload at the other end: one capsule, as the address is.
+    private var here: some View {
+        HStack(spacing: 0) {
+            arrow("chevron.left", enabled: tab.canGoBack, list: tab.web.backForwardList.backList.reversed()) { tab.back() }
+            arrow("chevron.right", enabled: tab.canGoForward, list: tab.web.backForwardList.forwardList) { tab.forward() }
+            Text(tab.isBlank ? String(localized: "New tab") : (tab.address.map { Address.host($0) } ?? tab.title))
+                .font(.scaled(15, weight: .medium))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: .infinity)
             if let url = tab.address, !tab.isPrivate {
-                line
-                if bookmarks.contains(url) {
-                    item("book.fill", "In Bookmarks") { browser.showingBookmarks = true }
-                } else {
-                    item("book", "Add to Bookmarks") {
+                let kept = bookmarks.contains(url)
+                round(kept ? "book.fill" : "book", kept ? "In Bookmarks" : "Add to Bookmarks") {
+                    if kept {
+                        browser.showingBookmarks = true
+                    } else {
                         Bookmarks.shared.add(url, title: tab.title)
                         browser.say(String(localized: "Added to Bookmarks"))
                     }
                 }
             }
-            if browser.roomy, !Prefs.shared.sidebar {
-                line
-                item("sidebar.left", "Show Sidebar") { Prefs.shared.sidebar = true }
+            round(tab.loading ? "xmark" : "arrow.clockwise", tab.loading ? "Stop" : "Reload") {
+                tab.loading ? tab.stop() : tab.reload()
             }
-            line
-            item("xmark", "Close Tab") { browser.close(tab) }
         }
+        .padding(.horizontal, 4)
+        .background(Palette.ink.opacity(0.05), in: Capsule())
+    }
+
+    /// One of the small round buttons in the address capsule.
+    private func round(_ symbol: String, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button {
+            Feel.tick()
+            action()
+            done()
+        } label: {
+            Image(systemName: symbol)
+                .font(.scaled(16, weight: .medium))
+                .foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(title))
+    }
+
+    /// A square under the thumb: the symbol large, its word below.
+    private func tile(_ symbol: String, _ title: LocalizedStringKey, enabled: Bool = true, on: Bool = false,
+                      action: @escaping () -> Void) -> some View {
+        Button {
+            Feel.tick()
+            action()
+            done()
+        } label: {
+            VStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.scaled(21))
+                    .frame(height: 26)
+                Text(title)
+                    .font(.scaled(12, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(enabled ? (on ? Palette.ground : Palette.ink) : Palette.off)
+            .frame(maxWidth: .infinity)
+            .frame(height: 78)
+            .background(on ? Palette.ink : Palette.ink.opacity(0.05),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(Squeezed())
+        .disabled(!enabled)
     }
 
     private var line: some View {
@@ -525,8 +586,8 @@ struct Held: View {
             Image(systemName: name)
                 .font(.scaled(17, weight: .medium))
                 .foregroundStyle(enabled ? Palette.ink : Palette.off)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
+                .frame(width: 44)
+                .frame(height: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -543,26 +604,7 @@ struct Held: View {
         }
     }
 
-    private func half(_ symbol: String, _ title: LocalizedStringKey, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            Feel.tick()
-            action()
-            done()
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: symbol).font(.scaled(14))
-                Text(title).font(.scaled(14.5)).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(enabled ? Palette.ink : Palette.off)
-            .frame(maxWidth: .infinity)
-            .frame(height: 46)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(Pressed())
-        .disabled(!enabled)
-    }
-
-    private func item(_ symbol: String, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    private func item(_ symbol: String, _ title: LocalizedStringKey, enabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button {
             Feel.tick()
             action()
@@ -575,12 +617,13 @@ struct Held: View {
                 Text(title).font(.scaled(16))
                 Spacer()
             }
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(enabled ? Palette.ink : Palette.off)
             .padding(.horizontal, 18)
             .frame(height: 46)
             .contentShape(Rectangle())
         }
         .buttonStyle(Pressed())
+        .disabled(!enabled)
     }
 }
 
@@ -590,6 +633,16 @@ struct Pressed: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(configuration.isPressed ? Palette.hover : Color.clear)
+    }
+}
+
+/// A tile that gives a little under the finger, as Arc's do.
+struct Squeezed: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(Motion.quick, value: configuration.isPressed)
     }
 }
 
