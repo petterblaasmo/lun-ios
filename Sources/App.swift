@@ -404,7 +404,7 @@ struct ContentView: View {
                 askingDefault = false
             }
             // Room to grow into with the largest text sizes.
-            .presentationDetents([.height(480), .large])
+            .presentationDetents([.height(DefaultAskView.height), .large])
             .presentationCornerRadius(32)
             .onAppear {
                 // Asked once, whichever way it is put away: a swipe down too.

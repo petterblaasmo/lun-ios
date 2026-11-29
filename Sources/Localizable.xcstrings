@@ -230,7 +230,7 @@
         }
       }
     },
-    "Make Lun your default browser, and links you tap in Mail, Messages and other apps open here. In Settings, choose Lun under Browser App.": {
+    "Links you tap in other apps open here. In Settings, choose Lun under Browser App.": {
       "localizations": {
         "fr": {
           "stringUnit": {
