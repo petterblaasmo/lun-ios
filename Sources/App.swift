@@ -442,6 +442,14 @@ struct ContentView: View {
             if UserDefaults.standard.bool(forKey: "tabs") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 4) { browser.showingTabs = true }
             }
+            // `-hold YES` opens the page's menu, `-type YES` the field: for
+            // pictures of them, taken the same way each time.
+            if UserDefaults.standard.bool(forKey: "hold") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { withAnimation(Motion.settle) { browser.holding = true } }
+            }
+            if UserDefaults.standard.bool(forKey: "type") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { browser.newTab() }
+            }
             if UserDefaults.standard.bool(forKey: "settings") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { browser.settings = true }
             }
