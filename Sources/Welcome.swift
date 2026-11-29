@@ -36,15 +36,17 @@ struct Welcome: View {
                     VStack(spacing: 22) {
                         Spacer()
                         Image(systemName: step.symbol)
-                            .font(.scaled(44, weight: .light))
+                            .font(.scaled(50, weight: .light))
                             .foregroundStyle(Palette.ink)
-                            .frame(width: 120, height: 120)
-                            .glass(Circle(), else: Palette.wash)
+                            .frame(width: 136, height: 136)
+                            .glass(Circle(), else: Palette.ground.opacity(0.6))
+                            .padding(.bottom, 6)
                         Text(step.title)
-                            .font(.scaled(26, weight: .semibold))
+                            .font(.scaled(34, weight: .bold))
+                            .kerning(-0.4)
                             .foregroundStyle(Palette.ink)
                         Text(step.words)
-                            .font(.scaled(16))
+                            .font(.scaled(17))
                             .foregroundStyle(Palette.muted)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 36)
@@ -66,16 +68,17 @@ struct Welcome: View {
                 }
             } label: {
                 Text(page < steps.count - 1 ? LocalizedStringKey("Next") : LocalizedStringKey("Start browsing"))
-                    .font(.scaled(16, weight: .medium))
-                    .foregroundStyle(Palette.ink)
+                    .font(.scaled(17, weight: .semibold))
+                    .foregroundStyle(Palette.ground)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .glass(Capsule(), interactive: true, else: Palette.wash)
+                    .frame(height: 54)
+                    // Lun's filled button: ink on ground, the one thing to do.
+                    .background(Palette.ink, in: Capsule())
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
         }
-        .background(Palette.ground.ignoresSafeArea())
+        .background(Aura().ignoresSafeArea())
     }
 }
