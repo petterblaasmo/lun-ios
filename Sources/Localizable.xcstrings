@@ -1570,6 +1570,16 @@
         }
       }
     },
+    "This site can't be found. Trying again…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site est introuvable. Nouvel essai…"
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "fr": {

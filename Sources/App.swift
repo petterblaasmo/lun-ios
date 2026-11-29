@@ -36,6 +36,8 @@ struct SearchApp: App {
             if now == .active {
                 browser.askToUnlock()
                 Sync.shared.refresh()
+                // A site that couldn't be found while Lun was away is tried now.
+                browser.active?.dnsRetry.shown()
             }
         }
     }
