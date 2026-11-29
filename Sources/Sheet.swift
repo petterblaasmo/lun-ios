@@ -130,8 +130,9 @@ struct Sheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // A screen of its own, not a sheet: the ground comes up quickly, so
-        // the page shrinking into its card does so on it.
-        .background(Palette.ground.opacity(Double(min(1, shown * 1.8))).ignoresSafeArea())
+        // the page shrinking into its card does so on it. Lun's own room, so
+        // the aura rather than a page's white.
+        .background(Aura().opacity(Double(min(1, shown * 1.8))).ignoresSafeArea())
     }
 
     @ViewBuilder private var chromeLayer: some View {
@@ -666,7 +667,8 @@ struct Sheet: View {
             Color.clear.frame(height: 10 + Metrics.pill + 8)
         }
         .frame(maxWidth: .infinity)
-        .background(Palette.ground.ignoresSafeArea(edges: .bottom))
+        // Its part of the aura behind the cards: one ground, no stripe.
+        .onAura()
         .contentShape(Rectangle())
     }
 

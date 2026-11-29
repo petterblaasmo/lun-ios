@@ -24,6 +24,80 @@ enum Palette {
     }
 }
 
+/// Lun's warm ground with colour in it, for the places that are Lun's own
+/// rather than a page's: the tabs, a new tab, the veil under the field. The
+/// Mac's space gradients and Arc's themes in one quiet look: the paper of the
+/// icon and the site, lit warm at the top and rosy at the foot.
+///
+/// The colours are the Mac's swatches (SpaceGradient.swatches there: one
+/// lightness and chroma, so none shouts over the next), each let into the
+/// ground by a share small enough that ink and muted still read as they do
+/// on the plain ground. Dark lets in a little less: the same share on near
+/// black reads as more colour.
+struct Aura: View {
+    @Environment(\.colorScheme) private var scheme
+
+    private static let amber = (0.777, 0.589, 0.069)
+    private static let orange = (0.877, 0.518, 0.245)
+    private static let pink = (0.881, 0.465, 0.638)
+    private static let magenta = (0.810, 0.487, 0.782)
+    private static let violet = (0.675, 0.536, 0.910)
+
+    /// Where each of the nine colours sits: a grid, its middle pulled up and
+    /// to the right so the light falls unevenly, as it would.
+    private static let points: [SIMD2<Float>] = [
+        [0, 0], [0.5, 0], [1, 0],
+        [0, 0.5], [0.62, 0.42], [1, 0.5],
+        [0, 1], [0.5, 1], [1, 1],
+    ]
+
+    /// Each swatch and the share of it let into the ground, row by row.
+    private static let mix: [((Double, Double, Double), Double)] = [
+        (amber, 0.30), (orange, 0.16), (orange, 0.04),
+        (orange, 0.10), (pink, 0.12), (violet, 0.14),
+        (pink, 0.22), (magenta, 0.26), (violet, 0.30),
+    ]
+
+    static func colours(dark: Bool) -> [Color] {
+        // The site's paper in light, Palette.ground in dark.
+        let ground = dark ? (0.11, 0.11, 0.11) : (0.992, 0.988, 0.980)
+        let scale = dark ? 0.75 : 1
+        return mix.map { swatch, share in
+            // Amber on near black reads as olive: orange there instead.
+            let swatch = dark && swatch == amber ? orange : swatch
+            let s = share * scale
+            return Color(.sRGB,
+                         red: ground.0 + (swatch.0 - ground.0) * s,
+                         green: ground.1 + (swatch.1 - ground.1) * s,
+                         blue: ground.2 + (swatch.2 - ground.2) * s)
+        }
+    }
+
+    var body: some View {
+        MeshGradient(width: 3, height: 3, points: Self.points, colors: Self.colours(dark: scheme == .dark))
+    }
+}
+
+extension View {
+    /// The aura behind this view, as its part of the one across the whole
+    /// screen: a band laid over the aura (the pins at the foot of the tabs)
+    /// then carries its colours on instead of standing out as a stripe.
+    func onAura() -> some View {
+        background {
+            GeometryReader { geo in
+                let at = geo.frame(in: .global)
+                let screen = UIApplication.shared.connectedScenes
+                    .compactMap { ($0 as? UIWindowScene)?.screen.bounds.size }.first ?? geo.size
+                Aura()
+                    .frame(width: screen.width, height: screen.height)
+                    .offset(x: -at.minX, y: -at.minY)
+            }
+            .clipped()
+            .ignoresSafeArea()
+        }
+    }
+}
+
 /// The Mac's three curves, and the one way a gesture hands its speed to them.
 enum Motion {
     /// Things that move between two places.

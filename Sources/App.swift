@@ -130,7 +130,9 @@ struct ContentView: View {
                 // The dim, the pill and the field are always there, shown and
                 // hidden by opacity rather than put in and taken out: a view
                 // taken out mid-change was leaving in one frame.
-                Palette.ground.opacity(0.74)
+                // The aura, not white: the page shows through it warmed,
+                // and a new tab's aura under it stays the same aura.
+                Aura().opacity(0.82)
                     .ignoresSafeArea()
                     .onTapGesture { browser.dismiss() }
                     .opacity(browser.editing ? 1 : 0)
