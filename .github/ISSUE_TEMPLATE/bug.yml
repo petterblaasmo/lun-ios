@@ -1,0 +1,29 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Lun version
+      description: From Settings, at the foot.
+      placeholder: 0.1.0 (2)
+    validations:
+      required: true
+  - type: input
+    id: ios
+    attributes:
+      label: iPhone and iOS version
+      placeholder: iPhone 17, iOS 26.5
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A picture or a screen recording helps. Leave out anything private.
