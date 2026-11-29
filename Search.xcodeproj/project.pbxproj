@@ -5,7 +5,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		7E570000000000000000A004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D628296EA6BD57128CD1B32B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 61CCE653B4C5566480A0A709;
+			remoteInfo = Search;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		7E570000000000000000A002 /* LunTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LunTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		464120BE58E35723ABFE6B9A /* Lun.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lun.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -30,10 +41,22 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
+		7E570000000000000000A003 /* LunTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = LunTests;
+			path = Tests/LunTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		263F653419F1526CB3F173B3 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E570000000000000000A007 = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = ();
@@ -46,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				9D9985A0A3FF5809917E9079 /* Sources */,
+				7E570000000000000000A003 /* LunTests */,
 				D9A9174B6FD550C69B4C0878 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				464120BE58E35723ABFE6B9A /* Lun.app */,
+				7E570000000000000000A002 /* LunTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -79,6 +104,26 @@
 			productReference = 464120BE58E35723ABFE6B9A /* Lun.app */;
 			productType = "com.apple.product-type.application";
 		};
+		7E570000000000000000A001 /* LunTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E570000000000000000A009;
+			buildPhases = (
+				7E570000000000000000A006,
+				7E570000000000000000A007,
+				7E570000000000000000A008,
+			);
+			buildRules = ();
+			dependencies = (
+				7E570000000000000000A005 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E570000000000000000A003 /* LunTests */,
+			);
+			name = LunTests;
+			productName = LunTests;
+			productReference = 7E570000000000000000A002 /* LunTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -88,6 +133,11 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7E570000000000000000A001 = {
+						TestTargetID = 61CCE653B4C5566480A0A709;
+					};
+				};
 			};
 			buildConfigurationList = 18289A0F72055E03BE28017A;
 			preferredProjectObjectVersion = 77;
@@ -100,12 +150,19 @@
 			projectRoot = "";
 			targets = (
 				61CCE653B4C5566480A0A709 /* Search */,
+				7E570000000000000000A001 /* LunTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		B986D822225D524AA98CED23 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E570000000000000000A008 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = ();
@@ -120,7 +177,21 @@
 			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E570000000000000000A006 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7E570000000000000000A005 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 61CCE653B4C5566480A0A709 /* Search */;
+			targetProxy = 7E570000000000000000A004 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7F472F4B98C55A0B89F4AECC /* Debug */ = {
@@ -162,6 +233,7 @@
 				CODE_SIGN_ENTITLEMENTS = Sources/Search.entitlements;
 				DEVELOPMENT_TEAM = VQL4SPXAL3;
 				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Sources/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -204,6 +276,40 @@
 			};
 			name = Release;
 		};
+		7E570000000000000000A00A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VQL4SPXAL3;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunbrowser.lun.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lun.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lun";
+			};
+			name = Debug;
+		};
+		7E570000000000000000A00B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VQL4SPXAL3;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunbrowser.lun.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lun.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lun";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -221,6 +327,15 @@
 			buildConfigurations = (
 				B791DC27AC725EFD9F0DCF89 /* Debug */,
 				07F725DF4EE75AE5BA12B6C3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E570000000000000000A009 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E570000000000000000A00A /* Debug */,
+				7E570000000000000000A00B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
