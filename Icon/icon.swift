@@ -54,21 +54,22 @@ func markPath(in plate: NSRect) -> CGPath {
 
 /// One look: the plate's colour and the mark's.
 func draw(plate: NSColor, mark: NSColor, pixels: Int) -> Data? {
-    let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
-        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-        colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
-    )!
-    rep.size = NSSize(width: pixels, height: pixels)
+    // No alpha in the file: the App Store refuses an app icon whose picture
+    // has an alpha channel, even one that is opaque everywhere.
+    guard let context = CGContext(
+        data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+    ) else { return nil }
     NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
     let square = NSRect(x: 0, y: 0, width: pixels, height: pixels)
     plate.setFill()
     square.fill()
     mark.setFill()
     NSBezierPath(cgPath: markPath(in: square)).fill()
     NSGraphicsContext.restoreGraphicsState()
-    return rep.representation(using: .png, properties: [:])
+    guard let image = context.makeImage() else { return nil }
+    return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
 }
 
 let white = NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
