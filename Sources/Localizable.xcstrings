@@ -230,6 +230,16 @@
         }
       }
     },
+    "Make Lun your default browser, and links you tap in Mail, Messages and other apps open here. In Settings, choose Lun under Browser App.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites de Lun votre navigateur par défaut: les liens touchés dans Mail, Messages et les autres apps s'ouvrent ici. Dans Réglages, choisissez Lun comme navigateur."
+          }
+        }
+      }
+    },
     "No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.": {
       "localizations": {
         "fr": {
@@ -860,6 +870,16 @@
         }
       }
     },
+    "Not now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        }
+      }
+    },
     "Not secure": {
       "localizations": {
         "fr": {
@@ -990,12 +1010,32 @@
         }
       }
     },
+    "Open Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages"
+          }
+        }
+      }
+    },
     "Open in New Tab": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir dans un nouvel onglet"
+          }
+        }
+      }
+    },
+    "Open links in Lun": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les liens dans Lun"
           }
         }
       }
