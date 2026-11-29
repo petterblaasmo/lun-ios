@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Web site URL</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>http</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Secure web site URL</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>https</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>com.officecommun.search.browsing</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>A site you open asks for the camera, for a video call or a photo. Search asks you first, every time unless you choose otherwise in This site.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>A site you open asks for the microphone, for a call or a voice message. Search asks you first, every time unless you choose otherwise in This site.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>A site you open asks where you are, for a map or a nearby shop. It is passed to that site only, never kept by Search.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>To save a picture from a page to your photos, when you choose Save to Photos.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Locked private tabs open with Face ID.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+</dict>
+</plist>
