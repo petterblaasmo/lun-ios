@@ -31,11 +31,15 @@ struct SearchApp: App {
             if now == .active { prefs.look.apply() }
             if now == .background {
                 browser.rest()
+                // After the tabs are offered: a removal is stamped by then.
+                Sync.shared.flush()
                 browser.lock()
             }
             if now == .active {
                 browser.askToUnlock()
                 Sync.shared.refresh()
+                // A site that couldn't be found while Lun was away is tried now.
+                browser.active?.dnsRetry.shown()
             }
         }
     }

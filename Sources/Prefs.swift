@@ -3,7 +3,8 @@ import WebKit
 
 // The few things a person can change, kept in the app's own defaults. Each
 // one says what it does in Settings. What most people want is on from the
-// start (sync, Handoff, suggestions, locked private tabs); the rest waits.
+// start (Handoff, suggestions, locked private tabs); the rest waits, and
+// for now sync with it (SyncDefault.asksFirst).
 
 enum Look: String, CaseIterable, Identifiable {
     case system, light, dark
@@ -107,6 +108,12 @@ final class Prefs: ObservableObject {
         didSet { Shield.shared.enabled = shield }
     }
 
+    /// A site's cookie pop-up answered No (see Autoconsent.swift). Off
+    /// unless turned on.
+    @Published var refusesCookieBanners: Bool {
+        didSet { Autoconsent.on = refusesCookieBanners }
+    }
+
     /// Offer the page on screen to one's own Mac, and take up the Mac's.
     /// On unless turned off: it's Apple's own, between one's own devices.
     @Published var handoff: Bool {
@@ -140,13 +147,18 @@ final class Prefs: ObservableObject {
     }
 
     /// Tabs, pins, bookmarks and these settings through one's own iCloud.
-    /// On unless turned off: what people ask for, and nothing leaves their
-    /// own iCloud, end to end encrypted.
-    @Published var sync: Bool {
-        didSet {
-            store.set(sync, forKey: "sync")
-            sync ? Sync.shared.start() : Sync.shared.stop()
-        }
+    /// Off until its switch is turned on, for now (SyncDefault.asksFirst);
+    /// nothing leaves their own iCloud, end to end encrypted. Changed by
+    /// `turnSync` alone, so it never goes on without the line that says
+    /// somebody turned it on here.
+    @Published private(set) var sync: Bool
+
+    /// The switch in Settings. Nothing else turns it on; off is also what
+    /// deleting Lun's data from iCloud does, here or on another device.
+    func turnSync(_ on: Bool) {
+        sync = on
+        SyncDefault.write(on, to: store)
+        on ? Sync.shared.start() : Sync.shared.stop()
     }
 
     /// Every tab as a card with a picture of its page (on), or as one line
@@ -192,6 +204,7 @@ final class Prefs: ObservableObject {
         engine = store.string(forKey: "search.engine").flatMap(Engine.init) ?? Engine.standard
         customEngine = store.string(forKey: "search.custom") ?? ""
         shield = Shield.shared.enabled
+        refusesCookieBanners = Autoconsent.on
         handoff = store.object(forKey: "handoff") as? Bool ?? true
         autoClose = store.string(forKey: "tabs.autoclose").flatMap(AutoClose.init) ?? .never
         lockPrivate = store.object(forKey: "private.lock") as? Bool ?? true
@@ -199,7 +212,7 @@ final class Prefs: ObservableObject {
         startOften = store.object(forKey: "start.often") as? Bool ?? true
         engineSuggestions = store.object(forKey: "search.suggest") as? Bool ?? true
         welcomed = store.bool(forKey: "welcomed")
-        sync = store.object(forKey: "sync") as? Bool ?? true
+        sync = SyncDefault.on(store)
         syncSpace = store.string(forKey: "sync.space")
         syncPins = store.object(forKey: "sync.pins") as? Bool ?? true
         tabCards = store.object(forKey: "tabs.cards") as? Bool ?? true

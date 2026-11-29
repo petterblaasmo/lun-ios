@@ -9,6 +9,13 @@ are offered it (the Mac's What's New). Either way it's switched in
 Settings ("Sync with iCloud"). A device that has it off simply doesn't
 take part.
 
+For now (29 Nov 2026) neither starts it by itself: the iPhone, like the
+Mac, starts it only where somebody turned the switch on. A new iPhone
+install has it off, a `sync` line left on by a build from before or given
+as a launch argument is not taken up, and the welcome says where the
+switch is (`SyncDefault.asksFirst`). Until two devices have been tried
+against iCloud.
+
 ## Where
 
 - CloudKit container `iCloud.com.lunbrowser.lun`, the **private**

@@ -59,6 +59,23 @@ final class History: ObservableObject {
         save()
     }
 
+    /// An address typed that the site answered from another one, twitter.com
+    /// from x.com, is a place too, as Chrome keeps it: otherwise only the
+    /// site it went to was ever here, and "tw" never became twitter.com
+    /// again. Only soon after it was typed, while the page that came in is
+    /// still the one it asked for.
+    static func keeps(typed: URL, for landed: URL, after seconds: TimeInterval) -> Bool {
+        guard typed.scheme?.hasPrefix("http") == true, seconds < 30 else { return false }
+        return Address.host(typed).lowercased() != Address.host(landed).lowercased()
+    }
+
+    /// Whether you have been to the site, any page of it: an address typed
+    /// to it that can't be found is worth another go (DNSRetry).
+    func visited(site host: String) -> Bool {
+        let host = host.lowercased()
+        return visits[host.hasPrefix("www.") ? String(host.dropFirst(4)) : host] != nil
+    }
+
     func suggestions(for typed: String, limit: Int = 3) -> [Suggestion] {
         let needle = strip(typed)
         // An empty field proposes nothing.

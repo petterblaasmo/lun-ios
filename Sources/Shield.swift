@@ -52,11 +52,13 @@ final class Shield: ObservableObject {
     /// for the whole page rather than for the second half of it.
     func tune(_ controller: WKUserContentController, for host: String?) {
         let on = enabled && !isPaused(on: host)
-        // A tab's user scripts are put back whole: the link callout, YouTube's,
-        // and (Browser.armHiding) what is hidden on the site.
+        // A tab's user scripts are put back whole: the link callout, the
+        // cookie banners' (whatever this switch says), YouTube's, and
+        // (Browser.armHiding) what is hidden on the site.
         let site = host.map { $0.hasPrefix("www.") ? String($0.dropFirst(4)) : $0 }
         controller.removeAllUserScripts()
         controller.addUserScript(Web.callout)
+        Autoconsent.arm(controller)
         if on { YouTubeAds.scripts(for: site).forEach(controller.addUserScript) }
         guard let list else { return }
         controller.remove(list)
@@ -200,6 +202,7 @@ final class Shield: ObservableObject {
         for controller in controllers {
             controller.removeAllUserScripts()
             controller.addUserScript(Web.callout)
+            Autoconsent.arm(controller)
             if enabled { YouTubeAds.scripts(for: nil).forEach(controller.addUserScript) }
             controller.remove(list)
             if enabled { controller.add(list) }

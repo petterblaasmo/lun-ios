@@ -69,7 +69,16 @@ struct Settings: View {
                 }
 
                 Section {
-                    Toggle("Sync with iCloud", isOn: $prefs.sync).tint(.green)
+                    Toggle("Refuse cookie banners", isOn: $prefs.refusesCookieBanners).tint(.green)
+                } footer: {
+                    Text("A site's cookie pop-up is answered No and closed, usually before you see it.")
+                }
+
+                Section {
+                    Toggle("Sync with iCloud", isOn: Binding(
+                        get: { prefs.sync },
+                        set: { prefs.turnSync($0) }
+                    )).tint(.green)
                     if prefs.sync {
                         Toggle("Pins from the Mac", isOn: Binding(
                             get: { prefs.syncPins },
@@ -148,7 +157,7 @@ struct Settings: View {
                 isPresented: $askingErase, titleVisibility: .visible
             ) {
                 Button("Delete from iCloud", role: .destructive) {
-                    prefs.sync = false
+                    prefs.turnSync(false)
                     sync.erase()
                     browser.say(String(localized: "Deleted from iCloud"))
                 }

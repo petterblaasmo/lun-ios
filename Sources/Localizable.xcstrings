@@ -40,6 +40,16 @@
     "A": {
       "shouldTranslate": false
     },
+    "A site's cookie pop-up is answered No and closed, usually before you see it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bandeau de cookies d'un site reçoit un non et se ferme, le plus souvent avant que vous le voyiez."
+          }
+        }
+      }
+    },
     "Add this page": {
       "localizations": {
         "fr": {
@@ -1090,6 +1100,16 @@
         }
       }
     },
+    "Refuse cookie banners": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser les bandeaux de cookies"
+          }
+        }
+      }
+    },
     "Reload": {
       "localizations": {
         "fr": {
@@ -1570,6 +1590,16 @@
         }
       }
     },
+    "This site can't be found. Trying again…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site est introuvable. Nouvel essai…"
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "fr": {
@@ -1736,6 +1766,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre iCloud est plein."
+          }
+        }
+      }
+    },
+    "Your open tabs, pins and bookmarks can follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
           }
         }
       }

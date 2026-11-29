@@ -118,11 +118,16 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         let reason: String
     }
     @Published var failure: Failure?
+    /// Tries at a page that failed on its lookup (DNSRetry.swift).
+    private(set) lazy var dnsRetry = DNSRetry(tab: self)
 
     /// The page's text size, 1 for the site's own.
     @Published var textZoom: Double = 1
     /// When it was last the one in front, for closing tabs left alone.
     var seen = Date()
+    /// The tab whose page opened this one (a link asking for a new window,
+    /// a sign-in window). Only such a tab is its page's to close.
+    var opener: Tab.ID?
 
     /// Told how the page scrolls, while a finger is on it or it is coasting.
     var scrolled: ((Scrolled) -> Void)?
@@ -187,6 +192,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         web.scrollView.delegate = self
         web.isFindInteractionEnabled = true
         Shield.shared.protect(web.configuration.userContentController)
+        Autoconsent.attend(web.configuration.userContentController)
         // Pull the page down past its top to load it again: our own, not
         // UIRefreshControl, which changes the scroll view's insets and
         // left the page under the clock once it was done.
@@ -502,6 +508,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     }
 
     func close() {
+        dnsRetry.stop()
         Snapshots.remove(key)
         watch = []
         scrolled = nil
