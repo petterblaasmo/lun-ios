@@ -1037,6 +1037,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // opener's store, which WebKit has already put in the configuration.
         let opener = tabs.first { $0.web === webView }
         let tab = Tab(configuration: configuration, isPrivate: opener?.isPrivate ?? false)
+        // A page opened it, a peeked one too: its page may close it again
+        // (see webViewDidClose).
+        tab.opener = opener?.id ?? peek.flatMap { $0.tab.web === webView ? $0.tab.id : nil }
         active?.capture()
         // Next to the tab it came from, as a link opened from the menu is.
         prepare(tab)
@@ -1076,10 +1079,29 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         return labels.suffix(keep).joined(separator: ".")
     }
 
-    /// A page closing the window it opened.
+    /// A page asking to close itself: a sign-in window, once done.
     func webViewDidClose(_ webView: WKWebView) {
-        guard let tab = tabs.first(where: { $0.web === webView }) else { return }
+        guard let tab = tabs.first(where: { $0.web === webView }),
+              Browser.pageMayClose(openedByPage: tab.opener != nil, pinned: tab.pin != nil)
+        else { return }
+        // Back on the page that opened it, where the sign-in was started,
+        // not on the tab that happens to come after it.
+        if activeID == tab.id, let home = tabs.first(where: { $0.id == tab.opener }) {
+            home.seen = Date()
+            activeID = home.id
+        }
         close(tab)
+    }
+
+    /// Whether a page's own close() takes its tab away. A tab you opened
+    /// yourself is not the page's to close: WebKit lets a page close any tab
+    /// whose history is one page long, and a sign-in that comes back by
+    /// redirects leaves exactly that, so its landing page took the tab away
+    /// before the sign-in was kept, and any page could do the same to a tab
+    /// just opened (the Mac learned this). Nor a pin, which closing only
+    /// sends home. Only a tab a page opened closes itself.
+    static func pageMayClose(openedByPage: Bool, pinned: Bool) -> Bool {
+        openedByPage && !pinned
     }
 }
 
