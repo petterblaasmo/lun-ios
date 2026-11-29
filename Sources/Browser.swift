@@ -592,6 +592,8 @@ final class Browser: NSObject, ObservableObject {
             return
         }
         holding = false
+        // A link to a page another tab already has: that tab.
+        if let there = tabShowing(words) { return go(toOpen: there) }
         if active == nil { newTab() }
         typingTab()?.go(to: url)
         putAway()
@@ -636,6 +638,9 @@ final class Browser: NSObject, ObservableObject {
             refusals += 1
             return
         }
+        // A whole address another tab already has: that tab, as its row
+        // on top of the list says, not the page a second time.
+        if ending == nil, let there = tabShowing(typed) { return go(toOpen: there) }
         if active == nil { newTab() }
         typingTab()?.go(to: url)
         putAway()
@@ -667,17 +672,29 @@ final class Browser: NSObject, ObservableObject {
 
     func take(_ offer: Suggestion) {
         if let id = offer.tab, let there = tabs.first(where: { $0.id == id }) {
-            putAway()
-            // A blank tab that was only ever for typing goes.
-            if let here = active, here.isBlank, here.id != there.id {
-                tabs.removeAll { $0.id == here.id }
-                here.close()
-            }
-            select(there)
-            return
+            return go(toOpen: there)
         }
         typingTab()?.go(to: offer.url)
         putAway()
+    }
+
+    /// To a tab already open on what was asked for, from the field.
+    private func go(toOpen there: Tab) {
+        putAway()
+        // A blank tab that was only ever for typing goes.
+        if let here = active, here.isBlank, here.id != there.id {
+            tabs.removeAll { $0.id == here.id }
+            here.close()
+        }
+        select(there)
+    }
+
+    /// The tab, other than this one, that has the page whose address was
+    /// typed or pasted whole, tracking tags or not (CleanLink).
+    private func tabShowing(_ words: String) -> Tab? {
+        let isPage = CleanLink.pageTyped(words)
+        let privately = active?.isPrivate ?? false
+        return tabs.first { $0.id != activeID && $0.isPrivate == privately && isPage($0.address) }
     }
 
     private func guess() {
@@ -695,7 +712,9 @@ final class Browser: NSObject, ObservableObject {
         taken.formUnion(marked.map(\.key))
         let places = history.suggestions(for: typed, limit: 4).filter { !taken.contains($0.key) }
         offers = Array((open + marked + places).prefix(4))
-        ending = history.completion(for: typed, among: places)
+        // Grey after the caret only where Go goes: with the page typed
+        // open in a tab, that is the tab, not what history would finish.
+        ending = tabShowing(words) != nil ? nil : history.completion(for: typed, among: places)
         suggestSearches(for: words)
     }
 
@@ -720,16 +739,23 @@ final class Browser: NSObject, ObservableObject {
         let needle = words.lowercased()
         guard needle.count >= 2 else { return [] }
         let privately = active?.isPrivate ?? false
-        return tabs.compactMap { tab -> Suggestion? in
-            guard tab.id != activeID, tab.isPrivate == privately, let url = tab.address else { return nil }
+        // A whole address names its tab too, and that tab comes first: it
+        // is the one Go takes.
+        let isPage = CleanLink.pageTyped(words)
+        var whole: [Suggestion] = []
+        var partly: [Suggestion] = []
+        for tab in tabs {
+            guard tab.id != activeID, tab.isPrivate == privately, let url = tab.address else { continue }
             let key = Address.pretty(url).lowercased()
             let bare = key.hasPrefix("www.") ? String(key.dropFirst(4)) : key
-            guard bare.hasPrefix(needle) || bare.contains("." + needle) || tab.title.lowercased().contains(needle)
-            else { return nil }
-            return Suggestion(key: bare, title: tab.title, url: url, tab: tab.id)
+            let offer = Suggestion(key: bare, title: tab.title, url: url, tab: tab.id)
+            if isPage(url) {
+                whole.append(offer)
+            } else if bare.hasPrefix(needle) || bare.contains("." + needle) || tab.title.lowercased().contains(needle) {
+                partly.append(offer)
+            }
         }
-        .prefix(2)
-        .map { $0 }
+        return Array((whole + partly).prefix(2))
     }
 
     /// The engine's own suggestions, when they were asked for, and never
