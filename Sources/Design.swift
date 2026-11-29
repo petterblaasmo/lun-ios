@@ -24,104 +24,18 @@ enum Palette {
     }
 }
 
-typealias RGB = (Double, Double, Double)
-
-/// The colour the aura is drawn in: Lun's own, warm, or one of the Mac's
-/// space gradients (SpaceGradient.presets there), or none, the plain ground.
-/// Chosen in Settings › Appearance; the iPhone's alone, not synced.
-enum AuraColour: String, CaseIterable, Identifiable {
-    case lun, sunrise, lagoon, orchard, dusk, glacier, ember, none
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .lun: return "Lun"
-        case .sunrise: return String(localized: "Sunrise")
-        case .lagoon: return String(localized: "Lagoon")
-        case .orchard: return String(localized: "Orchard")
-        case .dusk: return String(localized: "Dusk")
-        case .glacier: return String(localized: "Glacier")
-        case .ember: return String(localized: "Ember")
-        case .none: return String(localized: "None")
-        }
-    }
-
-    // The Mac's swatches (SpaceGradient.swatches): twelve hues at one
-    // lightness and chroma, OKLab 0.70 and 0.14, so none shouts over the next.
-    static let red: RGB = (0.912, 0.472, 0.444)
-    static let orange: RGB = (0.877, 0.518, 0.245)
-    static let amber: RGB = (0.777, 0.589, 0.069)
-    static let lime: RGB = (0.543, 0.678, 0.259)
-    static let teal: RGB = (0.000, 0.728, 0.666)
-    static let cyan: RGB = (0.000, 0.702, 0.832)
-    static let blue: RGB = (0.325, 0.640, 0.947)
-    static let indigo: RGB = (0.524, 0.587, 0.959)
-    static let violet: RGB = (0.675, 0.536, 0.910)
-    static let magenta: RGB = (0.810, 0.487, 0.782)
-    static let pink: RGB = (0.881, 0.465, 0.638)
-
-    /// What it runs through, top left to bottom right: also its dot.
-    var swatches: [RGB] {
-        switch self {
-        case .lun: return [Self.amber, Self.pink, Self.violet]
-        case .sunrise: return [Self.amber, Self.pink]
-        case .lagoon: return [Self.teal, Self.blue]
-        case .orchard: return [Self.lime, Self.teal]
-        case .dusk: return [Self.indigo, Self.magenta, Self.orange]
-        case .glacier: return [Self.cyan, Self.indigo]
-        case .ember: return [Self.red, Self.amber]
-        case .none: return []
-        }
-    }
-
-    /// How much colour each of the nine points of the mesh lets in, row by
-    /// row: most at the corners, least where the light falls.
-    private static let shares: [Double] = [
-        0.30, 0.16, 0.04,
-        0.10, 0.12, 0.14,
-        0.22, 0.26, 0.30,
-    ]
-
-    /// Each point's colour and the share of it, row by row.
-    var mix: [(RGB, Double)] {
-        switch self {
-        case .none:
-            return Self.shares.map { _ in ((0, 0, 0), 0) }
-        case .lun:
-            // Drawn by hand: warm at the top, rosy at the foot.
-            return [
-                (Self.amber, 0.30), (Self.orange, 0.16), (Self.orange, 0.04),
-                (Self.orange, 0.10), (Self.pink, 0.12), (Self.violet, 0.14),
-                (Self.pink, 0.22), (Self.magenta, 0.26), (Self.violet, 0.30),
-            ]
-        default:
-            // Along the diagonal, as the Mac's run at 135°.
-            return Self.shares.enumerated().map { index, share in
-                let x = Double(index % 3) / 2, y = Double(index / 3) / 2
-                return (Self.along(swatches, at: (x + y) / 2), share)
-            }
-        }
-    }
-
-    private static func along(_ colours: [RGB], at t: Double) -> RGB {
-        guard colours.count > 1 else { return colours.first ?? (0, 0, 0) }
-        let place = t * Double(colours.count - 1)
-        let i = min(colours.count - 2, Int(place))
-        let f = place - Double(i)
-        let a = colours[i], b = colours[i + 1]
-        return (a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f, a.2 + (b.2 - a.2) * f)
-    }
-}
-
 /// Lun's ground with colour in it, for the places that are Lun's own rather
 /// than a page's: the tabs, a new tab, the veil under the field, the
-/// welcome. The Mac's space gradients and Arc's themes in one quiet look.
+/// welcome. The Mac's space looks and Arc's themes in one quiet look, in
+/// whatever Settings › Appearance › Colour has (AuraLook).
 ///
 /// Each colour is let into the ground by a share small enough that ink and
 /// muted still read as they do on the plain ground. Dark lets in a little
 /// less: the same share on near black reads as more colour.
 struct Aura: View {
+    /// A look to draw instead of the one chosen: Custom Gradient's preview.
+    var look: AuraLook?
+
     @Environment(\.colorScheme) private var scheme
     @ObservedObject private var prefs = Prefs.shared
 
@@ -133,51 +47,74 @@ struct Aura: View {
         [0, 1], [0.5, 1], [1, 1],
     ]
 
-    static func colours(_ colour: AuraColour, dark: Bool) -> [Color] {
-        // The site's paper in light, Palette.ground in dark; plain white
-        // for none, as every page's ground is.
-        let ground: RGB = dark ? (0.11, 0.11, 0.11) : colour == .none ? (1, 1, 1) : (0.992, 0.988, 0.980)
-        let scale = dark ? 0.75 : 1
-        return colour.mix.map { swatch, share in
-            // Amber on near black reads as olive: orange there instead.
-            let swatch = dark && swatch == AuraColour.amber ? AuraColour.orange : swatch
-            let s = share * scale
-            return Color(.sRGB,
-                         red: ground.0 + (swatch.0 - ground.0) * s,
-                         green: ground.1 + (swatch.1 - ground.1) * s,
-                         blue: ground.2 + (swatch.2 - ground.2) * s)
+    /// The site's paper in light, Palette.ground in dark; plain white for
+    /// none, as every page's ground is.
+    static func ground(_ look: AuraLook, dark: Bool) -> RGB {
+        dark ? (0.11, 0.11, 0.11) : look.kind == .none ? (1, 1, 1) : (0.992, 0.988, 0.980)
+    }
+
+    /// The nine points as drawn, row by row, in sRGB.
+    static func rgb(_ look: AuraLook, dark: Bool) -> [RGB] {
+        let ground = ground(look, dark: dark)
+        let scale = (dark ? 0.75 : 1) * look.strength.scale(dark: dark)
+        return look.mix(dark: dark).map { colour, share in
+            let swatch = look.strength.tone(colour, dark: dark).srgb
+            let s = min(1, share * scale)
+            return (ground.0 + (swatch.0 - ground.0) * s,
+                    ground.1 + (swatch.1 - ground.1) * s,
+                    ground.2 + (swatch.2 - ground.2) * s)
         }
     }
 
     var body: some View {
+        let look = look ?? prefs.aura
+        let dark = scheme == .dark
         MeshGradient(width: 3, height: 3, points: Self.points,
-                     colors: Self.colours(prefs.aura, dark: scheme == .dark))
+                     colors: Self.rgb(look, dark: dark).map { Color(.sRGB, red: $0.0, green: $0.1, blue: $0.2) })
+            .overlay {
+                if look.grain {
+                    Image(uiImage: Grain.tile)
+                        .resizable(resizingMode: .tile)
+                        .opacity(look.strength.grain(dark: dark))
+                        .allowsHitTesting(false)
+                }
+            }
     }
 }
 
-/// A colour's dot in Settings: its swatches at full strength, so the eight
-/// tell apart at a glance; none is the ground, struck through.
-struct AuraDot: View {
-    let colour: AuraColour
+/// A choice's dot in Settings: the colour at full strength, so they tell
+/// apart at a glance, a ring round the one chosen.
+struct AuraDot<Fill: View>: View {
     let on: Bool
+    @ViewBuilder let fill: () -> Fill
+
+    static var size: CGFloat { 30 }
 
     var body: some View {
-        Group {
-            if colour == .none {
-                Circle().fill(Palette.ground)
-                    .overlay(Circle().strokeBorder(Palette.faint, lineWidth: 1))
-                    .overlay(Rectangle().fill(Palette.faint).frame(width: 1.5).rotationEffect(.degrees(45)))
-                    .clipShape(Circle())
-            } else {
-                Circle().fill(LinearGradient(
-                    colors: colour.swatches.map { Color(.sRGB, red: $0.0, green: $0.1, blue: $0.2) },
-                    startPoint: .topLeading, endPoint: .bottomTrailing))
-            }
+        fill()
+            .frame(width: Self.size, height: Self.size)
+            .padding(3)
+            .overlay(Circle().strokeBorder(on ? Palette.ink : .clear, lineWidth: 2))
+            .contentShape(Circle())
+    }
+}
+
+extension AuraDot where Fill == AnyView {
+    /// None: the ground, struck through.
+    static func none(on: Bool) -> AuraDot {
+        AuraDot(on: on) {
+            AnyView(Circle().fill(Palette.ground)
+                .overlay(Circle().strokeBorder(Palette.faint, lineWidth: 1))
+                .overlay(Rectangle().fill(Palette.faint).frame(width: 1.5).rotationEffect(.degrees(45)))
+                .clipShape(Circle()))
         }
-        .frame(width: 30, height: 30)
-        .padding(3)
-        .overlay(Circle().strokeBorder(on ? Palette.ink : .clear, lineWidth: 2))
-        .contentShape(Circle())
+    }
+
+    /// Colours running top left to bottom right, as the Mac's dots do.
+    static func run(_ colours: [Color], on: Bool) -> AuraDot {
+        AuraDot(on: on) {
+            AnyView(Circle().fill(LinearGradient(colors: colours, startPoint: .topLeading, endPoint: .bottomTrailing)))
+        }
     }
 }
 
