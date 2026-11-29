@@ -2,7 +2,8 @@ import SwiftUI
 import CloudKit
 
 // Sync: the same open tabs, pins, bookmarks and a few settings on the
-// iPhone and the Mac, through the person's own iCloud. On unless turned off.
+// iPhone and the Mac, through the person's own iCloud. Off until its switch
+// is turned on, for now (SyncDefault.asksFirst).
 //
 // One private CloudKit zone, "Search", in the person's iCloud: no server of
 // ours, nothing we can read. Every record is one kind, "Item", named by what
@@ -13,6 +14,11 @@ import CloudKit
 // Each thing is the newest version of it, whole: the latest change wins.
 // The first time a device joins, its pins and bookmarks are added to what
 // is already there rather than written over it.
+//
+// Two rules keep this iPhone from clearing what the Mac has (SyncRules.swift
+// has them whole): an empty list is never where a device starts, and a join
+// isn't over for a record until iCloud has taken this device's first write
+// of it.
 
 // MARK: - the shapes, the Mac's
 
@@ -85,7 +91,9 @@ final class Sync: NSObject, ObservableObject {
     /// What went wrong, said plainly, or nil.
     @Published private(set) var problem: String?
 
-    weak var browser: Browser?
+    /// Set once, as Lun opens, with its tabs read: the moment to see a
+    /// store that came back empty (`recover`), before anything is touched.
+    weak var browser: Browser? { didSet { recover() } }
 
     private var engine: CKSyncEngine?
 
@@ -99,8 +107,22 @@ final class Sync: NSObject, ObservableObject {
         var device = UUID().uuidString
         /// The first full fetch is done: from then on, local changes go up.
         var joined = false
+        /// Offered, and not yet taken by iCloud: handed to the engine again
+        /// at the next launch (`reoffer`), since iOS may end the app before
+        /// the engine has sent them or kept that it should. Optional, so a
+        /// file from before it still reads.
+        var unsent: Set<String>?
+        /// Records this device is still joining: its first write of each
+        /// (the join's union, or one with nothing read under it) is not yet
+        /// taken by iCloud, so another device's version has never met this
+        /// one's. One that comes meanwhile is merged, not weighed by its
+        /// stamp (`apply`). Optional, as `unsent`.
+        var joining: Set<String>?
     }
-    private var meta = Meta()
+    private var meta = Meta() {
+        // Not joined (off, signed out, erased): the next join recovers.
+        didSet { if !meta.joined { recovered = false } }
+    }
 
     private static var file: URL { Store.file("sync.json") }
 
@@ -123,8 +145,10 @@ final class Sync: NSObject, ObservableObject {
 
     // MARK: on and off
 
+    /// Never with the switch off, whoever calls: Prefs.sync is on only
+    /// where somebody turned it on (SyncDefault).
     func start() {
-        guard engine == nil else { return }
+        guard engine == nil, Prefs.shared.sync else { return }
         let database = CKContainer(identifier: Sync.containerID).privateCloudDatabase
         var config = CKSyncEngine.Configuration(database: database, stateSerialization: meta.state, delegate: self)
         config.automaticallySync = true
@@ -205,6 +229,9 @@ final class Sync: NSObject, ObservableObject {
     /// Everything this device has, offered: only what differs goes up.
     func publish(_ browser: Browser) {
         guard meta.joined else { return }
+        recover()
+        reoffer()
+        defer { settle() }
         // The tabs, not the moment: a device whose tabs haven't changed
         // doesn't write again.
         let tabs = browser.deviceTabs
@@ -220,6 +247,59 @@ final class Sync: NSObject, ObservableObject {
             putBookmarks(Bookmarks.shared.roots)
         }
         put("settings", Prefs.shared.shared)
+    }
+
+    // MARK: nothing is never where a device starts
+
+    /// The store was looked at since joining, for one that came back empty.
+    private var recovered = false
+
+    /// A launch, or a join, that finds nothing here where the last record
+    /// written or read has something: no pins, no bookmarks. The file
+    /// didn't read, or came back empty. Nobody removed them (that is seen
+    /// while Lun runs and stamped then, and kept at once when Lun is put
+    /// away: `flush`), so they come back from that record, as a device
+    /// joining takes iCloud's, before anything goes up. Sent instead, the
+    /// empty list would be the latest and clear the Mac's (SyncRules).
+    private func recover() {
+        guard meta.joined, Prefs.shared.sync, !recovered, let browser else { return }
+        recovered = true
+        let pins = "pins.\(pinSpace)"
+        if Prefs.shared.syncPins,
+           SyncRules.recovers(mineEmpty: browser.pinDefs.isEmpty, pins, record: meta.values[pins]),
+           let defs = meta.values[pins].flatMap({ try? JSONDecoder().decode([PinDef].self, from: $0) }) {
+            browser.adopt(pins: defs)
+        }
+        let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data))
+        if SyncRules.recovers(mineEmpty: Bookmarks.shared.roots.isEmpty, "bookmarks", record: whole),
+           let roots = whole.flatMap({ try? JSONDecoder().decode([Bookmark].self, from: $0) }) {
+            Bookmarks.shared.adopt(roots)
+        }
+    }
+
+    /// The engine the last run's unsent records were handed to.
+    private weak var reoffered: CKSyncEngine?
+
+    /// What the last run offered and never saw taken (Lun was ended first),
+    /// handed to this engine, once: a removal made just before would
+    /// otherwise never leave this iPhone.
+    private func reoffer() {
+        guard let engine, engine !== reoffered else { return }
+        reoffered = engine
+        let keys = SyncRules.reoffered(meta.unsent ?? [], values: meta.values)
+        guard !keys.isEmpty else { return }
+        engine.state.add(pendingRecordZoneChanges: keys.map { .saveRecord(Sync.record($0)) })
+    }
+
+    /// Everything here has been offered: a record whose union added
+    /// nothing to the version read has nothing to send, and its join is
+    /// over. Not before the first fetch is done, when nothing can go yet.
+    private func settle() {
+        guard engine != nil, meta.joined, let joining = meta.joining else { return }
+        let still = SyncRules.stillJoining(joining, unsent: meta.unsent ?? [])
+        guard still != joining else { return }
+        meta.joining = still
+        save()
     }
 
     func put<T: Encodable>(_ key: String, _ value: T) {
@@ -242,6 +322,8 @@ final class Sync: NSObject, ObservableObject {
             meta.values[key] = nil
             meta.at[key] = nil
             meta.fields[key] = nil
+            meta.unsent?.remove(key)
+            meta.joining?.remove(key)
             engine.state.add(pendingRecordZoneChanges: [.deleteRecord(Sync.record(key))])
         }
         save()
@@ -271,9 +353,19 @@ final class Sync: NSObject, ObservableObject {
     }
 
     private func putData(_ key: String, _ data: Data) {
-        guard let engine, meta.joined, meta.values[key] != data else { return }
+        // No pins, no bookmarks or a new install's settings go only over a
+        // record read or written here, so never as where this iPhone
+        // starts: with no record there is nothing to say.
+        guard let engine, meta.joined, meta.values[key] != data,
+              SyncRules.sends(key, data, over: meta.values[key]) else { return }
+        // A first write: until iCloud takes it, no other device has seen
+        // what this one had (Meta.joining).
+        if SyncRules.isFirstWrite(key, over: meta.values[key]) {
+            meta.joining = (meta.joining ?? []).union([key])
+        }
         meta.values[key] = data
         meta.at[key] = Date()
+        meta.unsent = (meta.unsent ?? []).union([key])
         save()
         engine.state.add(pendingRecordZoneChanges: [.saveRecord(Sync.record(key))])
     }
@@ -320,12 +412,18 @@ final class Sync: NSObject, ObservableObject {
         // An empty list of ours never wins over bookmarks that came: what
         // came is kept.
         let oursEmpty = Sync.bookmarksPart(key) != nil && Bookmarks.shared.roots.isEmpty && !Bookmarks.shared.emptiedByHand
-        if let ours = meta.at[key], ours > at, meta.values[key] != nil, !oursEmpty {
+        // Joining: everything before the first fetch is done, and after it
+        // a record whose first write from here iCloud hasn't taken yet.
+        // That one and this have never met (two devices turned on at the
+        // same moment): whichever stamp is later, taking one would lose
+        // the other, so they are put together as joining does.
+        let first = !meta.joined || meta.joining?.contains(key) == true
+        let ours = meta.values[key] == nil ? nil : meta.at[key]
+        if SyncRules.arrival(joining: first, ours: ours, theirs: at, lost: oursEmpty) == .stale {
             // Ours is newer: it goes up again over this one.
             engine?.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
             return
         }
-        let first = !meta.joined
         meta.at[key] = at
         meta.values[key] = data
         let decoder = JSONDecoder()
@@ -347,12 +445,18 @@ final class Sync: NSObject, ObservableObject {
             guard key == "pins.\(pinSpace)", Prefs.shared.syncPins else { save(); return }
             if first, let browser {
                 // Joining: these pins and the ones already here, together.
-                for mine in browser.pinDefs where !defs.contains(where: { $0.id == mine.id || $0.home == mine.home }) {
-                    defs.append(mine)
-                }
+                defs = SyncRules.union(pins: defs, browser.pinDefs)
                 meta.at[key] = .distantPast
+                meta.joining = (meta.joining ?? []).union([key])
             }
             browser?.adopt(pins: defs)
+            if first, let browser {
+                // Past the first fetch, the two together go up now, over
+                // the version just read. When they are that version,
+                // nothing goes and the join is over for this record.
+                putPins(browser.pinDefs)
+                settle()
+            }
         } else if Sync.bookmarksPart(key) != nil {
             // Every part kept, as the one tree (SYNC.md, "Big bookmark lists").
             guard let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data)),
@@ -360,8 +464,15 @@ final class Sync: NSObject, ObservableObject {
             if first {
                 roots = Bookmarks.union(roots, Bookmarks.shared.roots)
                 meta.at[key] = .distantPast
+                meta.joining = (meta.joining ?? []).union([key])
             }
             Bookmarks.shared.adopt(roots)
+            if first {
+                // As the pins: `adopt` sends nothing when the two together
+                // are what was here already, and iCloud doesn't have that.
+                putBookmarks(Bookmarks.shared.roots)
+                settle()
+            }
         } else if key == "spaces" {
             let shown = pinSpace
             spaces = (try? decoder.decode([SpaceInfo].self, from: data)) ?? []
@@ -384,6 +495,8 @@ final class Sync: NSObject, ObservableObject {
         meta.values[key] = nil
         meta.at[key] = nil
         meta.fields[key] = nil
+        meta.unsent?.remove(key)
+        meta.joining?.remove(key)
         if key.hasPrefix("device.") { others[String(key.dropFirst(7))] = nil }
         if key == "spaces" { spaces = [] }
         // A later part gone: the tree is what the others say.
@@ -408,7 +521,11 @@ final class Sync: NSObject, ObservableObject {
 
     fileprivate func sent(_ changes: CKSyncEngine.Event.SentRecordZoneChanges) {
         for saved in changes.savedRecords {
-            meta.fields[saved.recordID.recordName] = Sync.fields(of: saved)
+            let key = saved.recordID.recordName
+            meta.fields[key] = Sync.fields(of: saved)
+            // Taken by iCloud: no longer owed, and the join is over for it.
+            meta.unsent?.remove(key)
+            meta.joining?.remove(key)
         }
         var failed = false
         for failure in changes.failedRecordSaves {
@@ -420,11 +537,19 @@ final class Sync: NSObject, ObservableObject {
                 if let theirs = failure.error.serverRecord {
                     meta.fields[key] = Sync.fields(of: theirs)
                     let at = theirs["at"] as? Date ?? .distantPast
-                    if let ours = meta.at[key], ours > at {
+                    // Still joining for it: theirs is merged in, not
+                    // weighed (`apply`).
+                    let joining = meta.joining?.contains(key) == true
+                        && (theirs.encryptedValues["data"] as? Data) != nil
+                    if SyncRules.arrival(joining: joining, ours: meta.at[key], theirs: at) == .stale {
                         engine?.state.add(pendingRecordZoneChanges: [.saveRecord(id)])
                     } else {
+                        // Ours wasn't taken and isn't owed any more: what
+                        // goes up next, if anything, `apply` offers.
+                        meta.unsent?.remove(key)
                         meta.at[key] = nil
                         apply(theirs)
+                        settle()
                     }
                 }
             case .zoneNotFound:
@@ -496,7 +621,7 @@ final class Sync: NSObject, ObservableObject {
         spaces = []
         save()
         engine = nil
-        if Prefs.shared.sync { Prefs.shared.sync = false }
+        if Prefs.shared.sync { Prefs.shared.turnSync(false) }
         problem = String(localized: "Sync was turned off: Lun's data was deleted from iCloud.")
     }
 
@@ -508,13 +633,24 @@ final class Sync: NSObject, ObservableObject {
         guard !saving else { return }
         saving = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self else { return }
-            self.saving = false
-            let file = Sync.file
-            guard let data = try? JSONEncoder().encode(self.meta) else { return }
-            try? data.write(to: file, options: .atomic)
+            self?.write()
         }
     }
+
+    private func write() {
+        guard saving else { return }
+        saving = false
+        let file = Sync.file
+        guard let data = try? JSONEncoder().encode(meta) else { return }
+        try? data.write(to: file, options: .atomic)
+    }
+
+    /// Put away, where iOS may end Lun without a word: what is kept is
+    /// written now, not in half a second. The last pin unpinned or the
+    /// last bookmark deleted a moment ago is stamped in it; left unwritten,
+    /// it would read at the next launch as a list that didn't load, and
+    /// come back (`recover`).
+    func flush() { write() }
 
     // MARK: helpers
 
@@ -684,6 +820,10 @@ extension Sync: CKSyncEngineDelegate {
             if gone { await MainActor.run { self.zoneGone() } }
         case .fetchedRecordZoneChanges(let changes):
             await MainActor.run {
+                // Only from the engine sync runs on: the one `erase` makes
+                // with sync off, to delete the zone, would otherwise bring
+                // the Mac's pins and bookmarks here on its way.
+                guard syncEngine === self.engine else { return }
                 for modification in changes.modifications { self.apply(modification.record) }
                 for deletion in changes.deletions { self.removed(deletion.recordID.recordName) }
             }

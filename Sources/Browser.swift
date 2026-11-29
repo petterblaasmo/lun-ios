@@ -8,7 +8,19 @@ import Combine
 @MainActor
 final class Browser: NSObject, ObservableObject {
     @Published private(set) var tabs: [Tab] = []
-    @Published private(set) var activeID: Tab.ID?
+    @Published private(set) var activeID: Tab.ID? {
+        didSet {
+            // Another tab in front: the new tab is no longer closed back to
+            // the tab it was made from (see close).
+            if madeFrom?.tab != activeID { madeFrom = nil }
+            // In front now: a try at a site that couldn't be found, waiting
+            // for that, goes (DNSRetry).
+            if activeID != oldValue { active?.dnsRetry.shown() }
+        }
+    }
+    /// The new tab in front and the tab it was made from, until another tab
+    /// is looked at.
+    private var madeFrom: (tab: Tab.ID, from: Tab.ID)?
 
     @Published var editing = false {
         didSet {
@@ -187,11 +199,13 @@ final class Browser: NSObject, ObservableObject {
         // From the tabs, the page in front is hidden under its picture:
         // pictured again it would come out blank.
         if !showingTabs { active?.capture() }
+        let from = active?.id
         let tab = `private`
             ? Tab(configuration: Web.configuration(private: true), isPrivate: true)
             : Tab()
         adopt(tab)
         activeID = tab.id
+        madeFrom = from.map { (tab.id, $0) }
         chrome.unfold(animated: false)
         typed = ""
         editing = true
@@ -260,9 +274,25 @@ final class Browser: NSObject, ObservableObject {
             newTab()
             return
         }
-        if activeID == tab.id { activeID = tabs[min(index, tabs.count - 1)].id }
+        if activeID == tab.id {
+            let from = madeFrom.flatMap { $0.tab == tab.id ? $0.from : nil }
+            activeID = Browser.front(afterClosing: index, among: tabs.map(\.id), madeFrom: from)
+        }
         if !tabs.contains(where: \.isPrivate) { locked = false }
         remember()
+    }
+
+    /// The tab that comes to the front when the one in front is closed:
+    /// `rest` is what is left, `index` where the closed one stood. A new tab
+    /// closed before any other was looked at, empty or not, goes back to the
+    /// tab it was made from while that one is still open: that is where you
+    /// were, and the new tab stood at the end of the row, beside a tab you
+    /// weren't on (the Mac's ⌘T over a pin, then ⌘W). Any other tab closed
+    /// gives its place to the next one, or to the one before at the end.
+    static func front(afterClosing index: Int, among rest: [Tab.ID], madeFrom: Tab.ID?) -> Tab.ID? {
+        if let madeFrom, rest.contains(madeFrom) { return madeFrom }
+        guard !rest.isEmpty else { return nil }
+        return rest[min(max(0, index), rest.count - 1)]
     }
 
     /// A closed page, kept to be brought back. Never a private one.
@@ -401,6 +431,9 @@ final class Browser: NSObject, ObservableObject {
     private func prepare(_ tab: Tab) {
         tab.web.navigationDelegate = self
         tab.web.uiDelegate = self
+        tab.dnsRetry.sight = { [weak self] tab in
+            self?.activeID == tab.id && UIApplication.shared.applicationState != .background
+        }
         if !tab.web.gestureRecognizers.orEmpty.contains(where: { $0 is Peeker }) {
             tab.web.addGestureRecognizer(Peeker { [weak self, weak tab] url in
                 guard let self, let tab, self.peek == nil, self.zapping == nil, self.tabs.contains(tab) else { return }
@@ -592,6 +625,8 @@ final class Browser: NSObject, ObservableObject {
             return
         }
         holding = false
+        // A link to a page another tab already has: that tab.
+        if let there = tabShowing(words) { return go(toOpen: there) }
         if active == nil { newTab() }
         typingTab()?.go(to: url)
         putAway()
@@ -636,8 +671,18 @@ final class Browser: NSObject, ObservableObject {
             refusals += 1
             return
         }
+        // A whole address another tab already has: that tab, as its row
+        // on top of the list says, not the page a second time.
+        if ending == nil, let there = tabShowing(typed) { return go(toOpen: there) }
         if active == nil { newTab() }
-        typingTab()?.go(to: url)
+        // Typed as it is, with no scheme, and not finished from the list:
+        // the field's guess at an address, not one you confirmed. If it
+        // can't be found, it isn't tried again by itself unless you have
+        // been there before (DNSRetry).
+        let guessed = ending == nil && !typed.contains("://") && Address.url(from: typed) != nil
+        let going = typingTab()
+        going?.go(to: url)
+        if guessed { going?.dnsRetry.typedGuess(url) }
         putAway()
     }
 
@@ -651,6 +696,8 @@ final class Browser: NSObject, ObservableObject {
         let tab = Tab()
         adopt(tab)
         activeID = tab.id
+        // Typed from a pin, it is a new tab made from that pin.
+        madeFrom = (tab.id, here.id)
         return tab
     }
 
@@ -667,17 +714,29 @@ final class Browser: NSObject, ObservableObject {
 
     func take(_ offer: Suggestion) {
         if let id = offer.tab, let there = tabs.first(where: { $0.id == id }) {
-            putAway()
-            // A blank tab that was only ever for typing goes.
-            if let here = active, here.isBlank, here.id != there.id {
-                tabs.removeAll { $0.id == here.id }
-                here.close()
-            }
-            select(there)
-            return
+            return go(toOpen: there)
         }
         typingTab()?.go(to: offer.url)
         putAway()
+    }
+
+    /// To a tab already open on what was asked for, from the field.
+    private func go(toOpen there: Tab) {
+        putAway()
+        // A blank tab that was only ever for typing goes.
+        if let here = active, here.isBlank, here.id != there.id {
+            tabs.removeAll { $0.id == here.id }
+            here.close()
+        }
+        select(there)
+    }
+
+    /// The tab, other than this one, that has the page whose address was
+    /// typed or pasted whole, tracking tags or not (CleanLink).
+    private func tabShowing(_ words: String) -> Tab? {
+        let isPage = CleanLink.pageTyped(words)
+        let privately = active?.isPrivate ?? false
+        return tabs.first { $0.id != activeID && $0.isPrivate == privately && isPage($0.address) }
     }
 
     private func guess() {
@@ -695,7 +754,9 @@ final class Browser: NSObject, ObservableObject {
         taken.formUnion(marked.map(\.key))
         let places = history.suggestions(for: typed, limit: 4).filter { !taken.contains($0.key) }
         offers = Array((open + marked + places).prefix(4))
-        ending = history.completion(for: typed, among: places)
+        // Grey after the caret only where Go goes: with the page typed
+        // open in a tab, that is the tab, not what history would finish.
+        ending = tabShowing(words) != nil ? nil : history.completion(for: typed, among: places)
         suggestSearches(for: words)
     }
 
@@ -720,16 +781,23 @@ final class Browser: NSObject, ObservableObject {
         let needle = words.lowercased()
         guard needle.count >= 2 else { return [] }
         let privately = active?.isPrivate ?? false
-        return tabs.compactMap { tab -> Suggestion? in
-            guard tab.id != activeID, tab.isPrivate == privately, let url = tab.address else { return nil }
+        // A whole address names its tab too, and that tab comes first: it
+        // is the one Go takes.
+        let isPage = CleanLink.pageTyped(words)
+        var whole: [Suggestion] = []
+        var partly: [Suggestion] = []
+        for tab in tabs {
+            guard tab.id != activeID, tab.isPrivate == privately, let url = tab.address else { continue }
             let key = Address.pretty(url).lowercased()
             let bare = key.hasPrefix("www.") ? String(key.dropFirst(4)) : key
-            guard bare.hasPrefix(needle) || bare.contains("." + needle) || tab.title.lowercased().contains(needle)
-            else { return nil }
-            return Suggestion(key: bare, title: tab.title, url: url, tab: tab.id)
+            let offer = Suggestion(key: bare, title: tab.title, url: url, tab: tab.id)
+            if isPage(url) {
+                whole.append(offer)
+            } else if bare.hasPrefix(needle) || bare.contains("." + needle) || tab.title.lowercased().contains(needle) {
+                partly.append(offer)
+            }
         }
-        .prefix(2)
-        .map { $0 }
+        return Array((whole + partly).prefix(2))
     }
 
     /// The engine's own suggestions, when they were asked for, and never
@@ -842,6 +910,11 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             armHiding(webView, for: url)
             // The computer's version of the site, when it was asked for.
             preferences.preferredContentMode = Sites.shared.prefs(url).desktop == true ? .desktop : .mobile
+            // Where the tab's own frame is going, and how: a site that
+            // can't be found is tried again only for a plain GET (DNSRetry).
+            tabs.first { $0.web === webView }?.dnsRetry.going(
+                to: url, method: action.request.httpMethod,
+                form: [.formSubmitted, .formResubmitted].contains(action.navigationType))
         }
         decisionHandler(.allow, preferences)
     }
@@ -849,6 +922,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     /// The site's text size and hidden bits, as soon as the page is its own.
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard let tab = tabs.first(where: { $0.web === webView }) else { return }
+        // A page came: no more tries at it, and the page that said it was
+        // being tried goes (DNSRetry).
+        tab.dnsRetry.stop()
+        if tab.failure != nil { tab.failure = nil }
         apply(Sites.shared.prefs(tab.address), to: tab)
         tab.readGround()
         tab.readEdge(force: false)
@@ -949,7 +1026,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         let tab = tabs.first { $0.web === webView }
         tab?.reading = false
-        tab?.failure = nil
+        // A try at a site that couldn't be found keeps its page up until
+        // the try is answered: taken down and put back for each, it blinked.
+        if tab?.dnsRetry.flying != true { tab?.failure = nil }
         // See-through while the new page has nothing drawn yet (see Tab).
         webView.isOpaque = false
     }
@@ -968,11 +1047,30 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         let error = error as NSError
         // Stopped, replaced by another page, or handed to a download or an
         // app: not failures.
-        if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled { return }
+        if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled {
+            // A try at a site that couldn't be found, stopped: the last
+            // one, and its page goes as any stopped load's does.
+            if let tab = tabs.first(where: { $0.web === webView }), tab.dnsRetry.flying, tab.failure != nil {
+                tab.dnsRetry.stop()
+                tab.failure = nil
+            }
+            return
+        }
         if error.domain == "WebKitErrorDomain", [102, 204].contains(error.code) { return }
         guard let tab = tabs.first(where: { $0.web === webView }) else { return }
         let url = (error.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? tab.address
         guard let url else { return }
+        // A site that couldn't be found may be there a moment later, as the
+        // phone goes from Wi-Fi to cellular: tried again by itself, and
+        // said so (DNSRetry).
+        if error.domain == NSURLErrorDomain, DNSRetryPolicy.isLookupFailure(error.code) {
+            let again = tab.dnsRetry.failed(url) { history.visited(site: $0) }
+            tab.failure = Tab.Failure(url: url, reason: again
+                ? String(localized: "This site can't be found. Trying again…")
+                : Browser.reason(error))
+            return
+        }
+        tab.dnsRetry.stop()
         tab.failure = Tab.Failure(url: url, reason: Browser.reason(error))
     }
 
@@ -1037,6 +1135,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // opener's store, which WebKit has already put in the configuration.
         let opener = tabs.first { $0.web === webView }
         let tab = Tab(configuration: configuration, isPrivate: opener?.isPrivate ?? false)
+        // A page opened it, a peeked one too: its page may close it again
+        // (see webViewDidClose).
+        tab.opener = opener?.id ?? peek.flatMap { $0.tab.web === webView ? $0.tab.id : nil }
         active?.capture()
         // Next to the tab it came from, as a link opened from the menu is.
         prepare(tab)
@@ -1076,10 +1177,29 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         return labels.suffix(keep).joined(separator: ".")
     }
 
-    /// A page closing the window it opened.
+    /// A page asking to close itself: a sign-in window, once done.
     func webViewDidClose(_ webView: WKWebView) {
-        guard let tab = tabs.first(where: { $0.web === webView }) else { return }
+        guard let tab = tabs.first(where: { $0.web === webView }),
+              Browser.pageMayClose(openedByPage: tab.opener != nil, pinned: tab.pin != nil)
+        else { return }
+        // Back on the page that opened it, where the sign-in was started,
+        // not on the tab that happens to come after it.
+        if activeID == tab.id, let home = tabs.first(where: { $0.id == tab.opener }) {
+            home.seen = Date()
+            activeID = home.id
+        }
         close(tab)
+    }
+
+    /// Whether a page's own close() takes its tab away. A tab you opened
+    /// yourself is not the page's to close: WebKit lets a page close any tab
+    /// whose history is one page long, and a sign-in that comes back by
+    /// redirects leaves exactly that, so its landing page took the tab away
+    /// before the sign-in was kept, and any page could do the same to a tab
+    /// just opened (the Mac learned this). Nor a pin, which closing only
+    /// sends home. Only a tab a page opened closes itself.
+    static func pageMayClose(openedByPage: Bool, pinned: Bool) -> Bool {
+        openedByPage && !pinned
     }
 }
 

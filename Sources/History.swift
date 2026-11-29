@@ -59,6 +59,13 @@ final class History: ObservableObject {
         save()
     }
 
+    /// Whether you have been to the site, any page of it: an address typed
+    /// to it that can't be found is worth another go (DNSRetry).
+    func visited(site host: String) -> Bool {
+        let host = host.lowercased()
+        return visits[host.hasPrefix("www.") ? String(host.dropFirst(4)) : host] != nil
+    }
+
     func suggestions(for typed: String, limit: Int = 3) -> [Suggestion] {
         let needle = strip(typed)
         // An empty field proposes nothing.
