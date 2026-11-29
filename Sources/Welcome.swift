@@ -22,7 +22,11 @@ struct Welcome: View {
         Step(id: 2, symbol: "hand.draw", title: "Your tabs",
              words: "Swipe a tab left to close it. Hold it to pin it, bookmark it, or move it."),
         Step(id: 3, symbol: "macbook.and.iphone", title: "With your Mac",
-             words: "Your open tabs, pins and bookmarks follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too."),
+             // Off until its switch is turned on, for now: where the switch
+             // is, not that it is already happening (SyncDefault.asksFirst).
+             words: SyncDefault.asksFirst
+                ? "Your open tabs, pins and bookmarks can follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac."
+                : "Your open tabs, pins and bookmarks follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too."),
     ]
 
     var body: some View {

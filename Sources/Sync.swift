@@ -2,7 +2,8 @@ import SwiftUI
 import CloudKit
 
 // Sync: the same open tabs, pins, bookmarks and a few settings on the
-// iPhone and the Mac, through the person's own iCloud. On unless turned off.
+// iPhone and the Mac, through the person's own iCloud. Off until its switch
+// is turned on, for now (SyncDefault.asksFirst).
 //
 // One private CloudKit zone, "Search", in the person's iCloud: no server of
 // ours, nothing we can read. Every record is one kind, "Item", named by what
@@ -144,8 +145,10 @@ final class Sync: NSObject, ObservableObject {
 
     // MARK: on and off
 
+    /// Never with the switch off, whoever calls: Prefs.sync is on only
+    /// where somebody turned it on (SyncDefault).
     func start() {
-        guard engine == nil else { return }
+        guard engine == nil, Prefs.shared.sync else { return }
         let database = CKContainer(identifier: Sync.containerID).privateCloudDatabase
         var config = CKSyncEngine.Configuration(database: database, stateSerialization: meta.state, delegate: self)
         config.automaticallySync = true
@@ -618,7 +621,7 @@ final class Sync: NSObject, ObservableObject {
         spaces = []
         save()
         engine = nil
-        if Prefs.shared.sync { Prefs.shared.sync = false }
+        if Prefs.shared.sync { Prefs.shared.turnSync(false) }
         problem = String(localized: "Sync was turned off: Lun's data was deleted from iCloud.")
     }
 
@@ -817,6 +820,10 @@ extension Sync: CKSyncEngineDelegate {
             if gone { await MainActor.run { self.zoneGone() } }
         case .fetchedRecordZoneChanges(let changes):
             await MainActor.run {
+                // Only from the engine sync runs on: the one `erase` makes
+                // with sync off, to delete the zone, would otherwise bring
+                // the Mac's pins and bookmarks here on its way.
+                guard syncEngine === self.engine else { return }
                 for modification in changes.modifications { self.apply(modification.record) }
                 for deletion in changes.deletions { self.removed(deletion.recordID.recordName) }
             }
