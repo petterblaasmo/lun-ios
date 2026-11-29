@@ -6,7 +6,7 @@ import SwiftUI
 enum Palette {
     static let ground = tone(1, 0.11)
     static let ink = tone(0.09, 0.93)
-    static let muted = tone(0.55, 0.58)
+    static let muted = tone(0.353, 0.64)
     static let faint = tone(0.83, 0.32)
     /// A choice that can't be made now, on glass: still read, plainly off.
     static let off = tone(0.58, 0.44)
