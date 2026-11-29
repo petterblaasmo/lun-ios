@@ -38,6 +38,10 @@ xcodebuild -project Search.xcodeproj -scheme Search -sdk iphonesimulator \
 
 [CHECKLIST.md](CHECKLIST.md) is what is looked at before a build goes onto a phone.
 
+### Tests
+
+`./test.sh` runs the unit tests in `Tests/LunTests/` on an iPhone 17 simulator, or on the one whose UDID is in `LUN_SIM`. `./test.sh AddressTests` runs one class. A new file in that folder is picked up without touching the project. The tests run inside the app, with iCloud sync off.
+
 ## Where it comes from
 
 Lun for iPhone starts from [Search for iPhone](https://github.com/driceroland/Search-iOS) by Office Commun, MIT.
