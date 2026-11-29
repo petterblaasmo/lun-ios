@@ -125,6 +125,9 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     @Published var textZoom: Double = 1
     /// When it was last the one in front, for closing tabs left alone.
     var seen = Date()
+    /// The tab whose page opened this one (a link asking for a new window,
+    /// a sign-in window). Only such a tab is its page's to close.
+    var opener: Tab.ID?
 
     /// Told how the page scrolls, while a finger is on it or it is coasting.
     var scrolled: ((Scrolled) -> Void)?
