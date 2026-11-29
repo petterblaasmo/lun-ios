@@ -8,7 +8,14 @@ import Combine
 @MainActor
 final class Browser: NSObject, ObservableObject {
     @Published private(set) var tabs: [Tab] = []
-    @Published private(set) var activeID: Tab.ID?
+    @Published private(set) var activeID: Tab.ID? {
+        // Another tab in front: the new tab is no longer closed back to
+        // the tab it was made from (see close).
+        didSet { if madeFrom?.tab != activeID { madeFrom = nil } }
+    }
+    /// The new tab in front and the tab it was made from, until another tab
+    /// is looked at.
+    private var madeFrom: (tab: Tab.ID, from: Tab.ID)?
 
     @Published var editing = false {
         didSet {
@@ -187,11 +194,13 @@ final class Browser: NSObject, ObservableObject {
         // From the tabs, the page in front is hidden under its picture:
         // pictured again it would come out blank.
         if !showingTabs { active?.capture() }
+        let from = active?.id
         let tab = `private`
             ? Tab(configuration: Web.configuration(private: true), isPrivate: true)
             : Tab()
         adopt(tab)
         activeID = tab.id
+        madeFrom = from.map { (tab.id, $0) }
         chrome.unfold(animated: false)
         typed = ""
         editing = true
@@ -260,9 +269,25 @@ final class Browser: NSObject, ObservableObject {
             newTab()
             return
         }
-        if activeID == tab.id { activeID = tabs[min(index, tabs.count - 1)].id }
+        if activeID == tab.id {
+            let from = madeFrom.flatMap { $0.tab == tab.id ? $0.from : nil }
+            activeID = Browser.front(afterClosing: index, among: tabs.map(\.id), madeFrom: from)
+        }
         if !tabs.contains(where: \.isPrivate) { locked = false }
         remember()
+    }
+
+    /// The tab that comes to the front when the one in front is closed:
+    /// `rest` is what is left, `index` where the closed one stood. A new tab
+    /// closed before any other was looked at, empty or not, goes back to the
+    /// tab it was made from while that one is still open: that is where you
+    /// were, and the new tab stood at the end of the row, beside a tab you
+    /// weren't on (the Mac's ⌘T over a pin, then ⌘W). Any other tab closed
+    /// gives its place to the next one, or to the one before at the end.
+    static func front(afterClosing index: Int, among rest: [Tab.ID], madeFrom: Tab.ID?) -> Tab.ID? {
+        if let madeFrom, rest.contains(madeFrom) { return madeFrom }
+        guard !rest.isEmpty else { return nil }
+        return rest[min(max(0, index), rest.count - 1)]
     }
 
     /// A closed page, kept to be brought back. Never a private one.
@@ -651,6 +676,8 @@ final class Browser: NSObject, ObservableObject {
         let tab = Tab()
         adopt(tab)
         activeID = tab.id
+        // Typed from a pin, it is a new tab made from that pin.
+        madeFrom = (tab.id, here.id)
         return tab
     }
 
