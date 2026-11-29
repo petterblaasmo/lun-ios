@@ -69,6 +69,12 @@ struct Settings: View {
                 }
 
                 Section {
+                    Toggle("Refuse cookie banners", isOn: $prefs.refusesCookieBanners).tint(.green)
+                } footer: {
+                    Text("A site's cookie pop-up is answered No and closed, usually before you see it.")
+                }
+
+                Section {
                     Toggle("Sync with iCloud", isOn: $prefs.sync).tint(.green)
                     if prefs.sync {
                         Toggle("Pins from the Mac", isOn: Binding(

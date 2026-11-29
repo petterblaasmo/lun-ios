@@ -40,6 +40,16 @@
     "A": {
       "shouldTranslate": false
     },
+    "A site's cookie pop-up is answered No and closed, usually before you see it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bandeau de cookies d'un site reçoit un non et se ferme, le plus souvent avant que vous le voyiez."
+          }
+        }
+      }
+    },
     "Add this page": {
       "localizations": {
         "fr": {
@@ -1086,6 +1096,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermés récemment"
+          }
+        }
+      }
+    },
+    "Refuse cookie banners": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser les bandeaux de cookies"
           }
         }
       }
