@@ -684,13 +684,18 @@ final class Browser: NSObject, ObservableObject {
         // been there before (DNSRetry).
         let guessed = ending == nil && !typed.contains("://") && Address.url(from: typed) != nil
         let tab = typingTab()
-        tab?.go(to: url)
+        let load = tab?.go(to: url)
         if guessed { tab?.dnsRetry.typedGuess(url) }
         // An address typed (or finished from what was typed), not a search:
         // kept under the name it was typed by if the site sends you elsewhere.
         // A private tab keeps nothing, so nothing is noted for it.
         if let tab, !tab.isPrivate, ending != nil || Address.url(from: typed) != nil {
             typedTo[tab.id] = (url, Date())
+        }
+        // Typed without a scheme: the https:// is ours, to take back if
+        // there is none there (see didFailProvisionalNavigation).
+        if let load, let guess = Address.guessed(from: ending != nil ? completed : typed), guess == url {
+            tab?.guessed = (guess, load)
         }
         putAway()
     }
@@ -1044,6 +1049,13 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 
     /// A page that couldn't be reached: said, with a way to try again.
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        // A bare address typed, and no HTTPS where it led: over http://,
+        // once (go forgets the guess), and the pill says Not secure.
+        if let tab = tabs.first(where: { $0.web === webView }), let guessed = tab.guessed, guessed.load === navigation,
+           let plain = Address.withoutHTTPS(guessed.url, after: error as NSError) {
+            tab.go(to: plain)
+            return
+        }
         failed(webView, error)
     }
 
