@@ -118,6 +118,8 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         let reason: String
     }
     @Published var failure: Failure?
+    /// Tries at a page that failed on its lookup (DNSRetry.swift).
+    private(set) lazy var dnsRetry = DNSRetry(tab: self)
 
     /// The page's text size, 1 for the site's own.
     @Published var textZoom: Double = 1
@@ -498,6 +500,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     }
 
     func close() {
+        dnsRetry.stop()
         Snapshots.remove(key)
         watch = []
         scrolled = nil

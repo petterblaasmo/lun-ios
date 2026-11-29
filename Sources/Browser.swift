@@ -9,9 +9,14 @@ import Combine
 final class Browser: NSObject, ObservableObject {
     @Published private(set) var tabs: [Tab] = []
     @Published private(set) var activeID: Tab.ID? {
-        // Another tab in front: the new tab is no longer closed back to
-        // the tab it was made from (see close).
-        didSet { if madeFrom?.tab != activeID { madeFrom = nil } }
+        didSet {
+            // Another tab in front: the new tab is no longer closed back to
+            // the tab it was made from (see close).
+            if madeFrom?.tab != activeID { madeFrom = nil }
+            // In front now: a try at a site that couldn't be found, waiting
+            // for that, goes (DNSRetry).
+            if activeID != oldValue { active?.dnsRetry.shown() }
+        }
     }
     /// The new tab in front and the tab it was made from, until another tab
     /// is looked at.
@@ -426,6 +431,9 @@ final class Browser: NSObject, ObservableObject {
     private func prepare(_ tab: Tab) {
         tab.web.navigationDelegate = self
         tab.web.uiDelegate = self
+        tab.dnsRetry.sight = { [weak self] tab in
+            self?.activeID == tab.id && UIApplication.shared.applicationState != .background
+        }
         if !tab.web.gestureRecognizers.orEmpty.contains(where: { $0 is Peeker }) {
             tab.web.addGestureRecognizer(Peeker { [weak self, weak tab] url in
                 guard let self, let tab, self.peek == nil, self.zapping == nil, self.tabs.contains(tab) else { return }
@@ -667,7 +675,14 @@ final class Browser: NSObject, ObservableObject {
         // on top of the list says, not the page a second time.
         if ending == nil, let there = tabShowing(typed) { return go(toOpen: there) }
         if active == nil { newTab() }
-        typingTab()?.go(to: url)
+        // Typed as it is, with no scheme, and not finished from the list:
+        // the field's guess at an address, not one you confirmed. If it
+        // can't be found, it isn't tried again by itself unless you have
+        // been there before (DNSRetry).
+        let guessed = ending == nil && !typed.contains("://") && Address.url(from: typed) != nil
+        let going = typingTab()
+        going?.go(to: url)
+        if guessed { going?.dnsRetry.typedGuess(url) }
         putAway()
     }
 
@@ -895,6 +910,11 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             armHiding(webView, for: url)
             // The computer's version of the site, when it was asked for.
             preferences.preferredContentMode = Sites.shared.prefs(url).desktop == true ? .desktop : .mobile
+            // Where the tab's own frame is going, and how: a site that
+            // can't be found is tried again only for a plain GET (DNSRetry).
+            tabs.first { $0.web === webView }?.dnsRetry.going(
+                to: url, method: action.request.httpMethod,
+                form: [.formSubmitted, .formResubmitted].contains(action.navigationType))
         }
         decisionHandler(.allow, preferences)
     }
@@ -902,6 +922,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     /// The site's text size and hidden bits, as soon as the page is its own.
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard let tab = tabs.first(where: { $0.web === webView }) else { return }
+        // A page came: no more tries at it, and the page that said it was
+        // being tried goes (DNSRetry).
+        tab.dnsRetry.stop()
+        if tab.failure != nil { tab.failure = nil }
         apply(Sites.shared.prefs(tab.address), to: tab)
         tab.readGround()
         tab.readEdge(force: false)
@@ -1002,7 +1026,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         let tab = tabs.first { $0.web === webView }
         tab?.reading = false
-        tab?.failure = nil
+        // A try at a site that couldn't be found keeps its page up until
+        // the try is answered: taken down and put back for each, it blinked.
+        if tab?.dnsRetry.flying != true { tab?.failure = nil }
         // See-through while the new page has nothing drawn yet (see Tab).
         webView.isOpaque = false
     }
@@ -1021,11 +1047,30 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         let error = error as NSError
         // Stopped, replaced by another page, or handed to a download or an
         // app: not failures.
-        if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled { return }
+        if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled {
+            // A try at a site that couldn't be found, stopped: the last
+            // one, and its page goes as any stopped load's does.
+            if let tab = tabs.first(where: { $0.web === webView }), tab.dnsRetry.flying, tab.failure != nil {
+                tab.dnsRetry.stop()
+                tab.failure = nil
+            }
+            return
+        }
         if error.domain == "WebKitErrorDomain", [102, 204].contains(error.code) { return }
         guard let tab = tabs.first(where: { $0.web === webView }) else { return }
         let url = (error.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? tab.address
         guard let url else { return }
+        // A site that couldn't be found may be there a moment later, as the
+        // phone goes from Wi-Fi to cellular: tried again by itself, and
+        // said so (DNSRetry).
+        if error.domain == NSURLErrorDomain, DNSRetryPolicy.isLookupFailure(error.code) {
+            let again = tab.dnsRetry.failed(url) { history.visited(site: $0) }
+            tab.failure = Tab.Failure(url: url, reason: again
+                ? String(localized: "This site can't be found. Trying again…")
+                : Browser.reason(error))
+            return
+        }
+        tab.dnsRetry.stop()
         tab.failure = Tab.Failure(url: url, reason: Browser.reason(error))
     }
 
