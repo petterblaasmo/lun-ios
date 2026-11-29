@@ -380,6 +380,16 @@
         }
       }
     },
+    "Copy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier"
+          }
+        }
+      }
+    },
     "Copy Link": {
       "localizations": {
         "fr": {
@@ -546,6 +556,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Illustration"
+          }
+        }
+      }
+    },
+    "Find": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher"
           }
         }
       }
