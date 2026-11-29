@@ -31,6 +31,8 @@ struct SearchApp: App {
             if now == .active { prefs.look.apply() }
             if now == .background {
                 browser.rest()
+                // After the tabs are offered: a removal is stamped by then.
+                Sync.shared.flush()
                 browser.lock()
             }
             if now == .active {
