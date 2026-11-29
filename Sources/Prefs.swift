@@ -108,6 +108,12 @@ final class Prefs: ObservableObject {
         didSet { Shield.shared.enabled = shield }
     }
 
+    /// A site's cookie pop-up answered No (see Autoconsent.swift). Off
+    /// unless turned on.
+    @Published var refusesCookieBanners: Bool {
+        didSet { Autoconsent.on = refusesCookieBanners }
+    }
+
     /// Offer the page on screen to one's own Mac, and take up the Mac's.
     /// On unless turned off: it's Apple's own, between one's own devices.
     @Published var handoff: Bool {
@@ -198,6 +204,7 @@ final class Prefs: ObservableObject {
         engine = store.string(forKey: "search.engine").flatMap(Engine.init) ?? Engine.standard
         customEngine = store.string(forKey: "search.custom") ?? ""
         shield = Shield.shared.enabled
+        refusesCookieBanners = Autoconsent.on
         handoff = store.object(forKey: "handoff") as? Bool ?? true
         autoClose = store.string(forKey: "tabs.autoclose").flatMap(AutoClose.init) ?? .never
         lockPrivate = store.object(forKey: "private.lock") as? Bool ?? true
