@@ -11,13 +11,26 @@ import SwiftUI
 // times a day at most), Lun doesn't ask.
 
 enum DefaultAsk {
+    #if DEBUG
+    /// `-askDefault YES`: the ask and the reminder in Settings shown
+    /// whatever else holds, as for a build that isn't the default, for
+    /// pictures.
+    static var forced: Bool { UserDefaults.standard.bool(forKey: "askDefault") }
+    #else
+    static let forced = false
+    #endif
+
+    /// Whether Settings has the row at all: only in a build that may be the
+    /// default.
+    static var shown: Bool { DefaultBrowser.eligible || forced }
+
+    /// Whether Lun is the default now, as iOS says: nil when it won't.
+    static func status() -> Bool? { forced ? false : DefaultBrowser.isDefault() }
+
     /// Whether to ask now: never during the welcome, once in all.
     @MainActor
     static func due(welcoming: Bool) -> Bool {
-        #if DEBUG
-        // `-askDefault YES`: asked whatever else holds, for pictures.
-        if UserDefaults.standard.bool(forKey: "askDefault") { return true }
-        #endif
+        if forced { return true }
         guard DefaultBrowser.eligible, !welcoming, !Prefs.shared.askedDefault else { return false }
         return DefaultBrowser.isDefault() == false
     }

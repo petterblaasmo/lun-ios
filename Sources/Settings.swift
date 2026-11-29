@@ -218,29 +218,63 @@ struct DefaultBrowserSection: View {
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        if DefaultBrowser.eligible {
+        if DefaultAsk.shown {
             Section {
                 Button {
                     DefaultBrowser.openSettings()
                 } label: {
-                    HStack {
-                        Text("Default browser app")
-                            .foregroundStyle(Palette.ink)
-                        Spacer()
-                        Text(status == true ? "Lun" : status == false ? "Another app" : "")
-                            .foregroundStyle(Palette.muted)
-                        Image(systemName: "chevron.right")
-                            .font(.scaled(12, weight: .semibold))
-                            .foregroundStyle(Palette.faint)
-                    }
+                    if status == false { reminder } else { row }
                 }
+                // While Lun isn't the default, the row wears the aura: a
+                // reminder at the edge of the eye, not a banner.
+                .listRowBackground(status == false ? AnyView(Aura()) : AnyView(Color(uiColor: .secondarySystemGroupedBackground)))
             } footer: {
-                Text(status == true
-                     ? "Links you tap in other apps open here."
-                     : "Make Lun the app links open in: choose it in the list Settings shows.")
+                if status == true {
+                    Text("Links you tap in other apps open here.")
+                }
             }
-            .task(id: phase) { status = DefaultBrowser.isDefault() }
+            .task(id: phase) { status = DefaultAsk.status() }
         }
+    }
+
+    /// Lun is the default, or iOS won't say: the plain row.
+    private var row: some View {
+        HStack {
+            Text("Default browser app")
+                .foregroundStyle(Palette.ink)
+            Spacer()
+            Text(status == true ? "Lun" : "")
+                .foregroundStyle(Palette.muted)
+            chevron
+        }
+    }
+
+    /// Lun isn't the default: what it would do, and the way there.
+    private var reminder: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "link")
+                .font(.scaled(15, weight: .medium))
+                .foregroundStyle(Palette.ink)
+                .frame(width: 34, height: 34)
+                .background(Palette.ground.opacity(0.7), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Make Lun your default browser")
+                    .font(.scaled(16, weight: .medium))
+                    .foregroundStyle(Palette.ink)
+                Text("Links you tap in other apps open here.")
+                    .font(.scaled(13))
+                    .foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 0)
+            chevron
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.scaled(12, weight: .semibold))
+            .foregroundStyle(Palette.faint)
     }
 }
 

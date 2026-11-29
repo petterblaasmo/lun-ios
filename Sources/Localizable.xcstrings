@@ -230,12 +230,42 @@
         }
       }
     },
+    "Default browser app": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigateur par défaut"
+          }
+        }
+      }
+    },
+    "Links you tap in other apps open here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens touchés dans les autres apps s'ouvrent ici."
+          }
+        }
+      }
+    },
     "Links you tap in other apps open here. In Settings, choose Lun under Browser App.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Faites de Lun votre navigateur par défaut: les liens touchés dans Mail, Messages et les autres apps s'ouvrent ici. Dans Réglages, choisissez Lun comme navigateur."
+          }
+        }
+      }
+    },
+    "Make Lun your default browser": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire de Lun votre navigateur par défaut"
           }
         }
       }
