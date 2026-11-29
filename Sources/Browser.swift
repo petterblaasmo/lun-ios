@@ -637,7 +637,13 @@ final class Browser: NSObject, ObservableObject {
             return
         }
         if active == nil { newTab() }
-        typingTab()?.go(to: url)
+        let tab = typingTab()
+        let load = tab?.go(to: url)
+        // Typed without a scheme: the https:// is ours, to take back if
+        // there is none there (see didFailProvisionalNavigation).
+        if let load, let guess = Address.guessed(from: ending != nil ? completed : typed), guess == url {
+            tab?.guessed = (guess, load)
+        }
         putAway()
     }
 
@@ -956,6 +962,13 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 
     /// A page that couldn't be reached: said, with a way to try again.
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        // A bare address typed, and no HTTPS where it led: over http://,
+        // once (go forgets the guess), and the pill says Not secure.
+        if let tab = tabs.first(where: { $0.web === webView }), let guessed = tab.guessed, guessed.load === navigation,
+           let plain = Address.withoutHTTPS(guessed.url, after: error as NSError) {
+            tab.go(to: plain)
+            return
+        }
         failed(webView, error)
     }
 

@@ -25,6 +25,34 @@ enum Address {
         return URL(string: (local ? "http://" : "https://") + text)
     }
 
+    /// The address, when it was typed without a scheme: the https:// in
+    /// front of it is then our guess, not the person's word.
+    static func guessed(from typed: String) -> URL? {
+        guard !typed.contains("://"), let url = url(from: typed), url.scheme == "https" else { return nil }
+        return url
+    }
+
+    /// A guessed https:// address (above) that failed, over http:// to try
+    /// once: a site with no HTTPS otherwise ended on the error page though
+    /// it was there to be read. Only when the failure is how a site without
+    /// HTTPS fails: nothing answering there, no answer in time, or no secure
+    /// connection to be had at all. A certificate that can't be trusted is a
+    /// site that has HTTPS with something wrong in it, and http:// must not
+    /// paper over that. Nor when the site answered and sent you to another
+    /// one that failed: it has HTTPS. Nil for all of those.
+    static func withoutHTTPS(_ guessed: URL, after error: NSError) -> URL? {
+        let missing = [NSURLErrorCannotConnectToHost, NSURLErrorTimedOut, NSURLErrorSecureConnectionFailed]
+        guard error.domain == NSURLErrorDomain, missing.contains(error.code),
+              guessed.scheme == "https",
+              let failing = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL,
+              failing.scheme?.lowercased() == "https",
+              failing.host()?.lowercased() == guessed.host()?.lowercased(), failing.port == guessed.port,
+              var parts = URLComponents(url: guessed, resolvingAgainstBaseURL: false)
+        else { return nil }
+        parts.scheme = "http"
+        return parts.url
+    }
+
     private static func looksLikeHost(_ host: String) -> Bool {
         if host == "localhost" { return true }
         let numbers = host.split(separator: ".", omittingEmptySubsequences: false)

@@ -249,11 +249,18 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         ]
     }
 
-    func go(to url: URL) {
+    /// An address typed without a scheme, as it went out with https:// in
+    /// front, and the load that went for it: if that load finds no HTTPS
+    /// there, it is tried once over http:// (see Address.withoutHTTPS).
+    var guessed: (url: URL, load: WKNavigation)?
+
+    @discardableResult
+    func go(to url: URL) -> WKNavigation? {
         pending = nil
         address = url
         title = ""
-        web.load(URLRequest(url: url))
+        guessed = nil
+        return web.load(URLRequest(url: url))
     }
 
     /// A tab from the last launch: everything but the page.
