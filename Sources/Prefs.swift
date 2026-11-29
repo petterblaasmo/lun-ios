@@ -81,6 +81,11 @@ final class Prefs: ObservableObject {
         }
     }
 
+    /// The colour of Lun's own rooms (Aura): its own warm one at first.
+    @Published var aura: AuraColour {
+        didSet { store.set(aura.rawValue, forKey: "aura") }
+    }
+
     @Published var engine: Engine {
         didSet {
             store.set(engine.rawValue, forKey: "search.engine")
@@ -201,6 +206,7 @@ final class Prefs: ObservableObject {
 
     private init() {
         look = store.string(forKey: "look").flatMap(Look.init) ?? .system
+        aura = store.string(forKey: "aura").flatMap(AuraColour.init) ?? .lun
         engine = store.string(forKey: "search.engine").flatMap(Engine.init) ?? Engine.standard
         customEngine = store.string(forKey: "search.custom") ?? ""
         shield = Shield.shared.enabled

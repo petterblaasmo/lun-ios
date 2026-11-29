@@ -119,6 +119,33 @@ struct Settings: View {
                     .labelsHidden()
                 }
 
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Colour")
+                            Spacer()
+                            Text(prefs.aura.title).foregroundStyle(.secondary)
+                        }
+                        HStack(spacing: 0) {
+                            ForEach(AuraColour.allCases) { colour in
+                                Button {
+                                    Feel.tick()
+                                    withAnimation(Motion.settle) { prefs.aura = colour }
+                                } label: {
+                                    AuraDot(colour: colour, on: prefs.aura == colour)
+                                }
+                                .buttonStyle(.plain)
+                                .frame(maxWidth: .infinity)
+                                .accessibilityLabel(Text(colour.title))
+                                .accessibilityAddTraits(prefs.aura == colour ? .isSelected : [])
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } footer: {
+                    Text("Behind the tabs, a new tab and the field. Pages keep their own colours.")
+                }
+
                 if browser.roomy {
                     Section {
                         Toggle("Sidebar", isOn: $prefs.sidebar)

@@ -190,6 +190,16 @@
         }
       }
     },
+    "Behind the tabs, a new tab and the field. Pages keep their own colours.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derrière les onglets, un nouvel onglet et le champ. Les pages gardent leurs couleurs."
+          }
+        }
+      }
+    },
     "Block ads": {
       "localizations": {
         "fr": {
@@ -226,6 +236,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bouton"
+          }
+        }
+      }
+    },
+    "Colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
+          }
+        }
+      }
+    },
+    "Dusk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crépuscule"
+          }
+        }
+      }
+    },
+    "Ember": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braise"
+          }
+        }
+      }
+    },
+    "Glacier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glacier"
+          }
+        }
+      }
+    },
+    "Lagoon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagon"
           }
         }
       }
@@ -860,6 +920,16 @@
         }
       }
     },
+    "None": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune"
+          }
+        }
+      }
+    },
     "Not secure": {
       "localizations": {
         "fr": {
@@ -1006,6 +1076,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvert en arrière-plan"
+          }
+        }
+      }
+    },
+    "Orchard": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verger"
           }
         }
       }
@@ -1396,6 +1476,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arrêter le téléchargement"
+          }
+        }
+      }
+    },
+    "Sunrise": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aube"
           }
         }
       }
