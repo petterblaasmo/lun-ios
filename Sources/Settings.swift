@@ -56,7 +56,7 @@ struct Settings: View {
                     }
                     Toggle("Lock private tabs", isOn: $prefs.lockPrivate).tint(.green)
                 } footer: {
-                    Text("Tabs you haven't looked at for that long close by themselves; pinned tabs never do. Locked private tabs ask for Face ID when you come back to Search.")
+                    Text("Tabs you haven't looked at for that long close by themselves; pinned tabs never do. Locked private tabs ask for Face ID when you come back to Lun.")
                 }
 
                 Section {
@@ -87,7 +87,7 @@ struct Settings: View {
                     if prefs.sync, let problem = sync.problem {
                         Text(problem).foregroundStyle(Palette.muted)
                     }
-                    Button("Delete Search's Data from iCloud", role: .destructive) {
+                    Button("Delete Lun's Data from iCloud", role: .destructive) {
                         askingErase = true
                     }
                 } footer: {
@@ -130,10 +130,10 @@ struct Settings: View {
                 }
 
                 Section {
-                    Link("Search is open source", destination: URL(string: "https://github.com/driceroland/Search-iOS")!)
+                    Link("Lun is open source", destination: URL(string: "https://github.com/petterblaasmo/lun-ios")!)
                     LabeledContent("Version", value: Self.version)
                 } footer: {
-                    Text("By Office Commun. No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.")
+                    Text("No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.")
                 }
             }
             .navigationTitle("Settings")
@@ -218,7 +218,7 @@ struct DefaultBrowserSection: View {
                         Text("Default browser app")
                             .foregroundStyle(Palette.ink)
                         Spacer()
-                        Text(status == true ? "Search" : status == false ? "Another app" : "")
+                        Text(status == true ? "Lun" : status == false ? "Another app" : "")
                             .foregroundStyle(Palette.muted)
                         Image(systemName: "chevron.right")
                             .font(.scaled(12, weight: .semibold))
@@ -228,7 +228,7 @@ struct DefaultBrowserSection: View {
             } footer: {
                 Text(status == true
                      ? "Links you tap in other apps open here."
-                     : "Make Search the app links open in: choose it in the list Settings shows.")
+                     : "Make Lun the app links open in: choose it in the list Settings shows.")
             }
             .task(id: phase) { status = DefaultBrowser.isDefault() }
         }

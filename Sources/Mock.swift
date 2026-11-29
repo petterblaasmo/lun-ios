@@ -291,8 +291,8 @@ private struct TabsMock: View {
         ("The quiet browser that gets out of the way", "theverge.com"),
         ("Hacker News", "news.ycombinator.com"),
         ("Typography — Wikipedia", "en.wikipedia.org"),
-        ("Pull requests · driceroland/Search", "github.com"),
-        ("Office Commun", "officecommun.com"),
+        ("Pull requests · petterblaasmo/lun", "github.com"),
+        ("Lun", "lunbrowser.com"),
     ]
     private let pins = ["G", "X", "F", "N", "Y"]
 

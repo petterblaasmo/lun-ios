@@ -73,7 +73,7 @@ struct SharedSettings: Codable, Equatable {
 final class Sync: NSObject, ObservableObject {
     static let shared = Sync()
 
-    static let containerID = "iCloud.com.officecommun.search"
+    static let containerID = "iCloud.com.lunbrowser.lun"
     static let zoneID = CKRecordZone.ID(zoneName: "Search", ownerName: CKCurrentUserDefaultName)
     /// The Mac's first space, whose pins are the ones there were before spaces.
     static let firstSpace = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
@@ -487,7 +487,7 @@ final class Sync: NSObject, ObservableObject {
         save()
     }
 
-    /// Search's data was deleted from iCloud, here or on another device:
+    /// Lun's data was deleted from iCloud, here or on another device:
     /// sync turns off rather than putting it all back. What is on this
     /// device stays.
     fileprivate func zoneGone() {
@@ -497,7 +497,7 @@ final class Sync: NSObject, ObservableObject {
         save()
         engine = nil
         if Prefs.shared.sync { Prefs.shared.sync = false }
-        problem = String(localized: "Sync was turned off: Search's data was deleted from iCloud.")
+        problem = String(localized: "Sync was turned off: Lun's data was deleted from iCloud.")
     }
 
     // MARK: kept on disk
@@ -1001,7 +1001,7 @@ struct BookmarksView: View {
             List {
                 if nodes.isEmpty {
                     Text(Prefs.shared.sync
-                         ? "No bookmarks yet. Add the page you're on; the ones you keep in Search on your Mac show here too."
+                         ? "No bookmarks yet. Add the page you're on; the ones you keep in Lun on your Mac show here too."
                          : "No bookmarks yet. Add the page you're on, or turn on sync to bring your Mac's.")
                         .foregroundStyle(Palette.muted)
                 }
