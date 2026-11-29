@@ -220,12 +220,12 @@
         }
       }
     },
-    "By Office Commun. No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.": {
+    "No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Par Office Commun. Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPhone que les pages que vous demandez et leurs icônes."
+            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPhone que les pages que vous demandez et leurs icônes."
           }
         }
       }
@@ -410,12 +410,12 @@
         }
       }
     },
-    "Delete Search's Data from iCloud": {
+    "Delete Lun's Data from iCloud": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer les données de Search d'iCloud"
+            "value": "Supprimer les données de Lun d'iCloud"
           }
         }
       }
@@ -1140,22 +1140,22 @@
         }
       }
     },
-    "Search": {
+    "Lun": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search"
+            "value": "Lun"
           }
         }
       }
     },
-    "Search is open source": {
+    "Lun is open source": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search est open source"
+            "value": "Lun est open source"
           }
         }
       }
@@ -1380,12 +1380,12 @@
         }
       }
     },
-    "Sync was turned off: Search's data was deleted from iCloud.": {
+    "Sync was turned off: Lun's data was deleted from iCloud.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Synchronisation désactivée : les données de Search ont été supprimées d'iCloud."
+            "value": "Synchronisation désactivée : les données de Lun ont été supprimées d'iCloud."
           }
         }
       }
@@ -1420,12 +1420,12 @@
         }
       }
     },
-    "Tabs you haven't looked at for that long close by themselves; pinned tabs never do. Locked private tabs ask for Face ID when you come back to Search.": {
+    "Tabs you haven't looked at for that long close by themselves; pinned tabs never do. Locked private tabs ask for Face ID when you come back to Lun.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les onglets non consultés depuis ce délai se ferment d'eux-mêmes ; jamais les épinglés. Les onglets privés verrouillés demandent Face ID à votre retour dans Search."
+            "value": "Les onglets non consultés depuis ce délai se ferment d'eux-mêmes ; jamais les épinglés. Les onglets privés verrouillés demandent Face ID à votre retour dans Lun."
           }
         }
       }
@@ -1740,12 +1740,12 @@
         }
       }
     },
-    "Your open tabs, pins and bookmarks follow you between Search on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too.": {
+    "Your open tabs, pins and bookmarks follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos onglets ouverts, épingles et signets vous suivent entre Search sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
+            "value": "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
           }
         }
       }
@@ -1796,12 +1796,12 @@
     "https://example.com/search?q=%s": {
       "shouldTranslate": false
     },
-    "iOS asks before any site gets your location, and you can turn it off for Search altogether in the iPhone's Settings.": {
+    "iOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPhone's Settings.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Search dans les Réglages de l'iPhone."
+            "value": "iOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPhone."
           }
         }
       }

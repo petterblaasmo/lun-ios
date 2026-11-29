@@ -799,7 +799,7 @@ struct SiteSheet: View {
                         }
                     }
                 } footer: {
-                    Text("iOS asks before any site gets your location, and you can turn it off for Search altogether in the iPhone's Settings.")
+                    Text("iOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPhone's Settings.")
                 }
 
             }

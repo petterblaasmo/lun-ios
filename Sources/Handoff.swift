@@ -11,7 +11,7 @@ import Combine
 enum Handoff {
     /// The kind of activity both Searches offer and take up. With no Search
     /// on the other side, the address opens in that device's own browser.
-    static let browsing = "com.officecommun.search.browsing"
+    static let browsing = "com.lunbrowser.lun.browsing"
 
     /// What can be offered: an ordinary web page, nothing private.
     static func offers(_ url: URL?, private: Bool) -> URL? {
@@ -21,7 +21,7 @@ enum Handoff {
         return url
     }
 
-    /// An activity from the other device: Search's own, or a web page from
+    /// An activity from the other device: Lun's own, or a web page from
     /// another browser. Only web addresses are taken.
     static func address(in activity: NSUserActivity) -> URL? {
         guard let url = activity.webpageURL,

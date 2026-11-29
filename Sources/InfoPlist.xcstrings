@@ -6,7 +6,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un site que vous ouvrez demande la caméra, pour un appel vidéo ou une photo. Search vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
+            "value": "Un site que vous ouvrez demande la caméra, pour un appel vidéo ou une photo. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
           }
         }
       }
@@ -26,7 +26,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un site que vous ouvrez demande où vous êtes, pour une carte ou un magasin proche. Elle n'est transmise qu'à ce site, jamais conservée par Search."
+            "value": "Un site que vous ouvrez demande où vous êtes, pour une carte ou un magasin proche. Elle n'est transmise qu'à ce site, jamais conservée par Lun."
           }
         }
       }
@@ -36,7 +36,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un site que vous ouvrez demande le micro, pour un appel ou un message vocal. Search vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
+            "value": "Un site que vous ouvrez demande le micro, pour un appel ou un message vocal. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
           }
         }
       }

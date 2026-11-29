@@ -180,7 +180,7 @@ final class PDFActivity: UIActivity {
 
     override var activityTitle: String? { "Save as PDF" }
     override var activityImage: UIImage? { UIImage(systemName: "doc.richtext") }
-    override var activityType: UIActivity.ActivityType? { .init("com.officecommun.search.pdf") }
+    override var activityType: UIActivity.ActivityType? { .init("com.lunbrowser.lun.pdf") }
     override class var activityCategory: UIActivity.Category { .action }
 
     override func canPerform(withActivityItems activityItems: [Any]) -> Bool { true }
