@@ -85,6 +85,9 @@ final class Browser: NSObject, ObservableObject {
     var active: Tab? { tabs.first { $0.id == activeID } }
     var activeIndex: Int? { tabs.firstIndex { $0.id == activeID } }
     var completed: String { typed + (ending ?? "") }
+    /// An address typed into the field, by the tab it was sent to, until
+    /// that tab's page has come in (see didFinish).
+    private var typedTo: [UUID: (url: URL, at: Date)] = [:]
     var pinnedCount: Int { tabs.filter { $0.pin != nil }.count }
 
     /// The page either side of this one, as walking the pill reaches them.
@@ -637,7 +640,14 @@ final class Browser: NSObject, ObservableObject {
             return
         }
         if active == nil { newTab() }
-        typingTab()?.go(to: url)
+        let tab = typingTab()
+        tab?.go(to: url)
+        // An address typed (or finished from what was typed), not a search:
+        // kept under the name it was typed by if the site sends you elsewhere.
+        // A private tab keeps nothing, so nothing is noted for it.
+        if let tab, !tab.isPrivate, ending != nil || Address.url(from: typed) != nil {
+            typedTo[tab.id] = (url, Date())
+        }
         putAway()
     }
 
@@ -1003,7 +1013,13 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         guard let tab = tabs.first(where: { $0.web === webView }),
               let url = tab.address
         else { return }
-        if !tab.isPrivate { history.record(url, title: tab.title) }
+        let typed = typedTo.removeValue(forKey: tab.id)
+        if !tab.isPrivate {
+            history.record(url, title: tab.title)
+            if let typed, History.keeps(typed: typed.url, for: url, after: Date().timeIntervalSince(typed.at)) {
+                history.record(typed.url, title: tab.title)
+            }
+        }
         Favicons.shared.fetch(for: tab)
         tab.readGround()
         // Again once the page is built: a page can set its own text size.
