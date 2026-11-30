@@ -82,9 +82,13 @@ struct Sheet: View {
     /// Room the tabs leave at each side: the rail's column on its side.
     private var padL: CGFloat { rail.on && rail.leading ? rail.width + 6 : 14 }
     private var padR: CGFloat { rail.on && !rail.leading ? rail.width + 6 : 14 }
+    private var cols: Int { Self.columns(across: gridWidth, gap: gap) }
     /// As many across as fit at a card's least width: two on an iPhone,
-    /// more on a Duo's wide screen.
-    private var cols: Int { max(2, Int((gridWidth + gap) / (170 + gap))) }
+    /// more on a Duo's or an iPad's wide screen, two again in an iPad's
+    /// narrow window.
+    static func columns(across width: CGFloat, gap: CGFloat) -> Int {
+        max(2, Int((width + gap) / (170 + gap)))
+    }
     private var pinsTall: CGFloat {
         let rows = CGFloat(Self.rows(of: pinned).count)
         return rows == 0 ? 0 : 10 + rows * 50 + (rows - 1) * 6
