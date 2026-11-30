@@ -60,6 +60,9 @@ final class Browser: NSObject, ObservableObject {
     @Published var zapping: Zapping?
     /// The screen has room for the sidebar (Shell), whether or not it shows.
     @Published var roomy = false
+    /// How far an iPad window's own buttons reach in from its top leading
+    /// corner (WindowControls); 0 with none there.
+    @Published var controls: CGFloat = 0
     /// What a private tab took off its pages: for that tab only, never
     /// written down.
     var passingVeils: [UUID: [Veil]] = [:]

@@ -195,6 +195,9 @@ struct Sheet: View {
         header
             .padding(.top, 6)
             .padding(.horizontal, 14)
+            // At the window's corner, clear of its own buttons there; beside
+            // the sidebar, nothing to clear.
+            .padding(.leading, browser.roomy && prefs.sidebar ? 0 : browser.controls)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
