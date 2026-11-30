@@ -175,12 +175,14 @@ struct ContentView: View {
                 // the page on its way, not under it: under it, it came back
                 // all at once when the live page took the picture's place.
                 // Gone in the first steps out, back in the last steps home.
+                // As tall as what the page is told the pill covers, so a
+                // site's own fixed bar at the bottom comes down above the
+                // folded capsule clear of the blur, not under it.
                 Color.clear
                     .overlay(alignment: .bottom) {
-                        Group {
+                        FootFade(chrome: browser.chrome, safeBottom: geo.safeAreaInsets.bottom) {
                             if let tab = browser.active { PageFade(tab: tab) } else { Fade() }
                         }
-                        .frame(height: Metrics.foot(geo.safeAreaInsets.bottom))
                     }
                     .opacity(Double(max(0, 1 - min(1, lift) * 5)))
                     .allowsHitTesting(false)

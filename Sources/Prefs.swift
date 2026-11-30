@@ -101,11 +101,14 @@ final class Prefs: ObservableObject {
         }
     }
 
-    /// The Mac's custom engine suggestions address, kept to be sent back
-    /// untouched (see SharedSettings.suggest).
-    var customSuggest: String? {
-        get { store.string(forKey: "search.custom.suggest") }
-        set { store.set(newValue, forKey: "search.custom.suggest") }
+    /// Where a custom engine's suggestions come from: an https address with
+    /// %s where the words go, the same as the Mac's (SharedSettings.suggest).
+    /// Empty, and it has none.
+    @Published var customSuggest: String {
+        didSet {
+            store.set(customSuggest, forKey: "search.custom.suggest")
+            Sync.shared.put("settings", shared)
+        }
     }
 
     /// The ad blocker, on as on the Mac.
@@ -220,6 +223,7 @@ final class Prefs: ObservableObject {
         aura = store.data(forKey: "aura").flatMap { try? JSONDecoder().decode(AuraLook.self, from: $0) } ?? AuraLook()
         engine = store.string(forKey: "search.engine").flatMap(Engine.init) ?? Engine.standard
         customEngine = store.string(forKey: "search.custom") ?? ""
+        customSuggest = store.string(forKey: "search.custom.suggest") ?? ""
         shield = Shield.shared.enabled
         refusesCookieBanners = Autoconsent.on
         darkensPages = Dusk.shared.on

@@ -12,6 +12,7 @@ struct Settings: View {
     @State private var askingHistory = false
     @State private var askingErase = false
     @ObservedObject private var sync = Sync.shared
+    @ObservedObject private var lists = Lists.shared
 
     var body: some View {
         NavigationStack {
@@ -33,8 +34,27 @@ struct Settings: View {
                             .foregroundStyle(Engine.accepts(prefs.customEngine) || prefs.customEngine.isEmpty ? Palette.ink : .red)
                     }
                     Toggle("Search suggestions", isOn: $prefs.engineSuggestions).tint(.green)
+                    if prefs.engine == .custom, prefs.engineSuggestions {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Suggestions address (optional)")
+                                .font(.scaled(12))
+                                .foregroundStyle(Palette.muted)
+                            TextField("https://example.com/suggest?q=%s", text: $prefs.customSuggest)
+                                .keyboardType(.URL)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .font(.scaled(15))
+                                .foregroundStyle(Engine.suggestionAccepts(prefs.customSuggest) || prefs.customSuggest.isEmpty ? Palette.ink : .red)
+                        }
+                    }
                 } footer: {
-                    if prefs.engineSuggestions {
+                    if prefs.engineSuggestions, prefs.engine == .custom {
+                        if Engine.suggestionAccepts(prefs.customSuggest) {
+                            Text("What you type is sent to the suggestions address as you type, so it can suggest searches. Never from private tabs.")
+                        } else {
+                            Text("A custom engine has no suggestions until you give it an https address, so nothing is sent.")
+                        }
+                    } else if prefs.engineSuggestions {
                         Text("What you type is sent to \(prefs.engine.name(custom: prefs.customEngine)) as you type, so it can suggest searches. Never from private tabs.")
                     } else {
                         Text("Words typed in the field go to this search when they aren't an address. Nothing you type is sent anywhere until you press Go.")
@@ -64,8 +84,18 @@ struct Settings: View {
                         .onChange(of: prefs.shield) { _, _ in
                             Shield.shared.apply(to: browser.tabs.map { $0.web.configuration.userContentController })
                         }
+                    if prefs.shield {
+                        Toggle("Stronger ad blocking", isOn: $lists.enabled).tint(.green)
+                        if lists.enabled {
+                            ListsStatus(lists: lists)
+                        }
+                    }
                 } footer: {
-                    Text("Third-party ad networks and trackers are stopped before they load. If a site breaks, hold the address and allow ads on that site alone.")
+                    if prefs.shield, lists.enabled {
+                        Text("uBlock Origin's lists, EasyList, EasyPrivacy, Peter Lowe's list and wBlock's, downloaded from ublockorigin.github.io, pgl.yoyo.org and raw.githubusercontent.com, and again each week. Nothing about you is sent. If a site breaks, hold the address and allow ads on that site alone.")
+                    } else {
+                        Text("Third-party ad networks and trackers are stopped before they load. If a site breaks, hold the address and allow ads on that site alone.")
+                    }
                 }
 
                 Section {
@@ -156,7 +186,7 @@ struct Settings: View {
                     Link("Lun is open source", destination: URL(string: "https://github.com/petterblaasmo/lun-ios")!)
                     LabeledContent("Version", value: Self.version)
                 } footer: {
-                    Text("No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.")
+                    Text("No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons, and the ad blocking lists if you turn them on.")
                 }
             }
             .navigationTitle("Settings")
@@ -227,6 +257,28 @@ struct Settings: View {
 /// and the way to the system's own switch (an app can't set itself).
 /// Hidden until the build carries the default browser entitlement, which
 /// is when iOS lists Search at all.
+/// Where the stronger lists are at: being made, made (when, and how many
+/// rules), or not made, with the way to try again.
+struct ListsStatus: View {
+    @ObservedObject var lists: Lists
+
+    var body: some View {
+        if lists.working {
+            HStack(spacing: 10) {
+                ProgressView()
+                Text("Downloading and preparing the lists…")
+            }
+            .foregroundStyle(Palette.muted)
+        } else if let problem = lists.problem {
+            Text(problem).foregroundStyle(Palette.muted)
+            Button("Try Again") { lists.refresh() }
+        } else if let updated = lists.updated {
+            Text("\(lists.rules.formatted()) rules, updated \(updated.formatted(.relative(presentation: .named)))")
+                .foregroundStyle(Palette.muted)
+        }
+    }
+}
+
 struct DefaultBrowserSection: View {
     @State private var status: Bool?
     @Environment(\.scenePhase) private var phase

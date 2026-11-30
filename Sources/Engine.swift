@@ -72,9 +72,14 @@ enum Engine: String, CaseIterable, Identifiable {
         return Engine.bareHost(of: custom) ?? Engine.standard.title
     }
 
-    /// Where the engine's suggestions come from, for the words so far. None
-    /// for a search address of one's own.
-    func suggestions(for words: String) -> URL? {
+    /// Where the engine's suggestions come from, for the words so far. For
+    /// a search address of one's own, the suggestions address given for it
+    /// in Settings (or on the Mac), and none without one.
+    func suggestions(for words: String, custom: String = "") -> URL? {
+        if self == .custom {
+            guard Engine.suggestionAccepts(custom) else { return nil }
+            return Engine.url(for: words, template: Engine.written(custom))
+        }
         guard let q = words.addingPercentEncoding(withAllowedCharacters: Engine.unreserved) else { return nil }
         let base: String
         switch self {
@@ -103,6 +108,23 @@ enum Engine: String, CaseIterable, Identifiable {
             return items.compactMap { $0["value"] as? String }
         }
         return []
+    }
+
+    /// A custom address as people bring it: copied from another browser with
+    /// {searchTerms} where the words go, or typed without its https://.
+    static func written(_ template: String) -> String {
+        var text = template.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "{searchTerms}", with: "%s")
+        if !text.isEmpty, !text.contains("://") { text = "https://" + text }
+        return text
+    }
+
+    /// Whether a custom engine's suggestions address can be asked: https,
+    /// with %s where the words go. What is typed goes there as it is typed,
+    /// so never in the clear.
+    static func suggestionAccepts(_ template: String) -> Bool {
+        let written = Engine.written(template)
+        return written.lowercased().hasPrefix("https://") && written.contains("%s") && Engine.accepts(written)
     }
 
     static func accepts(_ template: String) -> Bool {

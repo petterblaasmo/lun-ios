@@ -4,6 +4,17 @@ import XCTest
 final class EngineTests: XCTestCase {
     private let google = Engine.google.template(custom: "")
 
+    func testACustomEngineSuggestsFromItsOwnAddressAlone() {
+        XCTAssertNil(Engine.custom.suggestions(for: "swift"), "none given: nothing is sent")
+        XCTAssertEqual(Engine.custom.suggestions(for: "swift ui", custom: "https://example.com/ac?q=%s")?.absoluteString,
+                       "https://example.com/ac?q=swift%20ui")
+        XCTAssertEqual(Engine.custom.suggestions(for: "swift", custom: "  example.com/ac?q={searchTerms} ")?.absoluteString,
+                       "https://example.com/ac?q=swift", "as copied from another browser")
+        XCTAssertNil(Engine.custom.suggestions(for: "swift", custom: "http://example.com/ac?q=%s"), "never in the clear")
+        XCTAssertNil(Engine.custom.suggestions(for: "swift", custom: "https://example.com/ac"), "nowhere for the words")
+        XCTAssertNotNil(Engine.google.suggestions(for: "swift", custom: "https://example.com/ac?q=%s"))
+    }
+
     func testWordsAreEscapedIntoTheTemplate() {
         XCTAssertEqual(
             Engine.url(for: " swift & c++ ", template: google)?.absoluteString,
