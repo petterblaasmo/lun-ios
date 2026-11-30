@@ -36,6 +36,16 @@ final class Shortcuts: UIResponder, UIApplicationDelegate {
         return machine.hasPrefix("iPad")
     }()
 
+    /// The system's own File ▸ Close and Edit ▸ Find claim ⌘W and ⌘F,
+    /// Close Tab's and Find's (Menus), and its Find opens the find bar
+    /// without the pill stepping aside for it.
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard builder.system == .main else { return }
+        builder.remove(menu: .close)
+        builder.remove(menu: .find)
+    }
+
     override var keyCommands: [UIKeyCommand]? {
         var keys: [UIKeyCommand] = []
         // An iPad has these in its menu bar (Menus), where holding ⌘ shows
@@ -120,7 +130,7 @@ struct Menus: Commands {
             Divider()
             item("Close Tab", "w") { b in b.active.map(b.close) }
         }
-        CommandGroup(after: .textEditing) {
+        CommandGroup(after: .pasteboard) {
             item("Find", "f") { b in b.active.map(b.find) }
         }
         CommandGroup(before: .toolbar) {
