@@ -500,6 +500,16 @@
         }
       }
     },
+    "Gradients": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dégradés"
+          }
+        }
+      }
+    },
     "Grain": {
       "localizations": {
         "fr": {
