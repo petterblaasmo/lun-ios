@@ -22,6 +22,7 @@ struct SearchApp: App {
             Shell(browser: browser)
             #endif
         }
+        .commands { Menus() }
         .onChange(of: prefs.look, initial: true) { _, look in
             // The window may not be there yet on the first pass: once more after.
             look.apply()
@@ -221,6 +222,9 @@ struct ContentView: View {
                         bookmarks: { browser.showingBookmarks = true },
                         others: othersOpen ? { Feel.tick(); browser.showingOthers = true } : nil
                     )
+                    // A Duo's rail holds its buttons at the screen's edge:
+                    // there it keeps the whole width.
+                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar)
                     .opacity(browser.finding || browser.editing || browser.zapping != nil ? 0 : 1)
                     // Free as soon as it's on its way back: a thumb that came
                     // straight back for the tabs found it deaf until the
@@ -233,6 +237,7 @@ struct ContentView: View {
                 if let zap = browser.zapping {
                     ZapBar(browser: browser, zap: zap)
                         .padding(.horizontal, 12)
+                        .frame(maxWidth: rail.on ? .infinity : Metrics.bar)
                         .padding(rail.on ? rail.edge : [], rail.on ? rail.width - 8 : 0)
                         .padding(.bottom, 8)
                         .frame(maxHeight: .infinity, alignment: .bottom)
@@ -277,6 +282,7 @@ struct ContentView: View {
                 }
 
                 Field(browser: browser, space: space)
+                    .frame(maxWidth: Metrics.bar)
                     // Above the keyboard, by the keyboard's own measure: this
                     // view ignores it, so nothing else moves when it comes
                     // and goes.
@@ -291,7 +297,8 @@ struct ContentView: View {
                     .padding(.trailing, rail.on && !rail.leading ? (rail.width - 44) / 2 : 18)
                     .padding(.leading, rail.on && rail.leading ? (rail.width - 44) / 2 : 18)
                     .padding(.bottom, Metrics.pill + 22)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity,
+                    // Over Tabs where the bar ends, not at the screen's edge.
+                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity,
                            alignment: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
                     .opacity(browser.editing || browser.showingTabs || browser.holding || browser.finding || browser.zapping != nil ? 0 : 1)
                     .allowsHitTesting(browser.zapping == nil)

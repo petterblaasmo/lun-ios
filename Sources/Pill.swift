@@ -239,6 +239,8 @@ struct Pill: View {
         // gives it back: the words travel with the capsule, not after it.
         .matchedGeometryEffect(id: "pill", in: space, isSource: source)
         .contentShape(Capsule())
+        .contentShape(.hoverEffect, Capsule())
+        .hoverEffect(.highlight)
         .gesture(Tap {
             if over {
                 newTab()
@@ -270,6 +272,9 @@ struct Pill: View {
             .frame(width: Metrics.pill, height: Metrics.pill)
             .glass(Circle(), interactive: true, else: .clear)
             .background { if #unavailable(iOS 26.0) { Glass(shape: Circle()) } }
+            // An iPad's pointer lights the circle it's over.
+            .contentShape(.hoverEffect, Circle())
+            .hoverEffect(.highlight)
             // The whole corner answers, not only the circle: a thumb
             // reaching for it lands around it as often as on it.
             .padding(8)

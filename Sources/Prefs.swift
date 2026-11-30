@@ -13,7 +13,7 @@ enum Look: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: return String(localized: "Same as iPhone")
+        case .system: return Device.pad ? String(localized: "Same as iPad") : String(localized: "Same as iPhone")
         case .light: return String(localized: "Light")
         case .dark: return String(localized: "Dark")
         }

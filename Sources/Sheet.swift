@@ -82,9 +82,13 @@ struct Sheet: View {
     /// Room the tabs leave at each side: the rail's column on its side.
     private var padL: CGFloat { rail.on && rail.leading ? rail.width + 6 : 14 }
     private var padR: CGFloat { rail.on && !rail.leading ? rail.width + 6 : 14 }
+    private var cols: Int { Self.columns(across: gridWidth, gap: gap) }
     /// As many across as fit at a card's least width: two on an iPhone,
-    /// more on a Duo's wide screen.
-    private var cols: Int { max(2, Int((gridWidth + gap) / (170 + gap))) }
+    /// more on a Duo's or an iPad's wide screen, two again in an iPad's
+    /// narrow window.
+    static func columns(across width: CGFloat, gap: CGFloat) -> Int {
+        max(2, Int((width + gap) / (170 + gap)))
+    }
     private var pinsTall: CGFloat {
         let rows = CGFloat(Self.rows(of: pinned).count)
         return rows == 0 ? 0 : 10 + rows * 50 + (rows - 1) * 6
@@ -195,6 +199,9 @@ struct Sheet: View {
         header
             .padding(.top, 6)
             .padding(.horizontal, 14)
+            // At the window's corner, clear of its own buttons there; beside
+            // the sidebar, nothing to clear.
+            .padding(.leading, browser.roomy && prefs.sidebar ? 0 : browser.controls)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
@@ -784,6 +791,8 @@ struct Sheet: View {
                     }
                 }
                 .contentShape(Capsule())
+                .contentShape(.hoverEffect, Capsule())
+                .hoverEffect(.highlight)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
@@ -797,6 +806,8 @@ struct Sheet: View {
             .frame(width: rail.on ? Metrics.pill : 40, height: rail.on ? Metrics.pill : 40)
             .glass(Circle(), interactive: true, else: Palette.wash)
             .contentShape(Circle())
+            .contentShape(.hoverEffect, Circle())
+            .hoverEffect(.highlight)
     }
 
     private func round(_ symbol: String, _ name: LocalizedStringKey, action: @escaping () -> Void) -> some View {
@@ -807,6 +818,8 @@ struct Sheet: View {
                 .frame(width: 46, height: 46)
                 .glass(Circle(), interactive: true, else: Palette.wash)
                 .contentShape(Circle())
+                .contentShape(.hoverEffect, Circle())
+                .hoverEffect(.highlight)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
@@ -963,6 +976,8 @@ struct Sheet: View {
                     if tab.loading { Ring(size: 9).padding(.bottom, 5) }
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .hoverEffect(.highlight)
                 .onTapGesture(perform: open)
         }
     }
@@ -1002,6 +1017,9 @@ struct Sheet: View {
                                 .strokeBorder(Palette.faint.opacity(0.35), lineWidth: 0.5)
                         }
                         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        // Under an iPad's pointer the picture rises a little.
+                        .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .hoverEffect(.lift)
                         .contextMenu { menu() }
                         // The shadow on a shape of its own behind the
                         // picture: on the picture, iOS hid it with the
@@ -1033,6 +1051,8 @@ struct Sheet: View {
                         // Bigger to the finger than to the eye.
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
+                        .contentShape(.hoverEffect, Circle().inset(by: 9))
+                        .hoverEffect(.highlight)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close Tab")
@@ -1275,6 +1295,8 @@ struct Sheet: View {
                         .matchedGeometryEffect(id: "live", in: space)
                 }
             }
+            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .hoverEffect(.highlight)
         }
     }
 }

@@ -816,7 +816,9 @@ struct SiteSheet: View {
                         }
                     }
                 } footer: {
-                    Text("iOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPhone's Settings.")
+                    Text(Device.pad
+                         ? "iPadOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPad's Settings."
+                         : "iOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPhone's Settings." as LocalizedStringKey)
                 }
 
             }

@@ -193,6 +193,11 @@ struct Rail: Equatable {
     var out: CGFloat { leading ? -1 : 1 }
 }
 
+/// What Lun runs on, where the words or the layout name it.
+enum Device {
+    static let pad = UIDevice.current.userInterfaceIdiom == .pad
+}
+
 enum Metrics {
     /// The pill at rest, and folded while a page scrolls.
     static let pill: CGFloat = 48
@@ -210,4 +215,10 @@ enum Metrics {
 
     /// Between two pages while they're being walked.
     static let gap: CGFloat = 12
+
+    /// The widest the pill, the field and the bars that take its place
+    /// grow. On an iPad's screen, a bar to aim at rather than a line across
+    /// it; a phone keeps its whole width, as it always has.
+    static let bar: CGFloat = bar(pad: Device.pad)
+    static func bar(pad: Bool) -> CGFloat { pad ? 640 : .infinity }
 }

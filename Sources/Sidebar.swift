@@ -32,6 +32,12 @@ struct Shell: View {
         // The screen below makes no room for the keyboard by itself (the
         // field follows it); this row mustn't either.
         .ignoresSafeArea(.keyboard)
+        .background {
+            WindowControls { room in
+                if browser.controls != room { browser.controls = room }
+            }
+            .ignoresSafeArea()
+        }
         // The whole screen's size, the safe area's bands included.
         .onGeometryChange(for: CGSize.self) { proxy in
             CGSize(
@@ -104,6 +110,8 @@ struct Sidebar: View {
             }
         }
         .padding(.horizontal, 10)
+        // Clear of a window's own buttons, which sit in this corner.
+        .padding(.leading, browser.controls)
         .padding(.top, 6)
         .padding(.bottom, 4)
     }
@@ -169,6 +177,8 @@ struct Sidebar: View {
             .padding(.horizontal, 14)
             .frame(height: 44)
             .contentShape(Rectangle())
+            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .hoverEffect(.highlight)
         }
         .buttonStyle(.plain)
     }
@@ -193,6 +203,8 @@ struct Sidebar: View {
                 .foregroundStyle(Palette.muted)
                 .frame(width: 40, height: 40)
                 .contentShape(Rectangle())
+                .contentShape(.hoverEffect, Circle())
+                .hoverEffect(.highlight)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(title))
