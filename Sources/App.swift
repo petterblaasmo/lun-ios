@@ -219,10 +219,10 @@ struct ContentView: View {
                         bookmarks: { browser.showingBookmarks = true },
                         others: othersOpen ? { Feel.tick(); browser.showingOthers = true } : nil
                     )
-                    .opacity(browser.finding || browser.editing || browser.zapping != nil ? 0 : 1)
                     // A Duo's rail holds its buttons at the screen's edge:
                     // there it keeps the whole width.
                     .frame(maxWidth: rail.on ? .infinity : Metrics.bar)
+                    .opacity(browser.finding || browser.editing || browser.zapping != nil ? 0 : 1)
                     // Free as soon as it's on its way back: a thumb that came
                     // straight back for the tabs found it deaf until the
                     // page had quite finished landing. Over the tabs at
@@ -234,8 +234,8 @@ struct ContentView: View {
                 if let zap = browser.zapping {
                     ZapBar(browser: browser, zap: zap)
                         .padding(.horizontal, 12)
-                        .padding(rail.on ? rail.edge : [], rail.on ? rail.width - 8 : 0)
                         .frame(maxWidth: rail.on ? .infinity : Metrics.bar)
+                        .padding(rail.on ? rail.edge : [], rail.on ? rail.width - 8 : 0)
                         .padding(.bottom, 8)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -279,8 +279,8 @@ struct ContentView: View {
                 }
 
                 Field(browser: browser, space: space)
-                    // Above the keyboard, by the keyboard's own measure: this
                     .frame(maxWidth: Metrics.bar)
+                    // Above the keyboard, by the keyboard's own measure: this
                     // view ignores it, so nothing else moves when it comes
                     // and goes.
                     .padding(.bottom, max(0, keyboard.height - geo.safeAreaInsets.bottom))
