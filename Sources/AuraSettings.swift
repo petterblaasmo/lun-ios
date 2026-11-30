@@ -9,6 +9,9 @@ struct AuraSection: View {
 
     var body: some View {
         Section {
+            AuraPreview()
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("Colour")
@@ -125,13 +128,8 @@ struct AuraCustomGradient: View {
     var body: some View {
         Form {
             Section {
-                Aura(look: shown)
-                    .frame(height: 140)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
+                AuraPreview(look: shown)
                     .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                    .listRowBackground(Color.clear)
-                    .accessibilityHidden(true)
                 if !chosen {
                     Button("Use This Gradient") {
                         Feel.tick()
@@ -233,5 +231,75 @@ struct AuraCustomGradient: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(name))
+    }
+}
+
+/// The look as it will be worn, before going back to see it: the tabs in
+/// small, in light and in dark side by side, since the aura is tuned for
+/// each. Shapes only, no words, so it reads the same in every language.
+struct AuraPreview: View {
+    /// What to draw: the look worn, or Custom Gradient's not yet worn.
+    var look: AuraLook?
+
+    static let height: CGFloat = 210
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Screen(look: look).environment(\.colorScheme, .light)
+            Screen(look: look).environment(\.colorScheme, .dark)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .accessibilityHidden(true)
+    }
+
+    /// One iPhone screen in small: the tabs over the aura, as Sheet draws them.
+    private struct Screen: View {
+        var look: AuraLook?
+
+        private static let width = AuraPreview.height * 0.48
+        private static let corner: CGFloat = 20
+        /// Glass on the aura, as near as a flat fill gets.
+        private static let glass = Palette.tone(1, 0.22).opacity(0.72)
+
+        var body: some View {
+            VStack(spacing: 7) {
+                HStack(spacing: 4) {
+                    Circle().fill(Self.glass).frame(width: 13, height: 13)
+                    Capsule().fill(Self.glass).frame(width: 28, height: 13)
+                    Spacer(minLength: 0)
+                    Circle().fill(Self.glass).frame(width: 13, height: 13)
+                }
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                    GridRow { card(0.55); card(0.4) }
+                    GridRow { card(0.35); card(0.5) }
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 4) {
+                    Circle().fill(Self.glass).frame(width: 15, height: 15)
+                    Capsule().fill(Self.glass).frame(height: 15)
+                        .overlay(Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 16, height: 2.5))
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 16)
+            .padding(.bottom, 10)
+            .frame(width: Self.width, height: AuraPreview.height)
+            .background { Aura(look: look) }
+            .clipShape(RoundedRectangle(cornerRadius: Self.corner, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Self.corner, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
+        }
+
+        /// A tab: its page, then its name in muted, as long as `name` of it.
+        private func card(_ name: CGFloat) -> some View {
+            VStack(alignment: .leading, spacing: 3) {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Palette.ground)
+                    .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 0.5))
+                    .aspectRatio(0.78, contentMode: .fit)
+                Capsule().fill(Palette.muted.opacity(0.6))
+                    .frame(width: (Self.width - 22) / 2 * name, height: 2.5)
+            }
+        }
     }
 }
