@@ -787,6 +787,8 @@ struct Sheet: View {
                     }
                 }
                 .contentShape(Capsule())
+                .contentShape(.hoverEffect, Capsule())
+                .hoverEffect(.highlight)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
@@ -800,6 +802,8 @@ struct Sheet: View {
             .frame(width: rail.on ? Metrics.pill : 40, height: rail.on ? Metrics.pill : 40)
             .glass(Circle(), interactive: true, else: Palette.wash)
             .contentShape(Circle())
+            .contentShape(.hoverEffect, Circle())
+            .hoverEffect(.highlight)
     }
 
     private func round(_ symbol: String, _ name: LocalizedStringKey, action: @escaping () -> Void) -> some View {
@@ -810,6 +814,8 @@ struct Sheet: View {
                 .frame(width: 46, height: 46)
                 .glass(Circle(), interactive: true, else: Palette.wash)
                 .contentShape(Circle())
+                .contentShape(.hoverEffect, Circle())
+                .hoverEffect(.highlight)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
@@ -966,6 +972,8 @@ struct Sheet: View {
                     if tab.loading { Ring(size: 9).padding(.bottom, 5) }
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .hoverEffect(.highlight)
                 .onTapGesture(perform: open)
         }
     }
@@ -1005,6 +1013,9 @@ struct Sheet: View {
                                 .strokeBorder(Palette.faint.opacity(0.35), lineWidth: 0.5)
                         }
                         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        // Under an iPad's pointer the picture rises a little.
+                        .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .hoverEffect(.lift)
                         .contextMenu { menu() }
                         // The shadow on a shape of its own behind the
                         // picture: on the picture, iOS hid it with the
@@ -1036,6 +1047,8 @@ struct Sheet: View {
                         // Bigger to the finger than to the eye.
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
+                        .contentShape(.hoverEffect, Circle().inset(by: 9))
+                        .hoverEffect(.highlight)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close Tab")
@@ -1278,6 +1291,8 @@ struct Sheet: View {
                         .matchedGeometryEffect(id: "live", in: space)
                 }
             }
+            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .hoverEffect(.highlight)
         }
     }
 }
