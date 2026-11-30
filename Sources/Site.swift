@@ -263,6 +263,14 @@ extension Browser {
             .map { Zap.rule($0.selector) }
             .joined(separator: "\n")
         if !css.isEmpty { controller.addUserScript(Zap.arm(css)) }
+        // Only while it is on and Lun is dark: otherwise pages get nothing
+        // (see Dusk.swift). Before the document, so a site known to be light
+        // is never seen white. Every frame: a frame darkens its own document,
+        // led by its page.
+        if let dusk = Dusk.shared.script(for: Dusk.host(of: url)) {
+            controller.addUserScript(WKUserScript(source: dusk, injectionTime: .atDocumentStart,
+                                                  forMainFrameOnly: false, in: Dusk.world))
+        }
     }
 
     /// One thing back on the site's pages.
@@ -741,6 +749,7 @@ struct SiteSheet: View {
     @ObservedObject var browser: Browser
     @ObservedObject var tab: Tab
     @ObservedObject private var sites = Sites.shared
+    @ObservedObject private var dusk = Dusk.shared
     @Environment(\.dismiss) private var done
     /// Half up while a hidden thing is shown again, so it can be seen.
     @State private var detent: PresentationDetent = .medium
@@ -774,6 +783,14 @@ struct SiteSheet: View {
                         Toggle("Block ads", isOn: Binding(
                             get: { blocking },
                             set: { _ in browser.shield(tab) }
+                        )).tint(.green)
+                    }
+                    // Dark pages (Dusk.swift): only while Lun is dark, as
+                    // nothing is darkened otherwise.
+                    if browser.canDusk(tab) {
+                        Toggle(tab.isPrivate ? LocalizedStringKey("Darken this page") : LocalizedStringKey("Darken this site"), isOn: Binding(
+                            get: { tab.dusked },
+                            set: { browser.dusk($0, tab) }
                         )).tint(.green)
                     }
                 }

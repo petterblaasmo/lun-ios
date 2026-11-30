@@ -117,6 +117,24 @@ final class Browser: NSObject, ObservableObject {
             if Prefs.shared.sync { Sync.shared.start() }
         }
         Shield.shared.compile()
+        // Dark pages (see Dusk.swift), turned on or off or switched for a
+        // site: every tab's next page, and the page each is showing now.
+        Dusk.shared.$revision
+            .dropFirst()
+            .sink { [weak self] _ in
+                // Published before it is set; the pages read the set one.
+                DispatchQueue.main.async { self?.redusk() }
+            }
+            .store(in: &bag)
+        // And Lun going dark or light. A moment later: a page that has a
+        // dark look of its own is drawn in it first, and is seen to be dark.
+        Dusk.shared.$dark
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.redusk() }
+            }
+            .store(in: &bag)
         chrome.moved = { [weak self] in
             guard let self, let tab = self.active else { return }
             self.cover(tab)
@@ -446,6 +464,8 @@ final class Browser: NSObject, ObservableObject {
         let controller = tab.web.configuration.userContentController
         controller.removeScriptMessageHandler(forName: Zap.handler)
         controller.add(ZapRelay(self), name: Zap.handler)
+        controller.removeScriptMessageHandler(forName: DuskRelay.name, contentWorld: Dusk.world)
+        controller.add(DuskRelay(self), contentWorld: Dusk.world, name: DuskRelay.name)
         cover(tab)
         tab.scrolled = { [weak self, weak tab] event in
             guard let self, let tab, tab.id == self.activeID else { return }
@@ -461,6 +481,16 @@ final class Browser: NSObject, ObservableObject {
         tab.$address
             .dropFirst()
             .sink { [weak self] _ in self?.remember() }
+            .store(in: &bag)
+        // Dark pages: the page has painted its ground, so it has a look of
+        // its own to be seen (see Dusk.look).
+        tab.$ground
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self, weak tab] _ in
+                guard let self, let tab else { return }
+                self.duskLook(tab)
+            }
             .store(in: &bag)
     }
 
@@ -922,6 +952,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         }
         if action.targetFrame?.isMainFrame == true {
             armHiding(webView, for: url)
+            // The frames that were told about the last page's darkening go
+            // with it.
+            duskTab(for: webView)?.duskFrames.removeAll()
             // The computer's version of the site, when it was asked for.
             preferences.preferredContentMode = Sites.shared.prefs(url).desktop == true ? .desktop : .mobile
             // Where the tab's own frame is going, and how: a site that
@@ -940,6 +973,13 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // being tried goes (DNSRetry).
         tab.dnsRetry.stop()
         if tab.failure != nil { tab.failure = nil }
+        // A new page says for itself whether it is darkened, if it has the
+        // script to; one that hasn't, isn't.
+        if tab.dusked {
+            tab.dusked = false
+            webView.underPageBackgroundColor = nil
+        }
+        tab.duskNative = nil
         apply(Sites.shared.prefs(tab.address), to: tab)
         tab.readGround()
         tab.readEdge(force: false)
@@ -1133,6 +1173,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         tab.readGround()
         // Again once the page is built: a page can set its own text size.
         apply(Sites.shared.prefs(url), to: tab)
+        // Dark pages: once it has all come in, for a page that drew its
+        // look late.
+        duskLook(tab)
     }
 
     /// A link asking for a new window gets a new tab — a real one, built on
