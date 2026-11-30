@@ -22,6 +22,7 @@ struct SearchApp: App {
             Shell(browser: browser)
             #endif
         }
+        .commands { Menus() }
         .onChange(of: prefs.look, initial: true) { _, look in
             // The window may not be there yet on the first pass: once more after.
             look.apply()

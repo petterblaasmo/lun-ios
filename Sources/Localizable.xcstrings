@@ -60,6 +60,16 @@
         }
       }
     },
+    "Actual Size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille réelle"
+          }
+        }
+      }
+    },
     "Add a Colour": {
       "localizations": {
         "fr": {
@@ -226,6 +236,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Derrière les onglets, un nouvel onglet et le champ. Les pages gardent leurs couleurs."
+          }
+        }
+      }
+    },
+    "Bigger Text": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte plus grand"
           }
         }
       }
@@ -410,6 +430,16 @@
         }
       }
     },
+    "Forward": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        }
+      }
+    },
     "Glacier": {
       "localizations": {
         "fr": {
@@ -446,6 +476,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vert"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique"
           }
         }
       }
@@ -526,6 +566,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faire de Lun votre navigateur par défaut"
+          }
+        }
+      }
+    },
+    "New Private Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel onglet privé"
+          }
+        }
+      }
+    },
+    "New Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel onglet"
+          }
+        }
+      }
+    },
+    "Next Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet suivant"
           }
         }
       }
@@ -1330,6 +1400,16 @@
         }
       }
     },
+    "Open Location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l'adresse"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "fr": {
@@ -1400,6 +1480,16 @@
         }
       }
     },
+    "Pin Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingler l'onglet"
+          }
+        }
+      }
+    },
     "Pink": {
       "localizations": {
         "fr": {
@@ -1426,6 +1516,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Épingles du Mac"
+          }
+        }
+      }
+    },
+    "Previous Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet précédent"
           }
         }
       }
@@ -1546,6 +1646,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retirer la dernière couleur"
+          }
+        }
+      }
+    },
+    "Reopen Closed Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrir l'onglet fermé"
           }
         }
       }
@@ -1700,6 +1810,16 @@
         }
       }
     },
+    "Show All Tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher tous les onglets"
+          }
+        }
+      }
+    },
     "Show Sidebar": {
       "localizations": {
         "fr": {
@@ -1786,6 +1906,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faites-la glisser"
+          }
+        }
+      }
+    },
+    "Smaller Text": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte plus petit"
           }
         }
       }

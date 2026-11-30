@@ -37,25 +37,30 @@ final class Shortcuts: UIResponder, UIApplicationDelegate {
     }()
 
     override var keyCommands: [UIKeyCommand]? {
-        var keys: [UIKeyCommand] = [
-            command("New Tab", "t", .command, #selector(newTab)),
-            command("New Private Tab", "n", [.command, .shift], #selector(newPrivate)),
-            command("Close Tab", "w", .command, #selector(closeTab)),
-            command("Reopen Closed Tab", "t", [.command, .shift], #selector(reopen)),
-            command("Open Location", "l", .command, #selector(location)),
-            command("Reload", "r", .command, #selector(reload)),
-            command("Stop", ".", .command, #selector(stop)),
-            command("Back", "[", .command, #selector(back)),
-            command("Forward", "]", .command, #selector(forward)),
-            command("Find", "f", .command, #selector(findOnPage)),
-            command("Show All Tabs", "\\", [.command, .shift], #selector(allTabs)),
-            command("Next Tab", "\t", .control, #selector(nextTab)),
-            command("Previous Tab", "\t", [.control, .shift], #selector(previousTab)),
-            command("Bigger Text", "=", .command, #selector(bigger)),
-            command("Smaller Text", "-", .command, #selector(smaller)),
-            command("Actual Size", "0", .command, #selector(actual)),
-            command("Pin Tab", "d", .command, #selector(pin)),
-        ]
+        var keys: [UIKeyCommand] = []
+        // An iPad has these in its menu bar (Menus), where holding ⌘ shows
+        // them; here as well, each would be claimed twice.
+        if UIDevice.current.userInterfaceIdiom != .pad {
+            keys = [
+                command("New Tab", "t", .command, #selector(newTab)),
+                command("New Private Tab", "n", [.command, .shift], #selector(newPrivate)),
+                command("Close Tab", "w", .command, #selector(closeTab)),
+                command("Reopen Closed Tab", "t", [.command, .shift], #selector(reopen)),
+                command("Open Location", "l", .command, #selector(location)),
+                command("Reload", "r", .command, #selector(reload)),
+                command("Stop", ".", .command, #selector(stop)),
+                command("Back", "[", .command, #selector(back)),
+                command("Forward", "]", .command, #selector(forward)),
+                command("Find", "f", .command, #selector(findOnPage)),
+                command("Show All Tabs", "\\", [.command, .shift], #selector(allTabs)),
+                command("Next Tab", "\t", .control, #selector(nextTab)),
+                command("Previous Tab", "\t", [.control, .shift], #selector(previousTab)),
+                command("Bigger Text", "=", .command, #selector(bigger)),
+                command("Smaller Text", "-", .command, #selector(smaller)),
+                command("Actual Size", "0", .command, #selector(actual)),
+                command("Pin Tab", "d", .command, #selector(pin)),
+            ]
+        }
         for number in 1...9 {
             keys.append(command("Tab \(number)", "\(number)", .command, #selector(tabNumber(_:))))
         }
@@ -99,6 +104,53 @@ final class Shortcuts: UIResponder, UIApplicationDelegate {
                 if b.tabs.indices.contains(index) { b.select(b.tabs[index]) }
             }
         }
+    }
+}
+
+/// The same shortcuts in an iPad's menu bar, which is what holding ⌘ shows
+/// there: File, Edit and View as everywhere, then History and Tabs, as in
+/// Safari. ⌘1 to ⌘9 stay out of sight, as there.
+struct Menus: Commands {
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            item("New Tab", "t") { $0.newTab() }
+            item("New Private Tab", "n", [.command, .shift]) { $0.newTab(private: true) }
+            item("Open Location", "l") { $0.edit() }
+            item("Reopen Closed Tab", "t", [.command, .shift]) { $0.reopen() }
+            Divider()
+            item("Close Tab", "w") { b in b.active.map(b.close) }
+        }
+        CommandGroup(after: .textEditing) {
+            item("Find", "f") { b in b.active.map(b.find) }
+        }
+        CommandGroup(before: .toolbar) {
+            item("Show All Tabs", "\\", [.command, .shift]) { $0.showingTabs.toggle() }
+            Divider()
+            item("Reload", "r") { $0.active?.reload() }
+            item("Stop", ".") { $0.active?.stop() }
+            Divider()
+            item("Bigger Text", "=") { b in b.active.map { b.zoom($0, step: 1) } }
+            item("Smaller Text", "-") { b in b.active.map { b.zoom($0, step: -1) } }
+            item("Actual Size", "0") { b in b.active.map { b.zoom($0, step: 0) } }
+        }
+        CommandMenu("History") {
+            item("Back", "[") { $0.active?.back() }
+            item("Forward", "]") { $0.active?.forward() }
+        }
+        CommandMenu("Tabs") {
+            item("Next Tab", .tab, .control) { $0.step(1) }
+            item("Previous Tab", .tab, [.control, .shift]) { $0.step(-1) }
+            Divider()
+            item("Pin Tab", "d") { b in b.active.map(b.pin) }
+        }
+    }
+
+    private func item(_ title: LocalizedStringKey, _ key: KeyEquivalent, _ modifiers: EventModifiers = .command,
+                      act: @escaping @MainActor (Browser) -> Void) -> some View {
+        Button(title) {
+            if let browser = Shortcuts.browser { act(browser) }
+        }
+        .keyboardShortcut(key, modifiers: modifiers)
     }
 }
 
