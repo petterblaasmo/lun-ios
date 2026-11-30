@@ -477,14 +477,6 @@ struct ContentView: View {
             if UserDefaults.standard.bool(forKey: "type") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 5) { browser.newTab() }
             }
-            // `-turn YES` turns an iPad on its side, for pictures of it that
-            // way: simctl can't.
-            if UserDefaults.standard.bool(forKey: "turn") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-                    scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
-                }
-            }
             if UserDefaults.standard.bool(forKey: "settings") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { browser.settings = true }
             }
