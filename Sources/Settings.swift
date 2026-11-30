@@ -13,6 +13,10 @@ struct Settings: View {
     @State private var askingErase = false
     @ObservedObject private var sync = Sync.shared
     @ObservedObject private var lists = Lists.shared
+    #if DEBUG
+    /// `-appearance YES`: Settings opens on Appearance, for its pictures.
+    @State private var appearance = UserDefaults.standard.bool(forKey: "appearance")
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -142,28 +146,8 @@ struct Settings: View {
                 }
 
                 Section {
-                    Picker("Appearance", selection: $prefs.look) {
-                        ForEach(Look.allCases) { look in
-                            Text(look.title).tag(look)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                } header: {
-                    Text("Appearance")
+                    AppearanceRow(prefs: prefs)
                 }
-
-                // Dark pages (Dusk.swift) do nothing while Lun is light: shown
-                // then only while on, so it can always be turned off.
-                if prefs.look != .light || prefs.darkensPages {
-                    Section {
-                        Toggle("Darken pages that stay light", isOn: $prefs.darkensPages).tint(.green)
-                    } footer: {
-                        Text("While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site.")
-                    }
-                }
-
-                AuraSection(prefs: prefs)
 
                 if browser.roomy {
                     Section {
@@ -197,6 +181,9 @@ struct Settings: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            #if DEBUG
+            .navigationDestination(isPresented: $appearance) { AppearancePage(prefs: prefs) }
+            #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { done() }
