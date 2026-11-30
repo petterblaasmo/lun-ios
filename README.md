@@ -61,7 +61,7 @@ A page, edge to edge, and one pill at the bottom: where you are, and how many pa
     <td width="50%" valign="top">
       <p><strong>And the rest</strong></p>
       <ul>
-        <li>Ads and trackers blocked before they load, YouTube's included; off per site if something breaks</li>
+        <li>Ads and trackers blocked before they load, YouTube's included; off per site if something breaks. <em>Stronger ad blocking</em> adds uBlock Origin's lists and EasyList, off until you turn it on</li>
         <li>Cookie banners answered No, with DuckDuckGo's autoconsent</li>
         <li>Private tabs with their own cookies, locked behind Face ID if you like</li>
         <li>Pinned sites, and bookmarks in folders</li>
@@ -120,7 +120,7 @@ On your own iPhone, pick your own team and bundle ID under Signing & Capabilitie
 | Cookies and site data | WebKit's store for the app; a private tab's are gone when it closes |
 | Downloads | The app's Downloads folder, in the Files app |
 
-Lun has no server of its own: no account, no telemetry, no analytics and no crash reports. Search suggestions, when they are on, send what you type to your search engine; never from a private tab. Sync with iCloud is off until you turn it on, and then keeps open tabs, pins, spaces and bookmarks in your own iCloud, shared with Lun on your Mac. [SYNC.md](SYNC.md) is the format both follow.
+Lun has no server of its own: no account, no telemetry, no analytics and no crash reports. Search suggestions, when they are on, send what you type to your search engine; never from a private tab. Stronger ad blocking, when it is on, downloads its lists once a week; nothing about you is sent. Sync with iCloud is off until you turn it on, and then keeps open tabs, pins, spaces and bookmarks in your own iCloud, shared with Lun on your Mac. [SYNC.md](SYNC.md) is the format both follow.
 
 ## Contributing
 

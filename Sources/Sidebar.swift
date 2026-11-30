@@ -15,6 +15,9 @@ struct Shell: View {
     static func roomy(_ size: CGSize) -> Bool { size.width >= 700 && size.height >= 500 }
 
     @State private var roomy = false
+    /// Lun's look as the screen has it, the iPhone's or its own: what dark
+    /// pages follow (Dusk.dark).
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         HStack(spacing: 0) {
@@ -25,6 +28,7 @@ struct Shell: View {
             ContentView(browser: browser)
         }
         .animation(Motion.settle, value: prefs.sidebar)
+        .onChange(of: scheme, initial: true) { _, now in Dusk.shared.dark = now == .dark }
         // The screen below makes no room for the keyboard by itself (the
         // field follows it); this row mustn't either.
         .ignoresSafeArea(.keyboard)

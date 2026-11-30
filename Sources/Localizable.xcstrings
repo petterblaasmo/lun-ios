@@ -4,6 +4,16 @@
     "": {
       "shouldTranslate": false
     },
+    "%@ rules, updated %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ règles, mises à jour %2$@"
+          }
+        }
+      }
+    },
     "%lld": {
       "shouldTranslate": false
     },
@@ -39,6 +49,16 @@
     },
     "A": {
       "shouldTranslate": false
+    },
+    "A custom engine has no suggestions until you give it an https address, so nothing is sent.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un moteur personnalisé n'a pas de suggestions tant que vous ne lui donnez pas une adresse https ; rien n'est donc envoyé."
+          }
+        }
+      }
     },
     "A faint, still grain over the colour, as on the Mac.": {
       "localizations": {
@@ -340,6 +360,26 @@
         }
       }
     },
+    "Couldn't download the lists. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de télécharger les listes. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
+    "Couldn't prepare the lists: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de préparer les listes : %@"
+          }
+        }
+      }
+    },
     "Custom Gradient": {
       "localizations": {
         "fr": {
@@ -406,6 +446,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vers le bas et la droite"
+          }
+        }
+      }
+    },
+    "Downloading and preparing the lists…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement et préparation des listes…"
           }
         }
       }
@@ -620,22 +670,22 @@
         }
       }
     },
-    "No telemetry, no analytics, no crash reports: the only things that leave your iPad are the pages you ask for and their icons.": {
+    "No telemetry, no analytics, no crash reports: the only things that leave your iPad are the pages you ask for and their icons, and the ad blocking lists if you turn them on.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPad que les pages que vous demandez et leurs icônes."
+            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPad que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
           }
         }
       }
     },
-    "No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.": {
+    "No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons, and the ad blocking lists if you turn them on.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPhone que les pages que vous demandez et leurs icônes."
+            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPhone que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
           }
         }
       }
@@ -826,6 +876,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sombre"
+          }
+        }
+      }
+    },
+    "Darken pages that stay light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir les pages qui restent claires"
+          }
+        }
+      }
+    },
+    "Darken this page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir cette page"
+          }
+        }
+      }
+    },
+    "Darken this site": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir ce site"
           }
         }
       }
@@ -2010,12 +2090,32 @@
         }
       }
     },
+    "Stronger ad blocking": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocage renforcé"
+          }
+        }
+      }
+    },
     "Subtle": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Subtile"
+          }
+        }
+      }
+    },
+    "Suggestions address (optional)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse des suggestions (facultatif)"
           }
         }
       }
@@ -2300,6 +2400,16 @@
         }
       }
     },
+    "uBlock Origin's lists, EasyList, EasyPrivacy, Peter Lowe's list and wBlock's, downloaded from ublockorigin.github.io, pgl.yoyo.org and raw.githubusercontent.com, and again each week. Nothing about you is sent. If a site breaks, hold the address and allow ads on that site alone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les listes d’uBlock Origin, EasyList, EasyPrivacy, la liste de Peter Lowe et celle de wBlock, téléchargées depuis ublockorigin.github.io, pgl.yoyo.org et raw.githubusercontent.com, puis chaque semaine. Rien sur vous n’est envoyé. Si un site ne marche plus, autorisez les publicités sur ce site seul dans « Ce site »."
+          }
+        }
+      }
+    },
     "Undo": {
       "localizations": {
         "fr": {
@@ -2440,6 +2550,16 @@
         }
       }
     },
+    "What you type is sent to the suggestions address as you type, so it can suggest searches. Never from private tabs.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous tapez est envoyé à l'adresse des suggestions pendant la saisie, pour suggérer des recherches. Jamais depuis les onglets privés."
+          }
+        }
+      }
+    },
     "Wider": {
       "localizations": {
         "fr": {
@@ -2456,6 +2576,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avec votre Mac"
+          }
+        }
+      }
+    },
+    "While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand Lun est sombre, les pages sans apparence sombre à elles sont assombries aussi. Les sites qui en ont une la suivent déjà. Changez-le pour un site dans Ce site."
           }
         }
       }

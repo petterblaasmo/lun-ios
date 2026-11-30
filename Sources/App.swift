@@ -176,12 +176,14 @@ struct ContentView: View {
                 // the page on its way, not under it: under it, it came back
                 // all at once when the live page took the picture's place.
                 // Gone in the first steps out, back in the last steps home.
+                // As tall as what the page is told the pill covers, so a
+                // site's own fixed bar at the bottom comes down above the
+                // folded capsule clear of the blur, not under it.
                 Color.clear
                     .overlay(alignment: .bottom) {
-                        Group {
+                        FootFade(chrome: browser.chrome, safeBottom: geo.safeAreaInsets.bottom) {
                             if let tab = browser.active { PageFade(tab: tab) } else { Fade() }
                         }
-                        .frame(height: Metrics.foot(geo.safeAreaInsets.bottom))
                     }
                     .opacity(Double(max(0, 1 - min(1, lift) * 5)))
                     .allowsHitTesting(false)
@@ -479,6 +481,30 @@ struct ContentView: View {
             }
             if UserDefaults.standard.bool(forKey: "settings") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { browser.settings = true }
+            }
+            // `-settingsDown 900` then scrolls Settings that far, for a
+            // picture of a row further down.
+            let down = UserDefaults.standard.double(forKey: "settingsDown")
+            if down > 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                    func list(in view: UIView) -> UIScrollView? {
+                        if let found = view as? UICollectionView { return found }
+                        return view.subviews.lazy.compactMap(list).first
+                    }
+                    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+                    let shown = scenes.flatMap(\.windows).compactMap { $0.rootViewController?.presentedViewController?.view }
+                    guard let scroll = shown.lazy.compactMap(list).first else { return }
+                    scroll.setContentOffset(CGPoint(x: 0, y: down - scroll.adjustedContentInset.top), animated: false)
+                }
+            }
+            // `-site YES` opens This site once the page has drawn; with
+            // `-darken NO` (or YES) its dark-page switch is then turned so.
+            if UserDefaults.standard.bool(forKey: "site") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6) { browser.siteSheet = true }
+            }
+            if UserDefaults.standard.object(forKey: "darken") != nil {
+                let darken = UserDefaults.standard.bool(forKey: "darken")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 7) { if let tab = browser.active { browser.dusk(darken, tab) } }
             }
             if let first = UserDefaults.standard.string(forKey: "look").flatMap(Look.init) {
                 Prefs.shared.look = first

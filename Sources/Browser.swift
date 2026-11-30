@@ -120,6 +120,25 @@ final class Browser: NSObject, ObservableObject {
             if Prefs.shared.sync { Sync.shared.start() }
         }
         Shield.shared.compile()
+        Lists.shared.start()
+        // Dark pages (see Dusk.swift), turned on or off or switched for a
+        // site: every tab's next page, and the page each is showing now.
+        Dusk.shared.$revision
+            .dropFirst()
+            .sink { [weak self] _ in
+                // Published before it is set; the pages read the set one.
+                DispatchQueue.main.async { self?.redusk() }
+            }
+            .store(in: &bag)
+        // And Lun going dark or light. A moment later: a page that has a
+        // dark look of its own is drawn in it first, and is seen to be dark.
+        Dusk.shared.$dark
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.redusk() }
+            }
+            .store(in: &bag)
         chrome.moved = { [weak self] in
             guard let self, let tab = self.active else { return }
             self.cover(tab)
@@ -430,7 +449,7 @@ final class Browser: NSObject, ObservableObject {
         let least = Metrics.footFolded(safe.bottom)
         // As in Safari: what the bar covers follows the bar as it folds, so
         // a page's fixed button at the bottom goes down with it.
-        let now = foot - (foot - least) * chrome.fold
+        let now = foot - (foot - least) * chrome.cover
         tab.cover(top: safe.top, bottom: now, least: least, most: foot)
     }
 
@@ -449,6 +468,8 @@ final class Browser: NSObject, ObservableObject {
         let controller = tab.web.configuration.userContentController
         controller.removeScriptMessageHandler(forName: Zap.handler)
         controller.add(ZapRelay(self), name: Zap.handler)
+        controller.removeScriptMessageHandler(forName: DuskRelay.name, contentWorld: Dusk.world)
+        controller.add(DuskRelay(self), contentWorld: Dusk.world, name: DuskRelay.name)
         cover(tab)
         tab.scrolled = { [weak self, weak tab] event in
             guard let self, let tab, tab.id == self.activeID else { return }
@@ -464,6 +485,16 @@ final class Browser: NSObject, ObservableObject {
         tab.$address
             .dropFirst()
             .sink { [weak self] _ in self?.remember() }
+            .store(in: &bag)
+        // Dark pages: the page has painted its ground, so it has a look of
+        // its own to be seen (see Dusk.look).
+        tab.$ground
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self, weak tab] _ in
+                guard let self, let tab else { return }
+                self.duskLook(tab)
+            }
             .store(in: &bag)
     }
 
@@ -823,7 +854,7 @@ final class Browser: NSObject, ObservableObject {
         asking?.cancel()
         guard Prefs.shared.engineSuggestions, active?.isPrivate == false,
               Address.url(from: words) == nil,
-              let url = Prefs.shared.engine.suggestions(for: words)
+              let url = Prefs.shared.engine.suggestions(for: words, custom: Prefs.shared.customSuggest)
         else {
             searches = []
             return
@@ -925,6 +956,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         }
         if action.targetFrame?.isMainFrame == true {
             armHiding(webView, for: url)
+            // The frames that were told about the last page's darkening go
+            // with it.
+            duskTab(for: webView)?.duskFrames.removeAll()
             // The computer's version of the site, when it was asked for.
             preferences.preferredContentMode = Sites.shared.prefs(url).desktop == true ? .desktop : .mobile
             // Where the tab's own frame is going, and how: a site that
@@ -943,6 +977,13 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // being tried goes (DNSRetry).
         tab.dnsRetry.stop()
         if tab.failure != nil { tab.failure = nil }
+        // A new page says for itself whether it is darkened, if it has the
+        // script to; one that hasn't, isn't.
+        if tab.dusked {
+            tab.dusked = false
+            webView.underPageBackgroundColor = nil
+        }
+        tab.duskNative = nil
         apply(Sites.shared.prefs(tab.address), to: tab)
         tab.readGround()
         tab.readEdge(force: false)
@@ -1136,6 +1177,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         tab.readGround()
         // Again once the page is built: a page can set its own text size.
         apply(Sites.shared.prefs(url), to: tab)
+        // Dark pages: once it has all come in, for a page that drew its
+        // look late.
+        duskLook(tab)
     }
 
     /// A link asking for a new window gets a new tab — a real one, built on
@@ -1237,7 +1281,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 @MainActor
 final class Chrome: ObservableObject {
     @Published private(set) var fold: CGFloat = 0 {
-        didSet { if fold != oldValue { moved?() } }
+        didSet {
+            if fold == 0 { opening = false }
+            if fold != oldValue { moved?() }
+        }
     }
     /// Where the fold came to rest: folded or open. Pages are told only
     /// when it settles, so a fixed button doesn't jitter with every scroll.
@@ -1254,7 +1301,12 @@ final class Chrome: ObservableObject {
     func follow(_ event: Scrolled) {
         switch event {
         case .by(let delta):
+            stopTween()
             let next = min(1, max(0, fold + delta / travel))
+            // Scrolling back up opens it: the page hears the open cover at
+            // once, so its bar is up before the pill grows into it.
+            if delta < 0, next < fold, !opening { opening = true; moved?() }
+            if delta > 0, opening { opening = false }
             if next != fold { fold = next }
         case .top:
             unfold(animated: true)
@@ -1262,17 +1314,91 @@ final class Chrome: ObservableObject {
             let target: CGFloat = fold > 0.5 ? 1 : 0
             folded = target == 1
             guard target != fold else { return }
-            withAnimation(Motion.settle) { fold = target }
+            tween(to: target)
         }
     }
 
     func unfold(animated: Bool) {
         folded = false
-        guard fold != 0 else { return }
+        guard fold != 0 else { stopTween(); return }
         if animated {
-            withAnimation(Motion.settle) { fold = 0 }
+            tween(to: 0)
         } else {
+            stopTween()
             fold = 0
+        }
+    }
+
+    // MARK: Settling, a frame at a time
+    //
+    // Not withAnimation: that set the fold at its end at once, so the page
+    // was told its new cover in one step and WebKit moved a site's fixed
+    // bar whenever it next laid out, behind the pill as it grew. Stepped
+    // per frame, as a scroll steps it, the pill, the blur under it and the
+    // page's own bar all follow the one value together.
+
+    private var link: CADisplayLink?
+    private var tweenFrom: CGFloat = 0
+    private var tweenTo: CGFloat = 0
+    private var tweenStart: CFTimeInterval = 0
+    private let tweenLength: CFTimeInterval = 0.32
+
+    /// The fold the page is told it's under: open as soon as the pill sets
+    /// off to open, where the pill is otherwise.
+    ///
+    /// WebKit moves a site's fixed bar up (more of the page covered) only
+    /// once the cover stops changing, so stepped along with a pill growing
+    /// open, the bar stalled and the pill grew into it. Told at once, the bar
+    /// is up a frame or two later, before the pill reaches it. Down (folding)
+    /// WebKit follows every step, so there the page follows the pill.
+    var cover: CGFloat { opening ? 0 : fold }
+    /// On its way open, by a tween or by scrolling back up.
+    private var opening = false
+
+    private func value(at time: CFTimeInterval) -> CGFloat {
+        let t = max(0, min(1, (time - tweenStart) / tweenLength))
+        // Ease out, quick away and soft at the end, like the settle spring.
+        let eased = 1 - pow(1 - t, 3)
+        return tweenFrom + (tweenTo - tweenFrom) * CGFloat(eased)
+    }
+
+    private func tween(to target: CGFloat) {
+        // Already on its way there (each scroll event near the top asks
+        // again): carry on rather than start over.
+        if link != nil, tweenTo == target { return }
+        tweenFrom = fold
+        tweenTo = target
+        tweenStart = CACurrentMediaTime()
+        let wasOpening = opening
+        opening = target < fold
+        defer { if opening != wasOpening { moved?() } }
+        if link == nil {
+            let link = CADisplayLink(target: Tick(self), selector: #selector(Tick.step))
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+    }
+
+    private func stopTween() {
+        link?.invalidate()
+        link = nil
+    }
+
+    fileprivate func step(_ now: CFTimeInterval) {
+        let next = value(at: now)
+        let done = now - tweenStart >= tweenLength
+        if done { stopTween() }
+        if next != fold { fold = next }
+    }
+
+    /// The display link holds its target strongly: this holds the chrome
+    /// weakly, so neither keeps the other.
+    private final class Tick: NSObject {
+        weak var chrome: Chrome?
+        init(_ chrome: Chrome) { self.chrome = chrome }
+        @objc func step(_ link: CADisplayLink) {
+            MainActor.assumeIsolated { chrome?.step(link.targetTimestamp) }
         }
     }
 }
