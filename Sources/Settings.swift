@@ -139,7 +139,7 @@ struct Settings: View {
                     Text("The page you're on shows up on your Mac, and your Mac's page here, through Apple's Handoff: your own devices, nearby, on the same Apple Account. Private tabs never. Handoff itself keeps nothing.")
                 }
 
-                Section("Appearance") {
+                Section {
                     Picker("Appearance", selection: $prefs.look) {
                         ForEach(Look.allCases) { look in
                             Text(look.title).tag(look)
@@ -147,6 +147,18 @@ struct Settings: View {
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
+                } header: {
+                    Text("Appearance")
+                }
+
+                // Dark pages (Dusk.swift) do nothing while Lun is light: shown
+                // then only while on, so it can always be turned off.
+                if prefs.look != .light || prefs.darkensPages {
+                    Section {
+                        Toggle("Darken pages that stay light", isOn: $prefs.darkensPages).tint(.green)
+                    } footer: {
+                        Text("While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site.")
+                    }
                 }
 
                 AuraSection(prefs: prefs)

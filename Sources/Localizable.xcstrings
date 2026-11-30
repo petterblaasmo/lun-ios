@@ -790,6 +790,36 @@
         }
       }
     },
+    "Darken pages that stay light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir les pages qui restent claires"
+          }
+        }
+      }
+    },
+    "Darken this page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir cette page"
+          }
+        }
+      }
+    },
+    "Darken this site": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir ce site"
+          }
+        }
+      }
+    },
     "Delete Lun's Data from iCloud": {
       "localizations": {
         "fr": {
@@ -2376,6 +2406,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avec votre Mac"
+          }
+        }
+      }
+    },
+    "While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand Lun est sombre, les pages sans apparence sombre à elles sont assombries aussi. Les sites qui en ont une la suivent déjà. Changez-le pour un site dans Ce site."
           }
         }
       }

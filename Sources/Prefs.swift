@@ -122,6 +122,12 @@ final class Prefs: ObservableObject {
         didSet { Autoconsent.on = refusesCookieBanners }
     }
 
+    /// Pages with no dark look of their own darkened while Lun is dark
+    /// (see Dusk.swift). Off unless asked for, as on the Mac.
+    @Published var darkensPages: Bool {
+        didSet { Dusk.shared.on = darkensPages }
+    }
+
     /// Offer the page on screen to one's own Mac, and take up the Mac's.
     /// On unless turned off: it's Apple's own, between one's own devices.
     @Published var handoff: Bool {
@@ -220,6 +226,7 @@ final class Prefs: ObservableObject {
         customSuggest = store.string(forKey: "search.custom.suggest") ?? ""
         shield = Shield.shared.enabled
         refusesCookieBanners = Autoconsent.on
+        darkensPages = Dusk.shared.on
         handoff = store.object(forKey: "handoff") as? Bool ?? true
         autoClose = store.string(forKey: "tabs.autoclose").flatMap(AutoClose.init) ?? .never
         lockPrivate = store.object(forKey: "private.lock") as? Bool ?? true

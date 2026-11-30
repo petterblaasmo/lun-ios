@@ -90,13 +90,25 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     private var edgeRead = Date.distantPast
 
     /// Behind the clock: what the page shows at its top, else the colour it
-    /// names for itself, else its background.
-    var behindClock: UIColor? { edge ?? tint ?? ground }
+    /// names for itself, else its background. A darkened page's own
+    /// colours are the light ones it was made in, so its ground stands
+    /// there for all of them (Dusk.underPage).
+    var behindClock: UIColor? { dusked ? ground : edge ?? tint ?? ground }
 
     /// The colour of a Duo's rail beside the page: the page's own background,
     /// as Safari does there, steady as the page scrolls; not its top bar,
     /// which made a white page's rail black.
-    var railColour: UIColor? { ground ?? tint }
+    var railColour: UIColor? { dusked ? ground : ground ?? tint }
+
+    /// Darkened by Lun, as its page last said (see Dusk.swift).
+    @Published var dusked = false
+    /// What the page measured: true, dark by itself; nil, not yet measured.
+    var duskNative: Bool?
+    /// The page's frames that asked whether it is darkened, to be told
+    /// when that changes. Let go of with the page (see Browser's
+    /// decidePolicyFor).
+    var duskFrames: [WKFrameInfo] = []
+
     /// What the page last looked like, for walking past it and the sheet.
     @Published private(set) var snapshot: UIImage?
     /// One letter, when the tab has been pinned.
@@ -206,7 +218,13 @@ final class Tab: NSObject, ObservableObject, Identifiable {
                     guard let self, let fresh = self.web.url,
                           fresh.absoluteString != "about:blank"
                     else { return }
+                    let before = self.address
                     self.address = fresh
+                    // A darkened page that moved to another address of its
+                    // own is watched again for a while (see Dusk.swift).
+                    if self.dusked, fresh != before, fresh.host() == before?.host() {
+                        self.web.evaluateJavaScript(Dusk.again, in: nil, in: Dusk.world)
+                    }
                 }
             },
             web.observe(\.estimatedProgress, options: [.new]) { [weak self] _, _ in
