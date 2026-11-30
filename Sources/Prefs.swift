@@ -202,6 +202,11 @@ final class Prefs: ObservableObject {
         didSet { store.set(welcomed, forKey: "welcomed") }
     }
 
+    /// Lun has asked, once, to be the default browser (DefaultAsk).
+    @Published var askedDefault: Bool {
+        didSet { store.set(askedDefault, forKey: "default.asked") }
+    }
+
     var searchTemplate: String { engine.template(custom: customEngine) }
 
     private init() {
@@ -218,6 +223,7 @@ final class Prefs: ObservableObject {
         startOften = store.object(forKey: "start.often") as? Bool ?? true
         engineSuggestions = store.object(forKey: "search.suggest") as? Bool ?? true
         welcomed = store.bool(forKey: "welcomed")
+        askedDefault = store.bool(forKey: "default.asked")
         sync = SyncDefault.on(store)
         syncSpace = store.string(forKey: "sync.space")
         syncPins = store.object(forKey: "sync.pins") as? Bool ?? true

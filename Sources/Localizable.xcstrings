@@ -340,6 +340,16 @@
         }
       }
     },
+    "Default browser app": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigateur par défaut"
+          }
+        }
+      }
+    },
     "Direction": {
       "localizations": {
         "fr": {
@@ -480,12 +490,42 @@
         }
       }
     },
+    "Links you tap in other apps open here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens touchés dans les autres apps s'ouvrent ici."
+          }
+        }
+      }
+    },
+    "Links you tap in other apps open here. In Settings, choose Lun under Browser App.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites de Lun votre navigateur par défaut: les liens touchés dans Mail, Messages et les autres apps s'ouvrent ici. Dans Réglages, choisissez Lun comme navigateur."
+          }
+        }
+      }
+    },
     "Magenta": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Magenta"
+          }
+        }
+      }
+    },
+    "Make Lun your default browser": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire de Lun votre navigateur par défaut"
           }
         }
       }
@@ -1130,6 +1170,16 @@
         }
       }
     },
+    "Not now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        }
+      }
+    },
     "Not secure": {
       "localizations": {
         "fr": {
@@ -1266,6 +1316,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir dans un nouvel onglet"
+          }
+        }
+      }
+    },
+    "Open links in Lun": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les liens dans Lun"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages"
           }
         }
       }

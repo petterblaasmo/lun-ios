@@ -96,6 +96,8 @@ struct ContentView: View {
     @State private var frozenID: Tab.ID?
     /// The first launch's three screens.
     @State private var welcoming = !Prefs.shared.welcomed
+    /// Asking, once, to be the default browser.
+    @State private var askingDefault = false
 
     var body: some View {
         GeometryReader { geo in
@@ -392,9 +394,25 @@ struct ContentView: View {
                 Prefs.shared.welcomed = true
                 welcoming = false
                 if browser.active?.isBlank == true { browser.editing = true }
+                askDefaultSoon()
             }
             .onAppear { browser.editing = false }
         }
+        .sheet(isPresented: $askingDefault) {
+            DefaultAskView {
+                Prefs.shared.askedDefault = true
+                askingDefault = false
+            }
+            // Room to grow into with the largest text sizes.
+            .presentationDetents([.height(DefaultAskView.height), .large])
+            .presentationCornerRadius(32)
+            .onAppear {
+                // Asked once, whichever way it is put away: a swipe down too.
+                Prefs.shared.askedDefault = true
+                browser.editing = false
+            }
+        }
+        .onAppear { askDefaultSoon() }
         .sheet(isPresented: $browser.showingBookmarks) {
             BookmarksView(browser: browser)
         }
@@ -475,6 +493,15 @@ struct ContentView: View {
     /// stretches it and pushes the clock and signal down about 34 points:
     /// at 170 they came over Back (27 Nov, two testers).
     static let railBack: CGFloat = 210
+
+    /// A moment after the page has drawn, or after the welcome: not over
+    /// the first thing the person sees.
+    private func askDefaultSoon() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            guard DefaultAsk.due(welcoming: welcoming), !browser.settings else { return }
+            askingDefault = true
+        }
+    }
 
     private func sheet(_ layer: Sheet.Layer, size: CGSize, screen: CGSize, pageX: CGFloat) -> some View {
         Sheet(
