@@ -420,7 +420,14 @@ struct Held: View {
         // A phone's width at most: across a Duo's whole screen the rows
         // were a long way from their words.
         .frame(maxWidth: 440)
-        .glass(RoundedRectangle(cornerRadius: 26, style: .continuous), solid: 0.82)
+        // The colour chosen in Settings › Appearance, as the field's veil
+        // wears it: at the same share the plain ground stood at, so the
+        // rows read over a busy page as they did.
+        .background {
+            Aura().opacity(0.82)
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        }
+        .glass(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .modifier(Edge(radius: 26))
         .padding(.horizontal, 16)
     }
