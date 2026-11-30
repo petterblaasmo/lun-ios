@@ -100,7 +100,9 @@ struct Settings: View {
                         askingErase = true
                     }
                 } footer: {
-                    Text("Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPhone and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never.")
+                    Text(Device.pad
+                         ? "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPad and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never."
+                         : "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPhone and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never." as LocalizedStringKey)
                 }
 
                 Section {
@@ -137,14 +139,18 @@ struct Settings: View {
                         askingData = true
                     }
                 } footer: {
-                    Text("History, icons and site data live on this iPhone and nowhere else, even with sync on.")
+                    Text(Device.pad
+                         ? "History, icons and site data live on this iPad and nowhere else, even with sync on."
+                         : "History, icons and site data live on this iPhone and nowhere else, even with sync on." as LocalizedStringKey)
                 }
 
                 Section {
                     Link("Lun is open source", destination: URL(string: "https://github.com/petterblaasmo/lun-ios")!)
                     LabeledContent("Version", value: Self.version)
                 } footer: {
-                    Text("No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons.")
+                    Text(Device.pad
+                         ? "No telemetry, no analytics, no crash reports: the only things that leave your iPad are the pages you ask for and their icons."
+                         : "No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons." as LocalizedStringKey)
                 }
             }
             .navigationTitle("Settings")

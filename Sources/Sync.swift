@@ -799,7 +799,10 @@ final class Sync: NSObject, ObservableObject {
     static func say(_ error: Error) -> String {
         guard let error = error as? CKError else { return error.localizedDescription }
         switch error.code {
-        case .notAuthenticated: return String(localized: "Sign in to iCloud in the iPhone's Settings to sync.")
+        case .notAuthenticated:
+            return Device.pad
+                ? String(localized: "Sign in to iCloud in the iPad's Settings to sync.")
+                : String(localized: "Sign in to iCloud in the iPhone's Settings to sync.")
         case .quotaExceeded: return String(localized: "Your iCloud is full.")
         case .limitExceeded: return String(localized: "Too big for iCloud to take in one piece.")
         case .networkFailure, .networkUnavailable: return String(localized: "Offline. Sync carries on when you're back.")

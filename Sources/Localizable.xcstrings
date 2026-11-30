@@ -490,12 +490,32 @@
         }
       }
     },
+    "History, icons and site data live on this iPad and nowhere else, even with sync on.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'historique, les icônes et les données des sites restent sur cet iPad et nulle part ailleurs, même avec la synchronisation."
+          }
+        }
+      }
+    },
     "Indigo": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Indigo"
+          }
+        }
+      }
+    },
+    "iPadOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPad's Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPadOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPad."
           }
         }
       }
@@ -596,6 +616,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Onglet suivant"
+          }
+        }
+      }
+    },
+    "No telemetry, no analytics, no crash reports: the only things that leave your iPad are the pages you ask for and their icons.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPad que les pages que vous demandez et leurs icônes."
           }
         }
       }
@@ -1680,6 +1710,16 @@
         }
       }
     },
+    "Same as iPad": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme l'iPad"
+          }
+        }
+      }
+    },
     "Same as iPhone": {
       "localizations": {
         "fr": {
@@ -1876,6 +1916,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sur le côté pour passer d'un onglet à l'autre, au-delà du dernier pour en ouvrir un. Vers le haut pour voir tous les onglets."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in the iPad's Settings to sync.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous à iCloud dans les Réglages de l'iPad pour synchroniser."
           }
         }
       }
@@ -2440,6 +2490,16 @@
         }
       }
     },
+    "Your open tabs, pins and bookmarks can follow you between Lun on your iPad and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
+          }
+        }
+      }
+    },
     "Your open tabs, pins and bookmarks can follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac.": {
       "localizations": {
         "fr": {
@@ -2450,12 +2510,32 @@
         }
       }
     },
+    "Your open tabs, pins and bookmarks follow you between Lun on your iPad and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
+          }
+        }
+      }
+    },
     "Your open tabs, pins and bookmarks follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
+          }
+        }
+      }
+    },
+    "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPad and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles, favoris, moteur de recherche et apparence, identiques sur votre iPad et votre Mac, via votre propre iCloud. Chiffré de bout en bout : personne d'autre, nous compris, ne peut le lire. Jamais les onglets privés."
           }
         }
       }
