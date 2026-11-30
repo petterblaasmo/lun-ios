@@ -98,12 +98,19 @@ final class History: ObservableObject {
             .map(\.0)
     }
 
+    /// The rest of the place `typed` starts, in grey after the caret. From
+    /// one letter, as on the Mac: only the top place, and only a whole
+    /// site, so "b" opens the site visited most that starts with it and
+    /// never a page deep inside one. From two, the first place that starts
+    /// with it.
     func completion(for typed: String, among options: [Suggestion]) -> String? {
         let lower = typed.lowercased()
-        guard lower.count >= 2,
-              let hit = options.first(where: { $0.key.hasPrefix(lower) })
+        guard !lower.isEmpty else { return nil }
+        let single = lower.count == 1
+        guard let hit = options.prefix(single ? 1 : options.count).first(where: { $0.key.hasPrefix(lower) })
         else { return nil }
         let rest = String(hit.key.dropFirst(lower.count))
+        if single, hit.key.contains("/") || Address.url(from: typed + rest) == nil { return nil }
         return rest.isEmpty ? nil : rest
     }
 

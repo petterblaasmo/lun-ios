@@ -16,12 +16,21 @@ final class HistoryTests: XCTestCase {
         XCTAssertEqual(history.completion(for: "GitL", among: options), "ab.com", "capitals do not matter")
     }
 
-    func testOneLetterOrAWholeAddressIsNotFinished() throws {
+    func testAWholeAddressOrTheMiddleOfOneIsNotFinished() throws {
         let history = History()
         let options = [try place("github.com")]
-        XCTAssertNil(history.completion(for: "g", among: options), "one letter says too little")
         XCTAssertNil(history.completion(for: "github.com", among: options), "nothing left to add")
         XCTAssertNil(history.completion(for: "hub", among: options), "only from the start")
+    }
+
+    func testOneLetterFinishesTheTopSiteAlone() throws {
+        let history = History()
+        XCTAssertEqual(history.completion(for: "b", among: [try place("bsky.app"), try place("bbc.com")]), "sky.app")
+        XCTAssertEqual(history.completion(for: "B", among: [try place("bsky.app")]), "sky.app", "capitals do not matter")
+        XCTAssertNil(history.completion(for: "b", among: [try place("news.example.com"), try place("bsky.app")]),
+                     "only the top place: a lower one is a guess")
+        XCTAssertNil(history.completion(for: "g", among: [try place("github.com/apple/swift")]), "a page, not a site")
+        XCTAssertNil(history.completion(for: "x", among: [try place("bsky.app")]), "nothing starts with it: a search")
     }
 
     func testAnOpenTabAndASearchAreNotTheSamePlace() throws {
