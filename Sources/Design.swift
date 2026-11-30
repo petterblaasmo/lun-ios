@@ -24,24 +24,20 @@ enum Palette {
     }
 }
 
-/// Lun's warm ground with colour in it, for the places that are Lun's own
-/// rather than a page's: the tabs, a new tab, the veil under the field. The
-/// Mac's space gradients and Arc's themes in one quiet look: the paper of the
-/// icon and the site, lit warm at the top and rosy at the foot.
+/// Lun's ground with colour in it, for the places that are Lun's own rather
+/// than a page's: the tabs, a new tab, the veil under the field, the
+/// welcome. The Mac's space looks and Arc's themes in one quiet look, in
+/// whatever Settings › Appearance › Colour has (AuraLook).
 ///
-/// The colours are the Mac's swatches (SpaceGradient.swatches there: one
-/// lightness and chroma, so none shouts over the next), each let into the
-/// ground by a share small enough that ink and muted still read as they do
-/// on the plain ground. Dark lets in a little less: the same share on near
-/// black reads as more colour.
+/// Each colour is let into the ground by a share small enough that ink and
+/// muted still read as they do on the plain ground. Dark lets in a little
+/// less: the same share on near black reads as more colour.
 struct Aura: View {
-    @Environment(\.colorScheme) private var scheme
+    /// A look to draw instead of the one chosen: Custom Gradient's preview.
+    var look: AuraLook?
 
-    private static let amber = (0.777, 0.589, 0.069)
-    private static let orange = (0.877, 0.518, 0.245)
-    private static let pink = (0.881, 0.465, 0.638)
-    private static let magenta = (0.810, 0.487, 0.782)
-    private static let violet = (0.675, 0.536, 0.910)
+    @Environment(\.colorScheme) private var scheme
+    @ObservedObject private var prefs = Prefs.shared
 
     /// Where each of the nine colours sits: a grid, its middle pulled up and
     /// to the right so the light falls unevenly, as it would.
@@ -51,30 +47,74 @@ struct Aura: View {
         [0, 1], [0.5, 1], [1, 1],
     ]
 
-    /// Each swatch and the share of it let into the ground, row by row.
-    private static let mix: [((Double, Double, Double), Double)] = [
-        (amber, 0.30), (orange, 0.16), (orange, 0.04),
-        (orange, 0.10), (pink, 0.12), (violet, 0.14),
-        (pink, 0.22), (magenta, 0.26), (violet, 0.30),
-    ]
+    /// The site's paper in light, Palette.ground in dark; plain white for
+    /// none, as every page's ground is.
+    static func ground(_ look: AuraLook, dark: Bool) -> RGB {
+        dark ? (0.11, 0.11, 0.11) : look.kind == .none ? (1, 1, 1) : (0.992, 0.988, 0.980)
+    }
 
-    static func colours(dark: Bool) -> [Color] {
-        // The site's paper in light, Palette.ground in dark.
-        let ground = dark ? (0.11, 0.11, 0.11) : (0.992, 0.988, 0.980)
-        let scale = dark ? 0.75 : 1
-        return mix.map { swatch, share in
-            // Amber on near black reads as olive: orange there instead.
-            let swatch = dark && swatch == amber ? orange : swatch
-            let s = share * scale
-            return Color(.sRGB,
-                         red: ground.0 + (swatch.0 - ground.0) * s,
-                         green: ground.1 + (swatch.1 - ground.1) * s,
-                         blue: ground.2 + (swatch.2 - ground.2) * s)
+    /// The nine points as drawn, row by row, in sRGB.
+    static func rgb(_ look: AuraLook, dark: Bool) -> [RGB] {
+        let ground = ground(look, dark: dark)
+        let scale = (dark ? 0.75 : 1) * look.strength.scale(dark: dark)
+        return look.mix(dark: dark).map { colour, share in
+            let swatch = look.strength.tone(colour, dark: dark).srgb
+            let s = min(1, share * scale)
+            return (ground.0 + (swatch.0 - ground.0) * s,
+                    ground.1 + (swatch.1 - ground.1) * s,
+                    ground.2 + (swatch.2 - ground.2) * s)
         }
     }
 
     var body: some View {
-        MeshGradient(width: 3, height: 3, points: Self.points, colors: Self.colours(dark: scheme == .dark))
+        let look = look ?? prefs.aura
+        let dark = scheme == .dark
+        MeshGradient(width: 3, height: 3, points: Self.points,
+                     colors: Self.rgb(look, dark: dark).map { Color(.sRGB, red: $0.0, green: $0.1, blue: $0.2) })
+            .overlay {
+                if look.grain {
+                    Image(uiImage: Grain.tile)
+                        .resizable(resizingMode: .tile)
+                        .opacity(look.strength.grain(dark: dark))
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+}
+
+/// A choice's dot in Settings: the colour at full strength, so they tell
+/// apart at a glance, a ring round the one chosen.
+struct AuraDot<Fill: View>: View {
+    let on: Bool
+    @ViewBuilder let fill: () -> Fill
+
+    static var size: CGFloat { 30 }
+
+    var body: some View {
+        fill()
+            .frame(width: Self.size, height: Self.size)
+            .padding(3)
+            .overlay(Circle().strokeBorder(on ? Palette.ink : .clear, lineWidth: 2))
+            .contentShape(Circle())
+    }
+}
+
+extension AuraDot where Fill == AnyView {
+    /// None: the ground, struck through.
+    static func none(on: Bool) -> AuraDot {
+        AuraDot(on: on) {
+            AnyView(Circle().fill(Palette.ground)
+                .overlay(Circle().strokeBorder(Palette.faint, lineWidth: 1))
+                .overlay(Rectangle().fill(Palette.faint).frame(width: 1.5).rotationEffect(.degrees(45)))
+                .clipShape(Circle()))
+        }
+    }
+
+    /// Colours running top left to bottom right, as the Mac's dots do.
+    static func run(_ colours: [Color], on: Bool) -> AuraDot {
+        AuraDot(on: on) {
+            AnyView(Circle().fill(LinearGradient(colors: colours, startPoint: .topLeading, endPoint: .bottomTrailing)))
+        }
     }
 }
 

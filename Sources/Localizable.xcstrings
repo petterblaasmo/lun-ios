@@ -40,12 +40,32 @@
     "A": {
       "shouldTranslate": false
     },
+    "A faint, still grain over the colour, as on the Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un grain léger et immobile sur la couleur, comme sur le Mac."
+          }
+        }
+      }
+    },
     "A site's cookie pop-up is answered No and closed, usually before you see it.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Le bandeau de cookies d'un site reçoit un non et se ferme, le plus souvent avant que vous le voyiez."
+          }
+        }
+      }
+    },
+    "Add a Colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une couleur"
           }
         }
       }
@@ -160,6 +180,16 @@
         }
       }
     },
+    "Amber": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambre"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "fr": {
@@ -190,6 +220,16 @@
         }
       }
     },
+    "Behind the tabs, a new tab and the field. Pages keep their own colours.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derrière les onglets, un nouvel onglet et le champ. Les pages gardent leurs couleurs."
+          }
+        }
+      }
+    },
     "Block ads": {
       "localizations": {
         "fr": {
@@ -206,6 +246,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloquer pubs et traqueurs"
+          }
+        }
+      }
+    },
+    "Blue": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleu"
           }
         }
       }
@@ -230,12 +280,212 @@
         }
       }
     },
+    "Chosen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisi"
+          }
+        }
+      }
+    },
+    "Colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
+          }
+        }
+      }
+    },
+    "Colour %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur %lld"
+          }
+        }
+      }
+    },
+    "Colours": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleurs"
+          }
+        }
+      }
+    },
+    "Custom Gradient": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dégradé personnalisé"
+          }
+        }
+      }
+    },
+    "Cyan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyan"
+          }
+        }
+      }
+    },
     "Default browser app": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Navigateur par défaut"
+          }
+        }
+      }
+    },
+    "Direction": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction"
+          }
+        }
+      }
+    },
+    "Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le bas"
+          }
+        }
+      }
+    },
+    "Down and left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le bas et la gauche"
+          }
+        }
+      }
+    },
+    "Down and right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le bas et la droite"
+          }
+        }
+      }
+    },
+    "Dusk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crépuscule"
+          }
+        }
+      }
+    },
+    "Ember": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braise"
+          }
+        }
+      }
+    },
+    "Glacier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glacier"
+          }
+        }
+      }
+    },
+    "Grain": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grain"
+          }
+        }
+      }
+    },
+    "Graphite": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphite"
+          }
+        }
+      }
+    },
+    "Green": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vert"
+          }
+        }
+      }
+    },
+    "Indigo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indigo"
+          }
+        }
+      }
+    },
+    "Lagoon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagon"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers la gauche"
+          }
+        }
+      }
+    },
+    "Lime": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citron vert"
           }
         }
       }
@@ -256,6 +506,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faites de Lun votre navigateur par défaut: les liens touchés dans Mail, Messages et les autres apps s'ouvrent ici. Dans Réglages, choisissez Lun comme navigateur."
+          }
+        }
+      }
+    },
+    "Magenta": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magenta"
           }
         }
       }
@@ -900,6 +1160,16 @@
         }
       }
     },
+    "None": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune"
+          }
+        }
+      }
+    },
     "Not now": {
       "localizations": {
         "fr": {
@@ -1040,16 +1310,6 @@
         }
       }
     },
-    "Open Settings": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir les Réglages"
-          }
-        }
-      }
-    },
     "Open in New Tab": {
       "localizations": {
         "fr": {
@@ -1070,12 +1330,42 @@
         }
       }
     },
+    "Open Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages"
+          }
+        }
+      }
+    },
     "Opened behind": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ouvert en arrière-plan"
+          }
+        }
+      }
+    },
+    "Orange": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange"
+          }
+        }
+      }
+    },
+    "Orchard": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verger"
           }
         }
       }
@@ -1106,6 +1396,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Épingler"
+          }
+        }
+      }
+    },
+    "Pink": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose"
           }
         }
       }
@@ -1190,6 +1490,16 @@
         }
       }
     },
+    "Red": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouge"
+          }
+        }
+      }
+    },
     "Refuse cookie banners": {
       "localizations": {
         "fr": {
@@ -1230,12 +1540,52 @@
         }
       }
     },
+    "Remove the Last Colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer la dernière couleur"
+          }
+        }
+      }
+    },
+    "Rich": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riche"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers la droite"
+          }
+        }
+      }
+    },
     "Same as iPhone": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Comme l'iPhone"
+          }
+        }
+      }
+    },
+    "Sand": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sable"
           }
         }
       }
@@ -1470,6 +1820,36 @@
         }
       }
     },
+    "Strength": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensité"
+          }
+        }
+      }
+    },
+    "Subtle": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtile"
+          }
+        }
+      }
+    },
+    "Sunrise": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aube"
+          }
+        }
+      }
+    },
     "Swipe a tab left to close it. Hold it to pin it, bookmark it, or move it.": {
       "localizations": {
         "fr": {
@@ -1556,6 +1936,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez ce qu'il faut masquer"
+          }
+        }
+      }
+    },
+    "Teal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarcelle"
           }
         }
       }
@@ -1770,6 +2160,46 @@
         }
       }
     },
+    "Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le haut"
+          }
+        }
+      }
+    },
+    "Up and left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le haut et la gauche"
+          }
+        }
+      }
+    },
+    "Up and right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le haut et la droite"
+          }
+        }
+      }
+    },
+    "Use This Gradient": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser ce dégradé"
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "fr": {
@@ -1786,6 +2216,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vidéo"
+          }
+        }
+      }
+    },
+    "Violet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Violet"
+          }
+        }
+      }
+    },
+    "Vivid": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vive"
           }
         }
       }

@@ -81,6 +81,11 @@ final class Prefs: ObservableObject {
         }
     }
 
+    /// What Lun's own rooms (Aura) wear: its own warm one at first.
+    @Published var aura: AuraLook {
+        didSet { store.set(try? JSONEncoder().encode(aura), forKey: "aura") }
+    }
+
     @Published var engine: Engine {
         didSet {
             store.set(engine.rawValue, forKey: "search.engine")
@@ -206,6 +211,7 @@ final class Prefs: ObservableObject {
 
     private init() {
         look = store.string(forKey: "look").flatMap(Look.init) ?? .system
+        aura = store.data(forKey: "aura").flatMap { try? JSONDecoder().decode(AuraLook.self, from: $0) } ?? AuraLook()
         engine = store.string(forKey: "search.engine").flatMap(Engine.init) ?? Engine.standard
         customEngine = store.string(forKey: "search.custom") ?? ""
         shield = Shield.shared.enabled

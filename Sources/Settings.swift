@@ -119,6 +119,8 @@ struct Settings: View {
                     .labelsHidden()
                 }
 
+                AuraSection(prefs: prefs)
+
                 if browser.roomy {
                     Section {
                         Toggle("Sidebar", isOn: $prefs.sidebar)
