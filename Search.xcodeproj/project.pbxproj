@@ -247,7 +247,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lunbrowser.lun;
 				PRODUCT_NAME = Lun;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -272,7 +272,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lunbrowser.lun;
 				PRODUCT_NAME = Lun;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -288,7 +288,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lunbrowser.lun.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lun.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lun";
 			};
 			name = Debug;
@@ -305,7 +305,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lunbrowser.lun.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lun.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lun";
 			};
 			name = Release;
