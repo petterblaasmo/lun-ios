@@ -68,6 +68,7 @@ final class Shield: ObservableObject {
         controller.removeAllUserScripts()
         controller.addUserScript(Web.callout)
         Autoconsent.arm(controller)
+        Autofill.arm(controller)
         if on { YouTubeAds.scripts(for: site).forEach(controller.addUserScript) }
         attach(controller, on: on)
     }
@@ -228,6 +229,7 @@ final class Shield: ObservableObject {
             controller.removeAllUserScripts()
             controller.addUserScript(Web.callout)
             Autoconsent.arm(controller)
+            Autofill.arm(controller)
             if enabled { YouTubeAds.scripts(for: nil).forEach(controller.addUserScript) }
             attach(controller, on: enabled)
         }
