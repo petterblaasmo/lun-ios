@@ -7,12 +7,14 @@ Prints the runs of moving frames, and the single-frame jumps inside them
 (a frame that differs far more from its neighbour than the frames around
 it — the shape of something appearing or going all at once).
 """
-import glob, sys
+import glob, os, sys
 from PIL import Image, ImageChops, ImageStat
 
 root = sys.argv[1]
 threshold = float(sys.argv[2]) if len(sys.argv) > 2 else 0.4
-files = sorted(glob.glob(root + "/frames/*.png"))
+# By number: ffmpeg's %03d runs past three digits, and by name 1000.png
+# came between 100.png and 101.png.
+files = sorted(glob.glob(root + "/frames/*.png"), key=lambda f: int(os.path.splitext(os.path.basename(f))[0]))
 small = [Image.open(f).convert("L").resize((201, 437)) for f in files]
 diffs = [0.0] + [ImageStat.Stat(ImageChops.difference(a, b)).mean[0] for a, b in zip(small, small[1:])]
 
