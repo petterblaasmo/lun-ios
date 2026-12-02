@@ -141,8 +141,12 @@ struct Settings: View {
 
                 Section {
                     MyInfoRow()
+                    Toggle("Fill Forms", isOn: $prefs.fillForms).tint(.green)
+                        .onChange(of: prefs.fillForms) { _, _ in
+                            Shield.shared.apply(to: browser.tabs.map { $0.web.configuration.userContentController })
+                        }
                 } footer: {
-                    Text("Your name, email, phone and address, for filling in forms.")
+                    Text("Tap a form's name, email or address field and Fill comes up over the keyboard. Nothing of yours goes into a page until you tap it.")
                 }
 
                 Section {

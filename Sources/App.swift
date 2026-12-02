@@ -292,6 +292,12 @@ struct ContentView: View {
                     .allowsHitTesting(browser.editing)
                     .accessibilityHidden(!browser.editing)
 
+                // A page's form has the caret: Fill, over the keyboard.
+                if keyboard.height > 0, !browser.editing, !browser.finding {
+                    FillButton(active: browser.active?.web)
+                        .padding(.bottom, keyboard.height - geo.safeAreaInsets.bottom + 10)
+                }
+
                 // A download under way, or just arrived: a round button
                 // over Tabs, by the thumb, there only while it matters.
                 DownloadButton()

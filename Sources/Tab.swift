@@ -205,6 +205,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         web.isFindInteractionEnabled = true
         Shield.shared.protect(web.configuration.userContentController)
         Autoconsent.attend(web.configuration.userContentController)
+        Autofill.attend(web.configuration.userContentController)
         // Pull the page down past its top to load it again: our own, not
         // UIRefreshControl, which changes the scroll view's insets and
         // left the page under the clock once it was done.

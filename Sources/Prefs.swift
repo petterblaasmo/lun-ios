@@ -134,6 +134,12 @@ final class Prefs: ObservableObject {
         didSet { store.set(handoff, forKey: "handoff") }
     }
 
+    /// Forms filled from Your Info, with a tap on Fill. On, as in Safari;
+    /// with nothing in Your Info it never offers.
+    @Published var fillForms: Bool {
+        didSet { store.set(fillForms, forKey: "autofill") }
+    }
+
     /// Tabs not looked at for a while close by themselves. Off until chosen.
     @Published var autoClose: AutoClose {
         didSet { store.set(autoClose.rawValue, forKey: "tabs.autoclose") }
@@ -228,6 +234,7 @@ final class Prefs: ObservableObject {
         refusesCookieBanners = Autoconsent.on
         darkensPages = Dusk.shared.on
         handoff = store.object(forKey: "handoff") as? Bool ?? true
+        fillForms = store.object(forKey: "autofill") as? Bool ?? true
         autoClose = store.string(forKey: "tabs.autoclose").flatMap(AutoClose.init) ?? .never
         lockPrivate = store.object(forKey: "private.lock") as? Bool ?? true
         startBookmarks = store.object(forKey: "start.bookmarks") as? Bool ?? true
