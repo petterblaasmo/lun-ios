@@ -317,6 +317,13 @@ struct ContentView: View {
                         .zIndex(5)
                 }
 
+                // A form sent: Save what Your Info hasn't, over the pill.
+                if !browser.editing, !browser.showingTabs, !browser.finding {
+                    SaveInfoPrompt(active: browser.active?.web)
+                        .frame(maxWidth: Metrics.bar)
+                        .padding(.bottom, Metrics.pill + 22)
+                }
+
                 if let words = browser.toast {
                     Text(words)
                         .font(.scaled(13))
