@@ -13,6 +13,10 @@ import WebKit
 // form's visible, empty fields get a value, and the one with the caret:
 // fields hidden from sight are a known way to take more than was shown.
 //
+// A form sent with a name or an address in it, in a tab that isn't private,
+// brings up Save: what Your Info doesn't have yet goes in, nothing in it is
+// changed. A form with a password field is a sign-in, and is left alone.
+//
 // Off (Settings › Fill Forms), no page gets a line of it.
 
 @MainActor
@@ -30,6 +34,21 @@ final class Autofill: NSObject, ObservableObject, WKScriptMessageHandler {
     }
 
     @Published private(set) var offer: Offer?
+
+    /// A form just sent had what Your Info hasn't: kept, if Save is tapped.
+    struct Ask: Equatable {
+        weak var web: WKWebView?
+        let info: MyInfo
+        /// What Save adds, by name, as Fill says it.
+        let parts: [String]
+
+        static func == (a: Ask, b: Ask) -> Bool { a.web === b.web && a.info == b.info }
+    }
+
+    @Published private(set) var ask: Ask?
+    /// Not now, once: not asked again until Lun is opened afresh.
+    private var declined = false
+    private var askTimer: DispatchWorkItem?
 
     static let script = WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: world)
 
@@ -56,10 +75,137 @@ final class Autofill: NSObject, ObservableObject, WKScriptMessageHandler {
                 offer = Offer(web: web, frame: message.frameInfo, parts: parts)
             case "blur":
                 if offer?.web === web { offer = nil }
+            case "seen":
+                // Never from a private tab: its data store is the one kept
+                // in memory only (Web.privateStore).
+                guard Prefs.shared.fillForms, !declined, web.configuration.websiteDataStore.isPersistent,
+                      let seen = body["values"] as? [String: String] else { return }
+                let now = MyInfoStore.shared.info
+                let merged = Self.merge(seen, into: now)
+                guard merged != now, Self.worthAsking(Set(seen.keys)) else { return }
+                let added = Self.parts(of: merged, for: Self.kinds(addedBy: merged, to: now))
+                let fresh = Ask(web: web, info: merged, parts: added)
+                guard fresh != ask else { return }
+                show(fresh)
             default:
                 break
             }
         }
+    }
+
+    /// A sign-up for a newsletter (an email alone) isn't asked about: only
+    /// a form with a name or an address, or with two kinds of thing.
+    static func worthAsking(_ kinds: Set<String>) -> Bool {
+        let weighty: Set = ["name", "given", "family", "street", "postal", "city"]
+        return !kinds.isDisjoint(with: weighty) || kinds.count >= 2
+    }
+
+    /// What a form held, put where Your Info has nothing yet. What it has
+    /// is never changed: an order sent to a friend's address leaves yours.
+    static func merge(_ seen: [String: String], into info: MyInfo) -> MyInfo {
+        var out = info
+        func take(_ key: WritableKeyPath<MyInfo, String>, _ kind: String) {
+            guard out[keyPath: key].isEmpty, let value = seen[kind]?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !value.isEmpty else { return }
+            out[keyPath: key] = value
+        }
+        take(\.givenName, "given")
+        take(\.familyName, "family")
+        if out.givenName.isEmpty, out.familyName.isEmpty, let whole = seen["name"] {
+            // One field for the whole name: the last word is the family's.
+            var words = whole.split(separator: " ").map(String.init)
+            if let last = words.popLast() {
+                out.familyName = words.isEmpty ? "" : last
+                out.givenName = words.isEmpty ? last : words.joined(separator: " ")
+            }
+        }
+        take(\.organization, "org")
+        take(\.email, "email")
+        take(\.phone, "phone")
+        take(\.street, "street")
+        take(\.street2, "street2")
+        take(\.postalCode, "postal")
+        take(\.city, "city")
+        take(\.region, "region")
+        if out.country.isEmpty, let code = [seen["country"], seen["countryText"]].compactMap({ $0 }).lazy.compactMap(regionCode).first {
+            out.country = code
+        }
+        return out
+    }
+
+    /// What `merge` filled in, as Fill's kinds.
+    static func kinds(addedBy new: MyInfo, to old: MyInfo) -> Set<String> {
+        var kinds: Set<String> = []
+        if new.fullName != old.fullName { kinds.insert("name") }
+        if new.email != old.email { kinds.insert("email") }
+        if new.phone != old.phone { kinds.insert("phone") }
+        if new.organization != old.organization { kinds.insert("org") }
+        if [new.street != old.street, new.street2 != old.street2, new.postalCode != old.postalCode,
+            new.city != old.city, new.region != old.region, new.country != old.country].contains(true) {
+            kinds.insert("street")
+        }
+        return kinds
+    }
+
+    /// A country as a form gave it, its code or its name, as its code.
+    static func regionCode(_ given: String) -> String? {
+        let text = given.trimmingCharacters(in: .whitespaces)
+        if text.count == 2, Locale(identifier: "en").localizedString(forRegionCode: text.uppercased()) != nil {
+            return text.uppercased()
+        }
+        let wanted = text.lowercased()
+        guard !wanted.isEmpty else { return nil }
+        for region in Locale.Region.isoRegions where region.identifier.count == 2 {
+            for language in ["en", "nb", Locale.current.identifier] {
+                if Locale(identifier: language).localizedString(forRegionCode: region.identifier)?.lowercased() == wanted {
+                    return region.identifier
+                }
+            }
+        }
+        return nil
+    }
+
+    private func show(_ fresh: Ask) {
+        askTimer?.cancel()
+        ask = fresh
+        let timer = DispatchWorkItem { [weak self] in self?.ask = nil }
+        askTimer = timer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: timer)
+    }
+
+    /// Save tapped: what was new goes into Your Info.
+    func save() {
+        guard let ask else { return }
+        let now = MyInfoStore.shared.info
+        // Your Info may have changed since: only what is still missing.
+        var merged = now
+        for (key, value) in [(\MyInfo.givenName, ask.info.givenName), (\.familyName, ask.info.familyName),
+                             (\.organization, ask.info.organization), (\.email, ask.info.email),
+                             (\.phone, ask.info.phone), (\.street, ask.info.street), (\.street2, ask.info.street2),
+                             (\.postalCode, ask.info.postalCode), (\.city, ask.info.city),
+                             (\.region, ask.info.region), (\.country, ask.info.country)]
+        where merged[keyPath: key].isEmpty {
+            merged[keyPath: key] = value
+        }
+        MyInfoStore.shared.info = merged
+        askTimer?.cancel()
+        self.ask = nil
+        Feel.done()
+    }
+
+    #if DEBUG
+    /// Tests start each form afresh.
+    func notNowReset() {
+        declined = false
+        askTimer?.cancel()
+        ask = nil
+    }
+    #endif
+
+    func notNow() {
+        declined = true
+        askTimer?.cancel()
+        ask = nil
     }
 
     /// What Fill would put in, by name: the person's name itself, then the
@@ -215,13 +361,38 @@ final class Autofill: NSObject, ObservableObject, WKScriptMessageHandler {
         return null;
       }
 
+      // A form sent: what its fields held, for Save. Not a sign-in's.
+      function sent(form) {
+        if (!form || !form.elements || form.querySelector("input[type=password]")) return;
+        var v = {}, any = false;
+        for (var i = 0; i < form.elements.length; i++) {
+          var el = form.elements[i], k = kind(el);
+          if (!k || !seen(el) || v[k]) continue;
+          if (el.tagName === "SELECT") {
+            if (el.selectedIndex <= 0) continue;
+            v[k] = el.value;
+            if (k === "country") v.countryText = el.options[el.selectedIndex].text;
+          } else if (el.value && el.value.trim()) {
+            v[k] = el.value.trim().slice(0, 200);
+          } else continue;
+          any = true;
+        }
+        if (any) post({ type: "seen", values: v });
+      }
+      document.addEventListener("submit", function (e) { sent(e.target); }, true);
+      // Pages that send a form by script never fire submit: its button pressed.
+      document.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest && e.target.closest("button, input[type=submit]");
+        if (b && b.form && (b.type || "submit").toLowerCase() === "submit") sent(b.form);
+      }, true);
+
       window.__lunFill = function (v) {
         var at = document.activeElement;
         if (!kind(at)) return 0;
         var filled = 0;
         group(at).forEach(function (f) {
           var el = f[0], k = f[1];
-          if (el !== at && el.value && el.tagName !== "SELECT") return;
+          if (el !== at && (el.tagName === "SELECT" ? el.selectedIndex > 0 : el.value)) return;
           var value = v[k];
           if (k === "street" && el.tagName === "TEXTAREA" && v.street2) value = v.street + "\\n" + v.street2;
           if (el.tagName === "SELECT") {
@@ -265,6 +436,43 @@ struct FillButton: View {
                 .background(Glass(shape: Capsule()))
             }
             .buttonStyle(.plain)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+}
+
+/// After a form is sent: Save what Your Info hasn't, or Not now.
+struct SaveInfoPrompt: View {
+    @ObservedObject var autofill = Autofill.shared
+    let active: WKWebView?
+
+    var body: some View {
+        ZStack { prompt }
+            .animation(Motion.settle, value: autofill.ask)
+    }
+
+    @ViewBuilder private var prompt: some View {
+        if let ask = autofill.ask, ask.web != nil, ask.web === active {
+            HStack(spacing: 12) {
+                Image(systemName: "person.crop.circle.badge.plus")
+                    .foregroundStyle(Palette.muted)
+                Text("Save \(ask.parts.formatted(.list(type: .and))) for forms?")
+                    .font(.scaled(13))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                Spacer(minLength: 4)
+                Button("Not Now") { autofill.notNow() }
+                    .font(.scaled(13))
+                    .foregroundStyle(Palette.muted)
+                Button("Save") { autofill.save() }
+                    .font(.scaled(13, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Glass(shape: RoundedRectangle(cornerRadius: 22, style: .continuous)))
+            .padding(.horizontal, 12)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }

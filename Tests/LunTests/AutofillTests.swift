@@ -105,6 +105,84 @@ final class AutofillTests: XCTestCase {
         XCTAssertNil(Autofill.shared.offer)
     }
 
+    func testSaveAddsOnlyWhatIsMissing() {
+        let have = MyInfo(givenName: "Kari", email: "kari@example.com")
+        let seen = ["name": "Ola Nordmann", "email": "ola@example.com", "street": "Kirkeveien 2",
+                    "postal": "0368", "city": "Oslo", "country": "NO"]
+        let merged = Autofill.merge(seen, into: have)
+        XCTAssertEqual(merged.givenName, "Kari", "what Your Info has is kept")
+        XCTAssertEqual(merged.email, "kari@example.com")
+        XCTAssertEqual(merged.street, "Kirkeveien 2")
+        XCTAssertEqual(merged.country, "NO")
+
+        let split = Autofill.merge(["name": "Anne Lise Berg"], into: MyInfo())
+        XCTAssertEqual([split.givenName, split.familyName], ["Anne Lise", "Berg"])
+    }
+
+    func testCountryByCodeOrName() {
+        XCTAssertEqual(Autofill.regionCode("no"), "NO")
+        XCTAssertEqual(Autofill.regionCode("Norway"), "NO")
+        XCTAssertEqual(Autofill.regionCode("Norge"), "NO")
+        XCTAssertNil(Autofill.regionCode("Velg land"))
+    }
+
+    func testNewsletterIsNotAskedAbout() {
+        XCTAssertFalse(Autofill.worthAsking(["email"]))
+        XCTAssertTrue(Autofill.worthAsking(["given"]))
+        XCTAssertTrue(Autofill.worthAsking(["email", "phone"]))
+    }
+
+    private static let order = """
+        <!doctype html><meta name=viewport content="width=device-width">
+        <form id=order onsubmit="return false">
+          <input id=n autocomplete=name value="Ola Nordmann"><input id=e type=email value="ola@example.com">
+          <input id=a autocomplete=street-address value="Kirkeveien 2"><button id=go>Order</button>
+        </form>
+        <form id=signin onsubmit="return false">
+          <input type=email value="ola@example.com"><input autocomplete=name value="Ola"><input type=password value=x><button id=in>Sign in</button>
+        </form>
+        """
+
+    private func sendForm(_ button: String, private isPrivate: Bool) async throws -> Autofill.Ask? {
+        MyInfoStore.shared.info = MyInfo()
+        Autofill.shared.notNowReset()
+        let config = WKWebViewConfiguration()
+        if isPrivate { config.websiteDataStore = .nonPersistent() }
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 800), configuration: config)
+        let window = UIWindow(frame: web.frame)
+        window.addSubview(web)
+        window.makeKeyAndVisible()
+        self.window = window
+        Autofill.attend(web.configuration.userContentController)
+        let loaded = expectation(description: "loaded")
+        let watcher = Loaded { loaded.fulfill() }
+        web.navigationDelegate = watcher
+        web.loadHTMLString(Self.order, baseURL: URL(string: "https://shop.example/"))
+        await fulfillment(of: [loaded], timeout: 10)
+        _ = try await web.evaluateJavaScript("document.getElementById('\(button)').click(); true")
+        try await Task.sleep(nanoseconds: 400_000_000)
+        _ = watcher
+        return Autofill.shared.ask
+    }
+
+    func testSentOrderAsksToSave() async throws {
+        let ask = try await sendForm("go", private: false)
+        XCTAssertEqual(ask?.info.fullName, "Ola Nordmann")
+        XCTAssertEqual(ask?.info.street, "Kirkeveien 2")
+        Autofill.shared.save()
+        XCTAssertEqual(MyInfoStore.shared.info.email, "ola@example.com")
+    }
+
+    func testSignInIsNotAskedAbout() async throws {
+        let ask = try await sendForm("in", private: false)
+        XCTAssertNil(ask)
+    }
+
+    func testPrivateTabIsNotAskedAbout() async throws {
+        let ask = try await sendForm("go", private: true)
+        XCTAssertNil(ask)
+    }
+
     func testNothingOfferedWithoutYourInfo() {
         XCTAssertEqual(Autofill.parts(of: MyInfo(), for: ["given", "email", "street"]), [])
         XCTAssertEqual(Autofill.parts(of: MyInfo(email: "a@b.c"), for: ["given", "email"]), ["email"])
