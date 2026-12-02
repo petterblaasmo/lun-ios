@@ -339,7 +339,7 @@ struct DefaultBrowserSection: View {
 
 enum DefaultBrowser {
     /// This build may be the default browser: it carries the entitlement.
-    /// Built with DEFAULT_BROWSER, which goes with Search.browser.entitlements
+    /// Built with DEFAULT_BROWSER, which goes with the web-browser entitlement
     /// (see CHECKLIST.md): the two are switched on together.
     static var eligible: Bool {
         #if DEFAULT_BROWSER
