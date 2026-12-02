@@ -20,7 +20,7 @@
   <a href="https://github.com/petterblaasmo/lun-ios/issues/new/choose">Say what you find</a>
 </p>
 
-<p align="center"><sub>iPhone · iOS 18 or later · version 0.1.0 · MIT</sub></p>
+<p align="center"><sub>iPhone · iOS 18 or later · version 0.2.0 · MIT</sub></p>
 
 <p align="center">
   <picture>
@@ -80,7 +80,7 @@ A page, edge to edge, and one pill at the bottom: where you are, and how many pa
 
 Lun for iPhone is in development and not on the App Store yet. Until it is, [build it yourself](#building-it).
 
-It is early: version 0.1.0. Expect rough edges, and [say what you find](https://github.com/petterblaasmo/lun-ios/issues/new/choose).
+It is early: version 0.2.0. Expect rough edges, and [say what you find](https://github.com/petterblaasmo/lun-ios/issues/new/choose).
 
 ## A few gestures
 
