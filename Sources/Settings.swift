@@ -140,6 +140,12 @@ struct Settings: View {
                 }
 
                 Section {
+                    MyInfoRow()
+                } footer: {
+                    Text("Your name, email, phone and address, for filling in forms.")
+                }
+
+                Section {
                     Toggle("Handoff", isOn: $prefs.handoff).tint(.green)
                 } footer: {
                     Text("The page you're on shows up on your Mac, and your Mac's page here, through Apple's Handoff: your own devices, nearby, on the same Apple Account. Private tabs never. Handoff itself keeps nothing.")
