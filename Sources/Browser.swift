@@ -46,6 +46,8 @@ final class Browser: NSObject, ObservableObject {
     @Published var privateView = false
     /// The pill held: the page's own menu.
     @Published var holding = false
+    /// Tabs held on a page: its menu is up (TabsMenu).
+    @Published var tabsMenu = false
     /// The system's find bar is up; the pill steps aside for it.
     @Published var finding = false
     @Published var settings = false

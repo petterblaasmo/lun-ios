@@ -217,6 +217,7 @@ struct ContentView: View {
                         newTab: { Feel.tick(); browser.newTab(private: browser.privateView) },
                         newPrivate: browser.privateView,
                         newKind: { browser.newTab(private: $0) },
+                        tabsMenu: { withAnimation(Motion.settle) { browser.tabsMenu = true } },
                         rail: browser.rail,
                         // Back stands up the rail, under the clock, where a
                         // thumb reaches it as in Safari.
@@ -231,7 +232,7 @@ struct ContentView: View {
                     // straight back for the tabs found it deaf until the
                     // page had quite finished landing. Over the tabs at
                     // once too, so two quick taps on Tabs open a new one.
-                    .allowsHitTesting(!landing && !browser.holding && !browser.finding && !browser.editing && browser.zapping == nil)
+                    .allowsHitTesting(!landing && !browser.holding && !browser.tabsMenu && !browser.finding && !browser.editing && browser.zapping == nil)
                 }
 
                 // Hide Elements: its own bar where the pill was, until Done.
@@ -282,6 +283,26 @@ struct ContentView: View {
                         }
                 }
 
+                // Tabs held: its menu, over Tabs where the bar ends.
+                if let tab = browser.active {
+                    Color.black.opacity(0.001)
+                        .ignoresSafeArea()
+                        .onTapGesture { withAnimation(Motion.settle) { browser.tabsMenu = false } }
+                        .allowsHitTesting(browser.tabsMenu)
+                    TabsMenu(browser: browser, tab: tab) {
+                        withAnimation(Motion.settle) { browser.tabsMenu = false }
+                    }
+                    .padding(.trailing, rail.on && !rail.leading ? 8 : 16)
+                    .padding(.leading, rail.on && rail.leading ? 8 : 16)
+                    .padding(.bottom, Metrics.pill + 18)
+                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity,
+                           alignment: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
+                    .scaleEffect(browser.tabsMenu ? 1 : 0.9, anchor: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
+                    .opacity(browser.tabsMenu ? 1 : 0)
+                    .allowsHitTesting(browser.tabsMenu)
+                    .accessibilityHidden(!browser.tabsMenu)
+                }
+
                 Field(browser: browser, space: space)
                     .frame(maxWidth: Metrics.bar)
                     // Above the keyboard, by the keyboard's own measure: this
@@ -307,7 +328,7 @@ struct ContentView: View {
                     // Over Tabs where the bar ends, not at the screen's edge.
                     .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity,
                            alignment: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
-                    .opacity(browser.editing || browser.showingTabs || browser.holding || browser.finding || browser.zapping != nil ? 0 : 1)
+                    .opacity(browser.editing || browser.showingTabs || browser.holding || browser.tabsMenu || browser.finding || browser.zapping != nil ? 0 : 1)
                     .allowsHitTesting(browser.zapping == nil)
                     .animation(Motion.quick, value: browser.showingTabs)
 
@@ -485,10 +506,14 @@ struct ContentView: View {
             if UserDefaults.standard.bool(forKey: "tabs") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 4) { browser.showingTabs = true }
             }
-            // `-hold YES` opens the page's menu, `-type YES` the field: for
+            // `-hold YES` opens the page's menu, `-tabsMenu YES` Tabs' menu,
+            // `-type YES` the field: for
             // pictures of them, taken the same way each time.
             if UserDefaults.standard.bool(forKey: "hold") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 5) { withAnimation(Motion.settle) { browser.holding = true } }
+            }
+            if UserDefaults.standard.bool(forKey: "tabsMenu") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { withAnimation(Motion.settle) { browser.tabsMenu = true } }
             }
             if UserDefaults.standard.bool(forKey: "type") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 5) { browser.newTab() }
