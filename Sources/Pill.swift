@@ -459,6 +459,10 @@ struct TabsMenu: View {
             line
             row("xmark", "Close Tab") { browser.close(tab) }
         }
+        // A row's highlight stays inside the box: inset, and rounded with
+        // its corner less the inset, so the two curves run side by side.
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(6)
         .frame(width: 240)
         .background {
             Aura().opacity(0.82)
