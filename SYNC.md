@@ -36,6 +36,7 @@ One record type, `Item`. Its record name says what it holds:
 | Record name | Holds (JSON) | Written by |
 |---|---|---|
 | `device.<device-uuid>` | `DeviceTabs`: this device's open tabs | that device only |
+| `history.<device-uuid>` | `DeviceHistory`: the places this device visited last | that device only |
 | `pins.<space-uuid>` | `[PinDef]`: one space's pins, in order | any device |
 | `bookmarks` | `[Bookmark]`: the whole tree, or its first part (see "Big bookmark lists") | any device |
 | `bookmarks.2`, `bookmarks.3`… | `[Bookmark]`: the next parts of a tree too big for one record | any device |
@@ -64,6 +65,7 @@ Space         { id: UUID, name: String, colour: Int, icon: String?, ... }       
 DeviceTabs    { name: String, platform: "ios" | "macos", at: Date, tabs: [{ url: String, title: String, group: UUID? }],
                 groups: [{ id: UUID, name: String, colour: Int?, collapsed: Bool? }]? }
 SharedSettings{ engine: String?, custom: String?, suggest: String?, look: String? } // Engine / Look raw values
+DeviceHistory { name: String, at: Date, places: [{ url: String, title: String, count: Int, last: Date }] }
 ```
 
 - Dates are JSONEncoder's default (seconds since 2001, a number).
@@ -100,6 +102,19 @@ SharedSettings{ engine: String?, custom: String?, suggest: String?, look: String
   from the page's current title.
 - Engine values: `google duckduckgo bing ecosia startpage kagi brave qwant
   custom`. Look values: `light dark system`. An unknown value is ignored.
+- `DeviceHistory.places` (from the Mac since 0.3.1): the device's newest
+  places, newest first, at most 500; ordinary web pages only, never a
+  private tab's, and on the Mac only the Personal profile's shared history
+  (never a space signed out of the others). `count` is how many times it
+  was visited there, `last` when last. Only that device writes it, at most
+  every five minutes while browsing and at once when its history is
+  cleared (then with fewer places, or none). The other devices read it and
+  offer its places in the address field ("Visited on …"); they never merge
+  it into their own history, so a clearing on one device can't come back
+  from another. A device clearing its history also stops offering the
+  other devices' places from that time, on itself. A device that doesn't
+  know the record keeps it and passes it over. The iPhone doesn't write or
+  read it yet.
 - `SharedSettings.suggest`: a custom engine's suggestions address, optional:
   https, with `%s` where the words go. Empty or absent, and a custom engine
   has none, as before. It may be on a different host than `custom`.
@@ -147,8 +162,9 @@ additively:
 - **No echo.** Each app keeps the last JSON it wrote or read per record, in
   its own canonical encoding (sorted keys), and sends only when the new
   JSON differs.
-- **Turning sync off** deletes this device's `device.<uuid>` record, so its
-  tabs leave the other devices. Everything else stays.
+- **Turning sync off** deletes this device's `device.<uuid>` and
+  `history.<uuid>` records, so its tabs and places leave the other
+  devices. Everything else stays.
 - **"Delete Search's data from iCloud"** deletes the zone, for every device.
   A device that sees the zone gone **turns its sync off** (and says why);
   it doesn't recreate the zone or put its data back. What's on each device
@@ -159,7 +175,8 @@ additively:
 - **Mac only, not in this contract:** pins shown in every space (shared
   pins), the folder sync (mutually exclusive with this one), a space's
   downloads folder.
-- **History, passwords, site data, private tabs: never synced.**
+- **Passwords, site data, private tabs, and history beyond each device's
+  own last places: never synced.**
 
 ## Where this lives
 
