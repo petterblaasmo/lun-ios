@@ -42,4 +42,31 @@ final class HistoryTests: XCTestCase {
         XCTAssertEqual(tab.id, "tab:example.com")
         XCTAssertEqual(search.id, "search:example.com")
     }
+
+    func testSearchesMadeBeforeAreOfferedFromTheirFirstLetters() {
+        let now = Date()
+        let list = [
+            Searched(words: "swift concurrency", count: 1, last: now),
+            Searched(words: "Swift Charts", count: 4, last: now),
+            Searched(words: "learn swiftui", count: 3, last: now),
+            Searched(words: "weather oslo", count: 2, last: now),
+        ]
+        XCTAssertEqual(History.searches(list, for: "sw", limit: 3, now: now),
+                       ["Swift Charts", "swift concurrency", "learn swiftui"],
+                       "from the start first, then the start of a later word")
+        XCTAssertEqual(History.searches(list, for: "WEA", limit: 3, now: now), ["weather oslo"], "capitals do not matter")
+        XCTAssertEqual(History.searches(list, for: "s", limit: 3, now: now), ["Swift Charts", "swift concurrency"],
+                       "one letter only from the start")
+        XCTAssertEqual(History.searches(list, for: "  ", limit: 3, now: now), [])
+        XCTAssertEqual(History.searches(list, for: "rain", limit: 3, now: now), [])
+    }
+
+    func testASearchLongAgoGivesWayToOneMadeLately() {
+        let now = Date()
+        let list = [
+            Searched(words: "train times", count: 5, last: now.addingTimeInterval(-200 * 86_400)),
+            Searched(words: "trail maps", count: 1, last: now),
+        ]
+        XCTAssertEqual(History.searches(list, for: "tra", limit: 2, now: now), ["trail maps", "train times"])
+    }
 }

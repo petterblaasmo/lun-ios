@@ -852,23 +852,30 @@ final class Browser: NSObject, ObservableObject {
     /// from a private tab: what is typed goes to the engine as it is typed.
     private func suggestSearches(for words: String) {
         asking?.cancel()
+        let template = Prefs.shared.searchTemplate
+        // Searches made before come first, at once, and in a private tab
+        // too, as the places do: they never leave the phone.
+        let recent = history.searches(for: words, limit: 2).compactMap { phrase in
+            Engine.url(for: phrase, template: template).map {
+                Suggestion(key: phrase, title: "", url: $0, search: true, recent: true)
+            }
+        }
+        searches = recent
         guard Prefs.shared.engineSuggestions, active?.isPrivate == false,
               Address.url(from: words) == nil,
               let url = Prefs.shared.engine.suggestions(for: words, custom: Prefs.shared.customSuggest)
-        else {
-            searches = []
-            return
-        }
-        let template = Prefs.shared.searchTemplate
+        else { return }
         let task = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
             let found = data.map(Engine.parseSuggestions) ?? []
             DispatchQueue.main.async {
                 guard let self, self.typed.trimmingCharacters(in: .whitespaces) == words else { return }
-                self.searches = found.prefix(4).compactMap { phrase in
+                let had = Set(recent.map { $0.key.lowercased() })
+                let fresh = found.filter { !had.contains($0.lowercased()) }.compactMap { phrase in
                     Engine.url(for: phrase, template: template).map {
                         Suggestion(key: phrase, title: "", url: $0, search: true)
                     }
                 }
+                self.searches = Array((recent + fresh).prefix(4))
             }
         }
         asking = task
@@ -1168,7 +1175,13 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         else { return }
         let typed = typedTo.removeValue(forKey: tab.id)
         if !tab.isPrivate {
-            history.record(url, title: tab.title)
+            // A results page is its words, not a place: every one of them
+            // is google.com/search to the places.
+            if let words = Engine.words(in: url, custom: Prefs.shared.customEngine) {
+                history.record(search: words)
+            } else {
+                history.record(url, title: tab.title)
+            }
             if let typed, History.keeps(typed: typed.url, for: url, after: Date().timeIntervalSince(typed.at)) {
                 history.record(typed.url, title: tab.title)
             }
