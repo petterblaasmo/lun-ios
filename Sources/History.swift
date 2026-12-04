@@ -11,6 +11,8 @@ struct Suggestion: Identifiable, Equatable {
     var tab: UUID? = nil
     /// Words the search engine proposed, not a place from history.
     var search = false
+    /// Words searched before, from history, rather than proposed now.
+    var recent = false
     var id: String { (tab != nil ? "tab:" : search ? "search:" : "") + key }
 }
 
@@ -22,12 +24,62 @@ private struct Visit: Codable {
     var last: Date
 }
 
+/// Words searched for, kept apart from the places: every results page is
+/// one place to `Address.pretty` (google.com/search), so the words were
+/// lost and the same search had to be typed out whole again.
+struct Searched: Codable, Equatable {
+    var words: String
+    var count: Int
+    var last: Date
+}
+
 @MainActor
 final class History: ObservableObject {
     private var visits: [String: Visit] = [:]
+    private var searched: [String: Searched] = [:]
     private var saving = false
 
     init() { load() }
+
+    /// A results page came in: its words are a search to offer again.
+    func record(search words: String) {
+        let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = words.lowercased()
+        guard !key.isEmpty else { return }
+        var seen = searched[key] ?? Searched(words: words, count: 0, last: Date())
+        seen.words = words
+        seen.count += 1
+        seen.last = Date()
+        searched[key] = seen
+        save()
+    }
+
+    /// Searches made before that what is typed starts, or starts a word of.
+    func searches(for typed: String, limit: Int = 3) -> [String] {
+        History.searches(Array(searched.values), for: typed, limit: limit, now: Date())
+    }
+
+    static func searches(_ list: [Searched], for typed: String, limit: Int, now: Date) -> [String] {
+        let needle = typed.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !needle.isEmpty else { return [] }
+        return list
+            .compactMap { search -> (String, Double)? in
+                let lower = search.words.lowercased()
+                let rank: Double
+                if lower.hasPrefix(needle) {
+                    rank = 6
+                } else if needle.count >= 2, lower.contains(" " + needle) {
+                    rank = 2
+                } else {
+                    return nil
+                }
+                let days = max(0, now.timeIntervalSince(search.last) / 86_400)
+                return (search.words, rank + Double(search.count) * exp(-days / 30))
+            }
+            .sorted { $0.1 == $1.1 ? $0.0.count < $1.0.count : $0.1 > $1.1 }
+            .prefix(limit)
+            .map(\.0)
+    }
 
     func record(_ url: URL, title: String) {
         guard url.scheme?.hasPrefix("http") == true else { return }
@@ -134,6 +186,7 @@ final class History: ObservableObject {
 
     func forget() {
         visits = [:]
+        searched = [:]
         save()
     }
 
@@ -141,6 +194,7 @@ final class History: ObservableObject {
     /// before and again since goes too; there is no telling the visits apart.
     func forget(since moment: Date) {
         visits = visits.filter { $0.value.last < moment }
+        searched = searched.filter { $0.value.last < moment }
         save()
     }
 
@@ -167,12 +221,17 @@ final class History: ObservableObject {
     }
 
     private static var file: URL { Store.file("history.json") }
+    private static var searchesFile: URL { Store.file("searches.json") }
 
     private func load() {
-        guard let data = try? Data(contentsOf: History.file),
-              let list = try? JSONDecoder().decode([Visit].self, from: data)
-        else { return }
-        visits = Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
+        if let data = try? Data(contentsOf: History.file),
+           let list = try? JSONDecoder().decode([Visit].self, from: data) {
+            visits = Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
+        }
+        if let data = try? Data(contentsOf: History.searchesFile),
+           let list = try? JSONDecoder().decode([Searched].self, from: data) {
+            searched = Dictionary(list.map { ($0.words.lowercased(), $0) }, uniquingKeysWith: { $1 })
+        }
     }
 
     private func save() {
@@ -186,10 +245,19 @@ final class History: ObservableObject {
                 .sorted { self.frecency($0, now: now) > self.frecency($1, now: now) }
                 .prefix(1_000)
                 .map { $0 }
+            let words = self.searched.values
+                .sorted { $0.last > $1.last }
+                .prefix(500)
+                .map { $0 }
             let file = History.file
+            let searchesFile = History.searchesFile
             DispatchQueue.global(qos: .utility).async {
-                guard let data = try? JSONEncoder().encode(list) else { return }
-                try? data.write(to: file, options: .atomic)
+                if let data = try? JSONEncoder().encode(list) {
+                    try? data.write(to: file, options: .atomic)
+                }
+                if let data = try? JSONEncoder().encode(words) {
+                    try? data.write(to: searchesFile, options: .atomic)
+                }
             }
         }
     }

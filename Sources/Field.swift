@@ -94,7 +94,7 @@ struct Field: View {
                 } label: {
                     HStack(spacing: 10) {
                         if offer.search {
-                            Image(systemName: "magnifyingglass")
+                            Image(systemName: offer.recent ? "clock.arrow.circlepath" : "magnifyingglass")
                                 .font(.scaled(13))
                                 .foregroundStyle(Palette.muted)
                         }
