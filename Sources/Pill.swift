@@ -35,10 +35,12 @@ struct Pill: View {
     var newTab: () -> Void = {}
     /// New tab makes a private one: the private side of the tabs shows.
     var newPrivate = false
-    /// A new tab of the given kind, private or not: what holding Tabs on a
-    /// page, or New tab over the tabs, opens without a trip to the switch
-    /// at the top of the tabs.
+    /// A new tab of the given kind, private or not: what holding Tabs or
+    /// New tab over the tabs opens without a trip to the switch at the top
+    /// of the tabs.
     var newKind: (Bool) -> Void = { _ in }
+    /// Tabs held on a page: its menu, New tab first.
+    var tabsMenu: () -> Void = {}
     /// The Duo's column beside the camera, where Back and Tabs stand.
     var rail = Rail()
     var bookmarks: () -> Void = {}
@@ -164,7 +166,7 @@ struct Pill: View {
                 if over { others() } else { tabs() }
             }
             .accessibilityValue(Text(morph > 0.5 ? "" : "\(count)"))
-            .modifier(HoldForOther(on: !over, privately: other, open: newKind))
+            .modifier(HoldTabs(on: !over, over: over, privately: other, open: newKind, menu: tabsMenu))
         } else if morph < 0.62 {
             side("square.on.square", "Tabs") {
                 if over { newTab() } else { tabs() }
@@ -172,14 +174,14 @@ struct Pill: View {
             .opacity(Double(max(0, 1 - morph * 1.6)))
             .scaleEffect(1 - 0.25 * morph)
             .accessibilityValue(Text("\(count)"))
-            .modifier(HoldForOther(on: true, privately: other, open: newKind))
+            .modifier(HoldTabs(on: true, over: over, privately: other, open: newKind, menu: tabsMenu))
         }
     }
 
-    /// The other kind of new tab, held for: private from an ordinary page
-    /// or the ordinary tabs, ordinary from a private one, as Safari's
-    /// Tabs menu offers. Asked for on TestFlight: the switch at the top of
-    /// the tabs was a long way from the thumb.
+    /// The other kind of new tab, held for over the tabs: private from the
+    /// ordinary tabs, ordinary from the private ones. Asked for on
+    /// TestFlight: the switch at the top of the tabs was a long way from
+    /// the thumb.
     private var other: Bool { over ? !newPrivate : !tab.isPrivate }
 
     private var address: some View {
@@ -412,6 +414,83 @@ private struct HoldForOther: ViewModifier {
                     Button(privately ? "New private tab" : "New tab") { open(privately) }
                 }
             }
+    }
+}
+
+/// Tabs held: on a page its menu (TabsMenu), as Safari's Tabs button has,
+/// since a new tab from a page took a trip through the tabs (TestFlight);
+/// over the tabs, the other kind of new tab at once.
+private struct HoldTabs: ViewModifier {
+    let on: Bool
+    let over: Bool
+    let privately: Bool
+    let open: (Bool) -> Void
+    let menu: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .gesture(Hold(enabled: on) {
+                Feel.nudge()
+                if over { open(privately) } else { menu() }
+            })
+            .accessibilityActions {
+                if on, over {
+                    Button(privately ? "New private tab" : "New tab") { open(privately) }
+                } else if on {
+                    Button("New tab") { open(false) }
+                    Button("New private tab") { open(true) }
+                }
+            }
+    }
+}
+
+/// Tabs' own menu, held from a page, over the Tabs button: a new tab of
+/// either kind, or this one closed, without going through the tabs.
+struct TabsMenu: View {
+    @ObservedObject var browser: Browser
+    @ObservedObject var tab: Tab
+    var done: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            row("plus.square.on.square", "New tab") { browser.newTab() }
+            line
+            row("eyeglasses", "New private tab") { browser.newTab(private: true) }
+            line
+            row("xmark", "Close Tab") { browser.close(tab) }
+        }
+        .frame(width: 240)
+        .background {
+            Aura().opacity(0.82)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .glass(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .modifier(Edge(radius: 22))
+    }
+
+    private var line: some View {
+        Rectangle().fill(Palette.hairline).frame(height: 1).padding(.leading, 54)
+    }
+
+    private func row(_ symbol: String, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button {
+            Feel.tick()
+            done()
+            action()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: symbol)
+                    .font(.scaled(16))
+                    .frame(width: 22)
+                Text(title).font(.scaled(16))
+                Spacer()
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 18)
+            .frame(height: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(Pressed())
     }
 }
 
