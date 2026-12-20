@@ -4,6 +4,16 @@
     "": {
       "shouldTranslate": false
     },
+    "%@ asks you to sign in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vous demande de vous connecter"
+          }
+        }
+      }
+    },
     "%@ rules, updated %@": {
       "localizations": {
         "fr": {
@@ -320,12 +330,32 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        }
+      }
+    },
     "Chosen": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisi"
+          }
+        }
+      }
+    },
+    "Closed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermé"
           }
         }
       }
@@ -570,6 +600,76 @@
         }
       }
     },
+    "Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "Sign In": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        }
+      }
+    },
+    "That wasn't accepted. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça n’a pas été accepté. Réessayez."
+          }
+        }
+      }
+    },
+    "The site wants a name and a password.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le site demande un nom et un mot de passe."
+          }
+        }
+      }
+    },
+    "This page says": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette page indique"
+          }
+        }
+      }
+    },
     "iPadOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPad's Settings.": {
       "localizations": {
         "fr": {
@@ -726,6 +826,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cartes"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer"
           }
         }
       }
@@ -1490,6 +1600,16 @@
         }
       }
     },
+    "Open": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvert"
+          }
+        }
+      }
+    },
     "Open Behind": {
       "localizations": {
         "fr": {
@@ -1546,6 +1666,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvert en arrière-plan"
+          }
+        }
+      }
+    },
+    "Opens its feed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre son flux"
           }
         }
       }

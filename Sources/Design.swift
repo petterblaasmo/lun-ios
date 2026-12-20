@@ -170,8 +170,8 @@ enum Motion {
 }
 
 /// The column beside the camera on a screen that has one at its side (the
-/// iPhone Duo's outer screen, and its inner one held sideways): the buttons
-/// live there, by the hand, and the page runs the whole width under it.
+/// iPhone Duo's outer screen, and its inner one held sideways): the tabs
+/// screen's column lives there, by the hand, and the page stops beside it.
 struct Rail: Equatable {
     var width: CGFloat = 0
     /// The column is on the left (the screen turned the other way).
