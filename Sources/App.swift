@@ -162,7 +162,8 @@ struct ContentView: View {
                                 x0: pageX,
                                 target: target,
                                 tab: browser.active,
-                                nameAbove: Prefs.shared.tabDeck
+                                nameAbove: Prefs.shared.tabDeck,
+                                locked: browser.locked && browser.active?.isPrivate == true ? browser : nil
                             )
                             .opacity(zoomShown ? 1 : 0)
                             .animation(nil, value: zoomShown)
@@ -643,13 +644,22 @@ struct ContentView: View {
                 ZStack {
                     if walk < 0 {
                         Card(tab: browser.neighbour(1), top: top, edges: edges)
+                            .overlay {
+                                if browser.locked, browser.neighbour(1)?.isPrivate == true { Locked(browser: browser) }
+                            }
                             .offset(x: width + Metrics.gap + walk)
                     }
                     if walk > 0 {
                         Card(tab: browser.neighbour(-1), top: top, edges: edges)
+                            .overlay {
+                                if browser.locked, browser.neighbour(-1)?.isPrivate == true { Locked(browser: browser) }
+                            }
                             .offset(x: -(width + Metrics.gap) + walk)
                     }
-                    Still(image: frozen, tint: browser.active?.behindClock, top: top, band: max(0, 1 - lift * 4))
+                    // No picture under the lock: fading in under the zoom,
+                    // the lock's material didn't blur it and the page showed.
+                    Still(image: browser.locked && browser.active?.isPrivate == true ? nil : frozen,
+                          tint: browser.active?.behindClock, top: top, band: max(0, 1 - lift * 4))
                         .overlay {
                             if browser.locked, browser.active?.isPrivate == true { Locked(browser: browser) }
                         }
