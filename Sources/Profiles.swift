@@ -121,6 +121,41 @@ final class Profiles: ObservableObject {
         }
     }
 
+    /// A profile and all it holds, gone from this iPhone: its tabs and
+    /// their pictures, its closed pages, its history and searches, and its
+    /// cookies and sign-ins. Never Personal, and never the one in front:
+    /// Personal comes to the front first (ProfilesPage).
+    func delete(_ id: UUID) {
+        guard id != Profile.personalID, id != currentID, list.contains(where: { $0.id == id }) else { return }
+        list.removeAll { $0.id == id }
+        write()
+        Profiles.erase(id)
+    }
+
+    /// Its files and pictures now, its store as soon as WebKit lets it go.
+    /// A store still in use stays until the next launch's `tidy`.
+    nonisolated static func erase(_ id: UUID) {
+        for key in Session.keys(in: [session(id)]) { Snapshots.remove(key) }
+        for file in [session(id), closed(id), history(id), searches(id)] {
+            try? FileManager.default.removeItem(at: file)
+        }
+        Task { @MainActor in
+            stores.removeValue(forKey: id)
+            try? await WKWebsiteDataStore.remove(forIdentifier: id)
+        }
+    }
+
+    /// At launch: the stores of profiles no longer here (deleted while a
+    /// page still held the store, or by a build that crashed meanwhile).
+    func tidy() {
+        let kept = Set(list.map(\.id))
+        WKWebsiteDataStore.fetchAllDataStoreIdentifiers { ids in
+            for id in ids where !kept.contains(id) {
+                Task { @MainActor in try? await WKWebsiteDataStore.remove(forIdentifier: id) }
+            }
+        }
+    }
+
     // MARK: - what each holds
 
     /// Personal's files are the ones there always were; another's carry its
@@ -160,6 +195,7 @@ final class Front: ObservableObject {
 
     private init() {
         browser = Browser(profile: Profiles.shared.currentID)
+        Profiles.shared.tidy()
     }
 
     func show(profile id: UUID) {
@@ -198,6 +234,7 @@ struct ProfilesPage: View {
     @ObservedObject private var profiles = Profiles.shared
     @State private var naming = false
     @State private var renaming: Profile?
+    @State private var deleting: Profile?
     @State private var name = ""
 
     var body: some View {
@@ -212,6 +249,12 @@ struct ProfilesPage: View {
                             if profile.id == current { Text("In use") }
                         } label: {
                             Text(profile.title).foregroundStyle(Palette.ink)
+                        }
+                    }
+                    .swipeActions {
+                        // Personal holds what there was before profiles: it stays.
+                        if !profile.isPersonal {
+                            Button("Delete", role: .destructive) { deleting = profile }
                         }
                     }
                 }
@@ -231,6 +274,21 @@ struct ProfilesPage: View {
             Button("Create") { profiles.add(named: name) }
         } message: {
             Text("Signed out of every site, with no history of its own yet.")
+        }
+        .confirmationDialog(
+            deleting.map { String(localized: "Delete “\($0.title)”?") } ?? "",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete Profile", role: .destructive) {
+                guard let profile = deleting else { return }
+                if Front.shared.browser.profileID == profile.id { Front.shared.show(profile: Profile.personalID) }
+                profiles.delete(profile.id)
+            }
+        } message: {
+            Text(Device.pad
+                 ? "Its tabs, cookies, sign-ins, history and searches are erased from this iPad."
+                 : "Its tabs, cookies, sign-ins, history and searches are erased from this iPhone." as LocalizedStringKey)
         }
         .alert("Rename Profile", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $name)

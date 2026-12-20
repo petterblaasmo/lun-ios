@@ -3071,6 +3071,56 @@
           }
         }
       }
+    },
+    "Delete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        }
+      }
+    },
+    "Delete Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le profil"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %@ » ?"
+          }
+        }
+      }
+    },
+    "Its tabs, cookies, sign-ins, history and searches are erased from this iPhone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses onglets, cookies, connexions, son historique et ses recherches sont effacés de cet iPhone."
+          }
+        }
+      }
+    },
+    "Its tabs, cookies, sign-ins, history and searches are erased from this iPad.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses onglets, cookies, connexions, son historique et ses recherches sont effacés de cet iPad."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
