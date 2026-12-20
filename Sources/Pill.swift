@@ -433,10 +433,18 @@ private struct HoldTabs: ViewModifier {
 struct TabsMenu: View {
     @ObservedObject var browser: Browser
     @ObservedObject var tab: Tab
+    @ObservedObject private var profiles = Profiles.shared
     var done: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
+            // Only once there is a second profile, as everywhere.
+            if profiles.several {
+                row("person.crop.circle", "Profile: \(profiles.profile(browser.profileID).title)") {
+                    browser.choosingProfile = true
+                }
+                line
+            }
             row("plus.square.on.square", "New tab") { browser.newTab() }
             line
             row("eyeglasses", "New private tab") { browser.newTab(private: true) }

@@ -465,6 +465,9 @@ struct ContentView: View {
                 withAnimation(Motion.settle) { browser.closeAll() }
             }
         }
+        .confirmationDialog("Profile", isPresented: $browser.choosingProfile, titleVisibility: .visible) {
+            ProfileChoices(current: browser.profileID)
+        }
         .onAppear {
             Shortcuts.browser = browser
             #if DEBUG

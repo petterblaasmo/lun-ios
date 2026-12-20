@@ -72,6 +72,8 @@ final class Browser: NSObject, ObservableObject {
     @Published var peekedVeil: String?
     /// Held the count: close every tab?
     @Published var askingCloseAll = false
+    /// Which profile to switch to, asked from the tabs' menu.
+    @Published var choosingProfile = false
     /// Private tabs behind Face ID until it's given.
     @Published var locked = false
     /// What the search engine proposes for the words typed, when asked to.
@@ -466,6 +468,11 @@ final class Browser: NSObject, ObservableObject {
         // The sheet lists pins from the tabs; a pin set or taken off is a
         // change to the list even when no tab moves.
         objectWillChange.send()
+        // Pins are Personal's, as they are what syncs with the Mac.
+        guard tab.pin != nil || profileID == Profile.personalID else {
+            say(String(localized: "Pins are kept in Personal"))
+            return
+        }
         guard tab.pin == nil else {
             tab.pin = nil
             tab.pinID = nil

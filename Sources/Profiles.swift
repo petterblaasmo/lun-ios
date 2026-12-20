@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import WebKit
 
 // Profiles: whole separate browsers in one app, as on the Mac. A profile
@@ -167,5 +167,78 @@ final class Front: ObservableObject {
         browser.retire()
         Profiles.shared.choose(id)
         browser = Browser(profile: id)
+    }
+}
+
+/// Every profile to switch to, for a menu or a dialog: the one in front
+/// marked, and a tap on another brings it.
+struct ProfileChoices: View {
+    let current: UUID
+    @ObservedObject private var profiles = Profiles.shared
+
+    var body: some View {
+        ForEach(profiles.list) { profile in
+            Button {
+                Feel.tick()
+                Front.shared.show(profile: profile.id)
+            } label: {
+                if profile.id == current {
+                    Label(profile.title, systemImage: "checkmark")
+                } else {
+                    Text(profile.title)
+                }
+            }
+        }
+    }
+}
+
+/// Settings › Profiles: make one, rename one, and see which is in front.
+struct ProfilesPage: View {
+    let current: UUID
+    @ObservedObject private var profiles = Profiles.shared
+    @State private var naming = false
+    @State private var renaming: Profile?
+    @State private var name = ""
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(profiles.list) { profile in
+                    Button {
+                        name = profile.title
+                        renaming = profile
+                    } label: {
+                        LabeledContent {
+                            if profile.id == current { Text("In use") }
+                        } label: {
+                            Text(profile.title).foregroundStyle(Palette.ink)
+                        }
+                    }
+                }
+                Button("New Profile…") {
+                    name = ""
+                    naming = true
+                }
+            } footer: {
+                Text("Each profile has its own tabs, sign-ins, cookies, history and searches. Settings, ad blocking, Your Info and bookmarks are shared. Pins are kept in Personal, and only Personal syncs with iCloud.")
+            }
+        }
+        .navigationTitle("Profiles")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("New Profile", isPresented: $naming) {
+            TextField("Work", text: $name)
+            Button("Cancel", role: .cancel) {}
+            Button("Create") { profiles.add(named: name) }
+        } message: {
+            Text("Signed out of every site, with no history of its own yet.")
+        }
+        .alert("Rename Profile", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Name", text: $name)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") {
+                // Personal's name as shown isn't a new one: it stays the iPhone's.
+                if let profile = renaming, name != profile.title { profiles.rename(profile.id, to: name) }
+            }
+        }
     }
 }

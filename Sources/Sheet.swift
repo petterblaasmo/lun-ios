@@ -58,6 +58,7 @@ struct Sheet: View {
     /// A line lifted to be put somewhere else.
     @State private var carried: Tab?
     @ObservedObject private var prefs = Prefs.shared
+    @ObservedObject private var profiles = Profiles.shared
     @ObservedObject private var sync = Sync.shared
     /// How wide the cards have to share.
     @State private var gridWidth: CGFloat = 360
@@ -724,6 +725,7 @@ struct Sheet: View {
             closeAllButton
             sides
             moreMenu
+            profileButton
             Spacer(minLength: 0)
         }
     }
@@ -790,6 +792,27 @@ struct Sheet: View {
         .accessibilityLabel("More")
     }
 
+    /// The profile in front, by its first letter, once there is more than
+    /// one: a tap lists them all, to switch.
+    @ViewBuilder private var profileButton: some View {
+        if profiles.several {
+            let profile = profiles.profile(browser.profileID)
+            Menu {
+                ProfileChoices(current: browser.profileID)
+            } label: {
+                Text(profile.initial)
+                    .font(.scaled(15, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: rail.on ? Metrics.pill : 40, height: rail.on ? Metrics.pill : 40)
+                    .glass(Circle(), interactive: true, else: Palette.wash)
+                    .contentShape(Circle())
+                    .contentShape(.hoverEffect, Circle())
+                    .hoverEffect(.highlight)
+            }
+            .accessibilityLabel("Profile: \(profile.title)")
+        }
+    }
+
     /// The tabs, or the private ones: two sides of one glass switch,
     /// across along the top, or up and down in a rail.
     private var sides: some View {
@@ -808,6 +831,7 @@ struct Sheet: View {
             closeAllButton
             sides
             moreMenu
+            profileButton
         }
     }
 
