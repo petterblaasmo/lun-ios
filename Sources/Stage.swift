@@ -408,6 +408,9 @@ struct Zoom: View, Animatable {
     var tab: Tab?
     /// Large cards wear their name over them, left-aligned.
     var nameAbove = false
+    /// Set while the page is a private one and private tabs are locked: the
+    /// lock covers its picture on the way, as it covers the live page.
+    var locked: Browser? = nil
 
     var body: some View {
         let p = max(0, min(1, progress))
@@ -419,13 +422,24 @@ struct Zoom: View, Animatable {
         let radius = (18 * p) / max(0.01, scale)
         ZStack(alignment: .top) {
             Palette.ground
-            if let image, image.size.width > 0 {
+            if let image, image.size.width > 0, locked == nil {
                 Image(uiImage: image)
                     .resizable()
                     .frame(width: screen.width, height: screen.width * image.size.height / image.size.width)
             }
             if p < 0.25 {
                 Band(tint: tint, height: top).opacity(Double(1 - p * 4))
+            }
+            if let locked {
+                // The page's lock at the start, the locked card's at the
+                // end, so neither end changes when the zoom hands over.
+                Palette.wash.overlay {
+                    Image(systemName: "lock.fill")
+                        .font(.scaled(nameAbove ? 24 : 20))
+                        .foregroundStyle(Palette.muted)
+                        .scaleEffect(1 / max(0.01, scale))
+                }
+                Locked(browser: locked).opacity(Double(1 - p))
             }
         }
         .frame(width: screen.width, height: height, alignment: .top)
@@ -440,12 +454,12 @@ struct Zoom: View, Animatable {
                 // cut once and never again: re-cut on every frame as the
                 // width changed, they jumped sideways while going down.
                 if nameAbove {
-                    CardName(tab: tab, live: true)
+                    CardName(tab: tab, live: true, hidden: locked != nil)
                         .frame(width: target.width, height: 30, alignment: .leading)
                         .offset(x: x0 + (target.minX - x0) * p, y: target.minY * p - 30)
                         .opacity(Double(max(0, min(1, (p - 0.15) / 0.6))))
                 } else {
-                CardName(tab: tab, live: true)
+                CardName(tab: tab, live: true, hidden: locked != nil)
                     .frame(width: target.width)
                     .offset(x: x0 + (target.minX - x0) * p + (screen.width * scale - target.width) / 2,
                             y: target.minY * p + height * scale + 7)
