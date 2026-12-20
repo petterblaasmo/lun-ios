@@ -169,10 +169,10 @@ final class Browser: NSObject, ObservableObject {
         // they're reached. Nine tabs from yesterday cost nothing today.
         // Tabs left alone longer than asked are closed on the way in;
         // pinned ones never.
-        let limit = Prefs.shared.autoClose.interval
-        for entry in saved.tabs {
-            guard let url = URL(string: entry.url) else { continue }
-            if let limit, entry.pin == nil, let seen = entry.seen, Date().timeIntervalSince(seen) > limit {
+        let restoring = Browser.restoring(saved, closingAfter: Prefs.shared.autoClose.interval, now: Date())
+        var front: Tab?
+        for (index, entry) in saved.tabs.enumerated() {
+            guard restoring.back.contains(index), let url = URL(string: entry.url) else {
                 Snapshots.remove(entry.key ?? "")
                 continue
             }
@@ -186,17 +186,19 @@ final class Browser: NSObject, ObservableObject {
             tab.restore(url, title: entry.title, history: entry.history)
             if tab.icon == nil { Favicons.shared.prefetch(url) }
             tabs.append(tab)
+            if index == restoring.front { front = tab }
         }
         closed = Session.readClosed()
-        if tabs.isEmpty || saved.active < 0 {
-            // Left on a new tab (or a private one): back on a new tab.
+        if let front {
+            activeID = front.id
+        } else {
+            // Left on a new tab (or a private one), or the tab in front was
+            // closed for being left alone: back on a new tab, not a pin.
             let fresh = Tab()
             prepare(fresh)
             tabs.append(fresh)
             activeID = fresh.id
             editing = Prefs.shared.welcomed
-        } else {
-            activeID = tabs[min(max(0, saved.active), tabs.count - 1)].id
         }
         active?.wake()
         Snapshots.prune(keeping: Set(tabs.map(\.key)))
@@ -307,6 +309,23 @@ final class Browser: NSObject, ObservableObject {
         }
         if !tabs.contains(where: \.isPrivate) { locked = false }
         remember()
+    }
+
+    /// Which saved tabs come back on launch, by their place in `saved.tabs`,
+    /// and which of them goes in front. Tabs left alone longer than `limit`
+    /// are closed on the way in, pinned ones never, and so is one whose
+    /// address can't be read. The front tab is the one written down as in
+    /// front, found by its own place in the list: the tabs closed before it
+    /// would move a count along to the next one. `nil` when it didn't come
+    /// back, or Search was left on a new or private tab (`active` of -1).
+    static func restoring(_ saved: Session.Shape, closingAfter limit: TimeInterval?, now: Date) -> (back: [Int], front: Int?) {
+        let back = saved.tabs.indices.filter { index in
+            let entry = saved.tabs[index]
+            guard URL(string: entry.url) != nil else { return false }
+            if let limit, entry.pin == nil, let seen = entry.seen, now.timeIntervalSince(seen) > limit { return false }
+            return true
+        }
+        return (back, back.contains(saved.active) ? saved.active : nil)
     }
 
     /// The tab that comes to the front when the one in front is closed:
