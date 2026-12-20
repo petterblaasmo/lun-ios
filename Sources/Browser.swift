@@ -80,6 +80,10 @@ final class Browser: NSObject, ObservableObject {
     /// Pages closed lately, newest first, to bring back.
     @Published private(set) var closed: [Session.Entry] = []
     private var findWatch: NSObjectProtocol?
+    /// The last page that asked something (alert, confirm, prompt), when
+    /// it was answered, and how many it asked in a row, each the moment the
+    /// one before was answered.
+    private var questions: (page: ObjectIdentifier, at: Date, inARow: Int)?
     /// Bumped when what was typed can't be anywhere. The field shivers.
     @Published private(set) var refusals = 0
     /// A word over the pill, and gone: the Mac's toasts.
@@ -174,10 +178,10 @@ final class Browser: NSObject, ObservableObject {
         // they're reached. Nine tabs from yesterday cost nothing today.
         // Tabs left alone longer than asked are closed on the way in;
         // pinned ones never.
-        let limit = Prefs.shared.autoClose.interval
-        for entry in saved.tabs {
-            guard let url = URL(string: entry.url) else { continue }
-            if let limit, entry.pin == nil, let seen = entry.seen, Date().timeIntervalSince(seen) > limit {
+        let restoring = Browser.restoring(saved, closingAfter: Prefs.shared.autoClose.interval, now: Date())
+        var front: Tab?
+        for (index, entry) in saved.tabs.enumerated() {
+            guard restoring.back.contains(index), let url = URL(string: entry.url) else {
                 Snapshots.remove(entry.key ?? "")
                 continue
             }
@@ -187,21 +191,25 @@ final class Browser: NSObject, ObservableObject {
             tab.pinID = entry.pinID
             tab.pinHome = entry.home.flatMap(URL.init(string:))
             tab.pinName = entry.pinName
+            tab.pinListed = entry.pinListed
+            tab.pinFolder = entry.pinFolder
             tab.seen = entry.seen ?? Date()
             tab.restore(url, title: entry.title, history: entry.history)
             if tab.icon == nil { Favicons.shared.prefetch(url) }
             tabs.append(tab)
+            if index == restoring.front { front = tab }
         }
         closed = Session.readClosed()
-        if tabs.isEmpty || saved.active < 0 {
-            // Left on a new tab (or a private one): back on a new tab.
+        if let front {
+            activeID = front.id
+        } else {
+            // Left on a new tab (or a private one), or the tab in front was
+            // closed for being left alone: back on a new tab, not a pin.
             let fresh = makeTab()
             prepare(fresh)
             tabs.append(fresh)
             activeID = fresh.id
             editing = Prefs.shared.welcomed
-        } else {
-            activeID = tabs[min(max(0, saved.active), tabs.count - 1)].id
         }
         active?.wake()
         Snapshots.prune(keeping: Set(tabs.map(\.key)))
@@ -268,12 +276,36 @@ final class Browser: NSObject, ObservableObject {
         let fromTabs = showingTabs
         showingTabs = false
         guard tab.id != activeID else { return }
+        // Gone first, so the page dropped isn't pictured on its way out.
+        dropBlank(leaving: tab)
         if !fromTabs { active?.capture() }
         tab.seen = Date()
         activeID = tab.id
         editing = false
         chrome.unfold(animated: false)
         remember()
+    }
+
+    /// An untouched new tab goes when another tab is picked: it was only
+    /// ever for typing. Called before the other tab comes to the front, so
+    /// the new tab's `madeFrom` goes with it as usual (see activeID).
+    private func dropBlank(leaving next: Tab) {
+        guard let here = active,
+              Browser.dropsOnLeaving(blank: here.isBlank, pinned: here.pin != nil, forItself: here.id == next.id)
+        else { return }
+        tabs.removeAll { $0.id == here.id }
+        here.close()
+        // The last private tab gone: its cookie jar goes with it, as in close.
+        if here.isPrivate, !tabs.contains(where: \.isPrivate) {
+            Web.forgetPrivate()
+            locked = false
+        }
+    }
+
+    /// Whether the tab in front goes when another is picked: only an empty
+    /// new tab, never a pin (it keeps its place), and not for itself.
+    static func dropsOnLeaving(blank: Bool, pinned: Bool, forItself: Bool) -> Bool {
+        blank && !pinned && !forItself
     }
 
     func close(_ tab: Tab) {
@@ -287,6 +319,8 @@ final class Browser: NSObject, ObservableObject {
             fresh.pinID = tab.pinID
             fresh.pinHome = tab.pinHome
             fresh.pinName = tab.pinName
+            fresh.pinListed = tab.pinListed
+            fresh.pinFolder = tab.pinFolder
             // Back to the page it was pinned at, as a pin in Arc goes home.
             if let url = tab.pinHome ?? tab.address { fresh.go(to: url) }
             tabs[index] = fresh
@@ -310,6 +344,23 @@ final class Browser: NSObject, ObservableObject {
         }
         if !tabs.contains(where: \.isPrivate) { locked = false }
         remember()
+    }
+
+    /// Which saved tabs come back on launch, by their place in `saved.tabs`,
+    /// and which of them goes in front. Tabs left alone longer than `limit`
+    /// are closed on the way in, pinned ones never, and so is one whose
+    /// address can't be read. The front tab is the one written down as in
+    /// front, found by its own place in the list: the tabs closed before it
+    /// would move a count along to the next one. `nil` when it didn't come
+    /// back, or Search was left on a new or private tab (`active` of -1).
+    static func restoring(_ saved: Session.Shape, closingAfter limit: TimeInterval?, now: Date) -> (back: [Int], front: Int?) {
+        let back = saved.tabs.indices.filter { index in
+            let entry = saved.tabs[index]
+            guard URL(string: entry.url) != nil else { return false }
+            if let limit, entry.pin == nil, let seen = entry.seen, now.timeIntervalSince(seen) > limit { return false }
+            return true
+        }
+        return (back, back.contains(saved.active) ? saved.active : nil)
     }
 
     /// The tab that comes to the front when the one in front is closed:
@@ -383,6 +434,7 @@ final class Browser: NSObject, ObservableObject {
     /// way: the tabs stay, for now.
     func hold(_ tab: Tab) {
         guard tab.id != activeID else { return }
+        dropBlank(leaving: tab)
         tab.seen = Date()
         activeID = tab.id
         editing = false
@@ -409,6 +461,8 @@ final class Browser: NSObject, ObservableObject {
             tab.pinID = nil
             tab.pinHome = nil
             tab.pinName = nil
+            tab.pinListed = nil
+            tab.pinFolder = nil
             remember()
             return
         }
@@ -554,7 +608,9 @@ final class Browser: NSObject, ObservableObject {
     func find(_ tab: Tab) {
         finding = true
         tab.web.findInteraction?.presentFindNavigator(showingReplace: false)
-        // The find bar rides on the keyboard and goes with it.
+        // The find bar rides on the keyboard and goes with it. Asked again
+        // while it's up, one watch still: the one before would stay forever.
+        if let watch = findWatch { NotificationCenter.default.removeObserver(watch) }
         findWatch = NotificationCenter.default.addObserver(
             forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -759,11 +815,8 @@ final class Browser: NSObject, ObservableObject {
     /// A tab picked from the sidebar while a new tab waited for typing: that
     /// blank tab goes, as when an open tab is picked from the suggestions.
     func pickBeside(_ tab: Tab) {
-        if let here = active, here.isBlank, here.pin == nil, here.id != tab.id {
-            if editing { putAway() }
-            tabs.removeAll { $0.id == here.id }
-            here.close()
-        }
+        if editing, let here = active, here.isBlank, here.pin == nil, here.id != tab.id { putAway() }
+        dropBlank(leaving: tab)
         select(tab)
     }
 
@@ -920,6 +973,7 @@ final class Browser: NSObject, ObservableObject {
                     url: tab.address!.absoluteString, title: tab.title, pin: tab.pin, key: tab.key,
                     seen: tab.id == activeID ? Date() : tab.seen,
                     pinID: tab.pinID, home: tab.pinHome?.absoluteString, pinName: tab.pinName,
+                    pinListed: tab.pinListed, pinFolder: tab.pinFolder,
                     history: tab.history
                 )
             },
@@ -1295,6 +1349,98 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     static func pageMayClose(openedByPage: Bool, pinned: Bool) -> Bool {
         openedByPage && !pinned
     }
+
+    // MARK: - alert, confirm, prompt
+
+    /// What a page asks with alert(), confirm() and prompt(). Left to
+    /// itself WebKit takes each one as cancelled: the alert never showed,
+    /// confirm() was always false (a site's "Delete this?" did nothing) and
+    /// prompt() empty. The Mac answers them the same way (Dialogs.swift).
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptAlertPanelWithMessage message: String,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping @MainActor () -> Void
+    ) {
+        ask(webView, message, from: frame) { _, _ in completionHandler() }
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptConfirmPanelWithMessage message: String,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping @MainActor (Bool) -> Void
+    ) {
+        ask(webView, message, from: frame, cancel: true) { ok, _ in completionHandler(ok) }
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptTextInputPanelWithPrompt prompt: String,
+        defaultText: String?,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping @MainActor (String?) -> Void
+    ) {
+        ask(webView, prompt, from: frame, cancel: true, text: defaultText ?? "") { ok, typed in
+            completionHandler(ok ? typed ?? "" : nil)
+        }
+    }
+
+    /// Asked over the page in front only: one from a tab behind it or a
+    /// peek would pass for the page you're looking at, so it's answered as
+    /// dismissed at once. So is a page asking again the moment it's
+    /// answered, past the third time: an alert in a loop kept the pill out
+    /// of reach, and the tab couldn't be closed. It may ask again once it
+    /// has let a second go by.
+    private func ask(
+        _ webView: WKWebView, _ message: String, from frame: WKFrameInfo,
+        cancel: Bool = false, text: String? = nil, reply: @escaping (Bool, String?) -> Void
+    ) {
+        let page = ObjectIdentifier(webView)
+        var inARow = 1
+        if let last = questions, last.page == page, Date().timeIntervalSince(last.at) < 1 {
+            inARow = last.inARow + 1
+        }
+        guard active?.web === webView, inARow <= 3 else {
+            if inARow > 3 { questions = (page, Date(), inARow) }
+            reply(false, nil)
+            return
+        }
+        Present.ask(message, from: frame, cancel: cancel, text: text) { [weak self] ok, typed in
+            self?.questions = (page, Date(), inARow)
+            reply(ok, typed)
+        }
+    }
+
+    // MARK: - a site's own sign-in
+
+    /// A site behind a name and a password (HTTP Basic, Digest, NTLM): a
+    /// staging server, a router. Left to WebKit, it went on without one and
+    /// only the site's refusal showed, with no way in. Asked as the Mac asks
+    /// it (Dialogs.swift): one wrong answer gets another go, the second is
+    /// taken as "not for me". Kept for the session, not remembered. Every
+    /// other challenge, a certificate's above all, stays WebKit's own.
+    func webView(
+        _ webView: WKWebView,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping @MainActor (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        let space = challenge.protectionSpace
+        guard [NSURLAuthenticationMethodHTTPBasic, NSURLAuthenticationMethodHTTPDigest,
+               NSURLAuthenticationMethodNTLM].contains(space.authenticationMethod), !space.isProxy() else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        // Only the page in front asks, as with alert(): a tab behind asking
+        // would pass for the page you're looking at.
+        guard active?.web === webView, challenge.previousFailureCount < 2 else {
+            completionHandler(.cancelAuthenticationChallenge, nil)
+            return
+        }
+        Present.signIn(challenge) { credential in
+            completionHandler(credential == nil ? .cancelAuthenticationChallenge : .useCredential, credential)
+        }
+    }
 }
 
 /// The pill's fold: 0 open, 1 folded down to the site's name.
@@ -1436,6 +1582,9 @@ enum Session {
         var pinID: UUID? = nil
         var home: String? = nil
         var pinName: String? = nil
+        /// A row rather than a square, and its pin folder: the Mac's.
+        var pinListed: Bool? = nil
+        var pinFolder: UUID? = nil
         /// Its back and forward pages, as WebKit keeps them: so a tab
         /// brought back after iOS closed Search still goes back.
         var history: Data? = nil

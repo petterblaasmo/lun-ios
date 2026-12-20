@@ -123,6 +123,10 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     var pinID: UUID?
     var pinHome: URL?
     var pinName: String?
+    /// A row rather than a square, and the pin folder it is in: the Mac's
+    /// (PinDef.listed, PinDef.folder), shown here as they came.
+    var pinListed: Bool?
+    var pinFolder: UUID?
     /// Showing the article alone, in the Reader's type.
     @Published var reading = false
     /// The site's own icon, once it has been fetched or found on disk.
