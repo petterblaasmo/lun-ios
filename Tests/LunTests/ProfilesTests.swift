@@ -101,6 +101,29 @@ final class ProfilesTests: XCTestCase {
         XCTAssertTrue(hidden === Web.configuration(private: true).websiteDataStore, "every private tab shares one")
     }
 
+    func testDeletingTakesTheProfileAwayButNeverPersonalOrTheOneInFront() throws {
+        let profiles = profiles()
+        let work = try XCTUnwrap(profiles.add(named: "Work"))
+        let home = try XCTUnwrap(profiles.add(named: "Home"))
+        profiles.choose(home.id)
+        profiles.delete(Profile.personalID)
+        profiles.delete(home.id)
+        XCTAssertEqual(profiles.list.map(\.id), [Profile.personalID, work.id, home.id])
+        profiles.delete(work.id)
+        XCTAssertEqual(self.profiles().list.map(\.id), [Profile.personalID, home.id])
+        profiles.choose(Profile.personalID)
+        profiles.delete(home.id)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "Personal alone again: no file")
+    }
+
+    func testErasingAProfileRemovesItsFiles() {
+        let id = UUID()
+        let files = [Profiles.session(id), Profiles.closed(id), Profiles.history(id), Profiles.searches(id)]
+        for file in files { FileManager.default.createFile(atPath: file.path, contents: Data("[]".utf8)) }
+        Profiles.erase(id)
+        for file in files { XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), file.lastPathComponent) }
+    }
+
     func testPersonalsNameIsTheIPhonesUntilRenamed() {
         XCTAssertEqual(Profile.personal.title, String(localized: "Personal"))
         XCTAssertEqual(Profile(id: Profile.personalID, name: "Home").title, "Home")
