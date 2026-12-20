@@ -20,18 +20,17 @@ final class PinTreeTests: XCTestCase {
 
     func testSquaresOnlyIsSquaresAndNoRows() {
         let pins = [square(), square(), square()]
-        let built = PinTree.build(pins: pins, folders: [folder("Work")])
-        XCTAssertEqual(built.squares, pins.map(\.id))
-        XCTAssertEqual(built.rows.count, 1, "a folder with nothing in it is still drawn")
-        XCTAssertEqual(PinTree.build(pins: pins, folders: []), PinTree.Built(squares: pins.map(\.id), rows: []))
+        let expected = PinTree.Built(squares: pins.map(\.id), rows: [])
+        XCTAssertEqual(PinTree.build(pins: pins, folders: []), expected)
+        XCTAssertEqual(PinTree.build(pins: pins, folders: [folder("Work")]), expected, "no empty folder under the squares")
     }
 
     func testASquareStaysASquareWhateverItsFolder() {
         let work = folder("Work")
-        let pin = square(in: work.id)
-        let built = PinTree.build(pins: [pin], folders: [work])
+        let pin = square(in: work.id), other = row()
+        let built = PinTree.build(pins: [pin, other], folders: [work])
         XCTAssertEqual(built.squares, [pin.id])
-        XCTAssertEqual(built.rows, [.folder(work, children: [])])
+        XCTAssertEqual(built.rows, [.folder(work, children: []), .pin(other.id)])
     }
 
     // MARK: rows and folders
@@ -80,9 +79,10 @@ final class PinTreeTests: XCTestCase {
 
     func testAFolderWhoseParentIsGoneIsAtTheTop() {
         let lost = folder("Lost", in: UUID())
+        let pin = row()
         var expected = lost
         expected.parent = nil
-        XCTAssertEqual(PinTree.build(pins: [], folders: [lost]).rows, [.folder(expected, children: [])])
+        XCTAssertEqual(PinTree.build(pins: [pin], folders: [lost]).rows, [.folder(expected, children: []), .pin(pin.id)])
     }
 
     func testAFolderHoldingItselfIsAtTheTop() {
@@ -97,8 +97,8 @@ final class PinTreeTests: XCTestCase {
         b.parent = a.id
         let sane = PinTree.sanitized([a, b])
         XCTAssertTrue(sane.contains { $0.parent == nil }, "one of the two is at the top")
-        let built = PinTree.build(pins: [], folders: [a, b])
-        XCTAssertEqual(built.rows.count, 1)
+        let built = PinTree.build(pins: [row(in: UUID())], folders: [a, b])
+        XCTAssertEqual(built.rows.count, 2)
         guard case .folder(_, let children) = built.rows.first else { return XCTFail("a folder") }
         XCTAssertEqual(children.count, 1, "the other inside it")
     }

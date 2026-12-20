@@ -75,12 +75,14 @@ enum PinTree {
         var rows: [Node]
     }
 
-    /// The squares and the rows' tree. Squares-only pins (no row, whatever
-    /// the folders) give the squares and no rows: drawn as before.
+    /// The squares and the rows' tree. Squares only (no row, whatever the
+    /// folders) gives the squares and no rows, not even an empty folder:
+    /// such a space looks as it always has here.
     static func build(pins: [Pin], folders: [PinFolderDef]) -> Built {
-        let folders = sanitized(folders)
         let squares = pins.filter { !$0.listed }.map(\.id)
         let rows = pins.filter(\.listed)
+        guard !rows.isEmpty else { return Built(squares: squares, rows: []) }
+        let folders = sanitized(folders)
         let homes = Set(folders.filter { !$0.isLive }.map(\.id))
         // A pin whose folder is gone, or is a live one, is at the top.
         let homed = Dictionary(grouping: rows, by: { $0.folder.flatMap { homes.contains($0) ? $0 : nil } })
