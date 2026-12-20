@@ -303,15 +303,21 @@ struct ContentView: View {
                     .accessibilityHidden(!browser.tabsMenu)
                 }
 
-                Field(browser: browser, space: space)
-                    .frame(maxWidth: Metrics.bar)
-                    // Above the keyboard, by the keyboard's own measure: this
-                    // view ignores it, so nothing else moves when it comes
-                    // and goes.
-                    .padding(.bottom, max(0, keyboard.height - geo.safeAreaInsets.bottom))
-                    .opacity(browser.editing ? 1 : 0)
-                    .allowsHitTesting(browser.editing)
-                    .accessibilityHidden(!browser.editing)
+                // Laid over a clear view the stack's size: a tall keyboard
+                // offset during a Duo's panel switch must not stretch the
+                // root stack and push the pill off screen.
+                Color.clear
+                    .overlay(alignment: .bottom) {
+                        Field(browser: browser, space: space)
+                            .frame(maxWidth: Metrics.bar)
+                            // Above the keyboard, by the keyboard's own
+                            // measure: this view ignores it, so nothing else
+                            // moves when it comes and goes.
+                            .padding(.bottom, max(0, keyboard.height - geo.safeAreaInsets.bottom))
+                            .opacity(browser.editing ? 1 : 0)
+                            .allowsHitTesting(browser.editing)
+                            .accessibilityHidden(!browser.editing)
+                    }
 
                 // A page's form has the caret: Fill, over the keyboard.
                 if keyboard.height > 0, !browser.editing, !browser.finding {
