@@ -535,9 +535,10 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         snap { _ in }
     }
 
-    func close() {
+    /// `keepingPicture`: put away with its profile, to come back with it.
+    func close(keepingPicture: Bool = false) {
         dnsRetry.stop()
-        Snapshots.remove(key)
+        if !keepingPicture { Snapshots.remove(key) }
         watch = []
         scrolled = nil
         web.scrollView.delegate = nil

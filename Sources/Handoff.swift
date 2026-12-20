@@ -60,6 +60,12 @@ final class Offering {
             .store(in: &bag)
     }
 
+    /// Its browser is gone (another profile in front): nothing offered.
+    func stop() {
+        bag = []
+        offer(nil, title: "")
+    }
+
     private func offer(_ url: URL?, title: String) {
         guard let url else {
             activity?.invalidate()
