@@ -385,3 +385,37 @@ final class SyncRulesTests: XCTestCase {
         XCTAssertEqual(phone.pins, [news])
     }
 }
+
+// Only Personal syncs (SYNC.md): another profile in front, this iPhone still
+// shows the others Personal's tabs, as its file has them, and no pins.
+@MainActor
+final class SyncProfilesTests: XCTestCase {
+    func testPersonalsTabsAreReadFromItsFileAsTheBrowserWouldOfferThem() {
+        let shape = Session.Shape(tabs: [
+            Session.Entry(url: "https://example.com/", title: "Example", pin: nil, key: "a"),
+            Session.Entry(url: "https://news.example/", title: "News", pin: "N", key: "b"),
+            Session.Entry(url: "file:///etc/hosts", title: "Hosts", pin: nil, key: "c"),
+        ], active: 0)
+        let tabs = DeviceTabs.ios(shape)
+        XCTAssertEqual(tabs.tabs, [DeviceTabs.Page(url: "https://example.com/", title: "Example")],
+                       "pins travel as pins, and only web pages go")
+        XCTAssertEqual(tabs.platform, "ios")
+    }
+
+    func testOnlyPersonalsBrowserSyncs() {
+        let before = Sync.shared.browser
+        defer { before.map(Sync.shared.attach) }
+        let id = UUID()
+        defer {
+            for file in [Profiles.session(id), Profiles.closed(id), Profiles.history(id), Profiles.searches(id)] {
+                try? FileManager.default.removeItem(at: file)
+            }
+        }
+        let other = Browser(profile: id)
+        XCTAssertNil(Sync.shared.browser, "another profile in front: nothing of it syncs")
+        other.retire()
+        let personal = Browser(profile: Profile.personalID)
+        XCTAssertTrue(Sync.shared.browser === personal)
+        personal.retire()
+    }
+}

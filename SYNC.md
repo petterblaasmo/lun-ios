@@ -27,7 +27,8 @@ against iCloud.
   every build sees the same data. (The schema is created in Development
   once, then deployed to Production in the CloudKit Console.)
 - On the Mac, only the **Personal** profile syncs. Other profiles stay on
-  that Mac.
+  that Mac. On the iPhone, likewise only Personal syncs: its
+  `device.<uuid>` lists Personal's tabs even while another profile is in front.
 
 ## Records
 
