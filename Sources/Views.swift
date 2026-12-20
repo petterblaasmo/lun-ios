@@ -272,8 +272,19 @@ final class Keyboard: ObservableObject {
                 let hiding = note.name == UIResponder.keyboardWillHideNotification
                 MainActor.assumeIsolated {
                     guard let self else { return }
-                    let screen = UIScreen.main.bounds.height
-                    let reach = hiding ? 0 : max(0, screen - end.minY)
+                    // Measured in the window that has the keyboard, not
+                    // against the main screen: across a Duo's panel switch
+                    // the two differ, and a stale height stretched the root
+                    // stack and pushed the pill off screen.
+                    let reach: CGFloat
+                    if hiding || end.isEmpty {
+                        reach = 0
+                    } else if let window = Keyboard.window() {
+                        let local = window.screen.coordinateSpace.convert(end, to: window)
+                        reach = max(0, window.bounds.maxY - local.minY)
+                    } else {
+                        reach = 0
+                    }
                     if duration > 0 { self.duration = duration }
                     Keyboard.shown = reach > 0
                     if reach == 0, Keyboard.fieldUp, self.height > 0 { Keyboard.held = true }
@@ -308,6 +319,17 @@ final class Keyboard: ObservableObject {
                 withAnimation(Keyboard.curve(self.duration)) { self.height = 0 }
             }
         })
+    }
+
+    /// The window that holds the keyboard: the one with the typing if
+    /// there is one, else the foreground key window.
+    private static func window() -> UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for scene in scenes {
+            if let window = scene.windows.first(where: { $0.firstResponderTextInput() }) { return window }
+        }
+        let active = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        return active?.windows.first(where: \.isKeyWindow) ?? active?.windows.first
     }
 
     /// Whether a text field or text view in the app is first responder now.

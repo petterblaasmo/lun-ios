@@ -512,7 +512,7 @@ struct Zoom: View, Animatable {
 
             ZStack(alignment: .top) {
                 Palette.ground
-                if let image, image.size.width > 0 {
+                if let image, image.size.width > 0, locked == nil {
                     Image(uiImage: image)
                         .resizable()
                         .frame(width: screen.width, height: screen.width * image.size.height / image.size.width)
@@ -524,7 +524,17 @@ struct Zoom: View, Animatable {
                 } else if from == nil, p < 0.25 {
                     Band(tint: tint, height: top).opacity(Double(1 - p * 4))
                 }
-                if let locked { Locked(browser: locked) }
+                if let locked {
+                    // The page's lock at the start, the locked card's at the
+                    // end, so neither end changes when the zoom hands over.
+                    Palette.wash.overlay {
+                        Image(systemName: "lock.fill")
+                            .font(.scaled(nameAbove ? 24 : 20))
+                            .foregroundStyle(Palette.muted)
+                            .scaleEffect(1 / max(0.01, scale))
+                    }
+                    Locked(browser: locked).opacity(Double(1 - p))
+                }
             }
             .frame(width: screen.width, height: height, alignment: .top)
             // From the full page, the corners round and the shadow grows as
@@ -539,12 +549,12 @@ struct Zoom: View, Animatable {
             .overlay(alignment: .topLeading) {
                 if !free, !noTarget, let tab {
                     if nameAbove {
-                        CardName(tab: tab, live: true)
+                        CardName(tab: tab, live: true, hidden: locked != nil)
                             .frame(width: target.width, height: 30, alignment: .leading)
                             .offset(x: ox, y: oy - 30)
                             .opacity(Double(max(0, min(1, (p - 0.15) / 0.6))))
                     } else {
-                        CardName(tab: tab, live: true)
+                        CardName(tab: tab, live: true, hidden: locked != nil)
                             .frame(width: target.width)
                             .offset(x: ox + (screen.width * scale - target.width) / 2,
                                     y: oy + height * scale + 7)
