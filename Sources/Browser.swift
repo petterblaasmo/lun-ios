@@ -127,7 +127,7 @@ final class Browser: NSObject, ObservableObject {
         super.init()
         defer {
             offering = Offering(self, prefs: .shared)
-            Sync.shared.browser = self
+            Sync.shared.attach(self)
             if Prefs.shared.sync { Sync.shared.start() }
         }
         // Once a launch, not again with each profile chosen.
@@ -934,6 +934,8 @@ final class Browser: NSObject, ObservableObject {
         Session.write(shape, to: file, now: true)
         Session.writeClosed(closed, to: Profiles.closed(profileID), now: true)
         history.flush()
+        // Its last changes go up as its own, before another is in front.
+        Sync.shared.publish(self)
         retired = true
         offering?.stop()
         offering = nil

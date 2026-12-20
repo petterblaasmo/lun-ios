@@ -90,9 +90,37 @@ final class Sync: NSObject, ObservableObject {
     /// What went wrong, said plainly, or nil.
     @Published private(set) var problem: String?
 
-    /// Set once, as Lun opens, with its tabs read: the moment to see a
-    /// store that came back empty (`recover`), before anything is touched.
-    weak var browser: Browser? { didSet { recover() } }
+    /// Personal's browser, set as it opens with its tabs read: the moment
+    /// to see a store that came back empty (`recover`), before anything is
+    /// touched. Nil while another profile is in front: only Personal
+    /// syncs, as on the Mac (see `attach`).
+    private(set) weak var browser: Browser? { didSet { recover() } }
+
+    /// Another profile was in front since Personal last was.
+    private var away = false
+
+    /// A browser come to the front. Personal's syncs; another's doesn't,
+    /// and Personal's tabs keep being the ones this device shows the
+    /// others, read from its file. Personal back, its pins are iCloud's as
+    /// they are now: any that changed meanwhile were kept, not applied.
+    func attach(_ browser: Browser) {
+        guard browser.profileID == Profile.personalID else {
+            away = true
+            self.browser = nil
+            return
+        }
+        let back = away
+        away = false
+        self.browser = browser
+        if back { catchUp(browser) }
+    }
+
+    private func catchUp(_ browser: Browser) {
+        guard meta.joined, Prefs.shared.syncPins,
+              let defs = meta.values["pins.\(pinSpace)"].flatMap({ try? JSONDecoder().decode([PinDef].self, from: $0) })
+        else { return }
+        browser.adopt(pins: defs)
+    }
 
     private var engine: CKSyncEngine?
 
@@ -220,24 +248,27 @@ final class Sync: NSObject, ObservableObject {
         }
         meta.joined = true
         save()
-        browser.map(publish)
+        publish(browser)
     }
 
     // MARK: what changes here
 
     /// Everything this device has, offered: only what differs goes up.
-    func publish(_ browser: Browser) {
+    /// Only Personal's tabs and pins: with another profile in front (or
+    /// none given), Personal's tabs as last written down, and no pins.
+    func publish(_ browser: Browser?) {
         guard meta.joined else { return }
         recover()
         reoffer()
         defer { settle() }
+        let personal = browser.flatMap { $0.profileID == Profile.personalID ? $0 : nil }
         // The tabs, not the moment: a device whose tabs haven't changed
         // doesn't write again.
-        let tabs = browser.deviceTabs
+        let tabs = personal?.deviceTabs ?? DeviceTabs.ios(Session.read(from: Profiles.session(Profile.personalID)))
         let key = "device.\(meta.device)"
         let last = meta.values[key].flatMap { try? JSONDecoder().decode(DeviceTabs.self, from: $0) }
         if last?.tabs != tabs.tabs || last?.name != tabs.name { put(key, tabs) }
-        if Prefs.shared.syncPins { putPins(browser.pinDefs) }
+        if Prefs.shared.syncPins, let personal { putPins(personal.pinDefs) }
         // Never an empty list over one that isn't, unless they were taken
         // away here by hand: an iPhone that hadn't yet heard the Mac's
         // bookmarks once sent its empty list up, stamped newer, and it
@@ -945,19 +976,30 @@ final class Bookmarks: ObservableObject {
 
 // MARK: - the browser's side
 
+extension DeviceTabs {
+    /// This iPhone's open tabs, as the others see them.
+    static func ios(_ pages: [Page]) -> DeviceTabs {
+        DeviceTabs(name: UIDevice.current.model, platform: "ios", at: Date(), tabs: pages)
+    }
+
+    /// The tabs a profile wrote down: the same ones the browser would offer.
+    /// A file has no private tabs in it.
+    static func ios(_ shape: Session.Shape) -> DeviceTabs {
+        ios(shape.tabs.compactMap { entry in
+            guard entry.pin == nil, URL(string: entry.url)?.scheme?.hasPrefix("http") == true else { return nil }
+            return Page(url: entry.url, title: entry.title)
+        })
+    }
+}
+
 extension Browser {
     /// This device's open tabs, as the others see them.
     var deviceTabs: DeviceTabs {
-        DeviceTabs(
-            name: UIDevice.current.model,
-            platform: "ios",
-            at: Date(),
-            tabs: tabs.compactMap { tab in
-                guard !tab.isPrivate, tab.pin == nil, let url = tab.address, url.scheme?.hasPrefix("http") == true
-                else { return nil }
-                return DeviceTabs.Page(url: url.absoluteString, title: tab.title)
-            }
-        )
+        DeviceTabs.ios(tabs.compactMap { tab in
+            guard !tab.isPrivate, tab.pin == nil, let url = tab.address, url.scheme?.hasPrefix("http") == true
+            else { return nil }
+            return DeviceTabs.Page(url: url.absoluteString, title: tab.title)
+        })
     }
 
     /// The pins here, as the Mac keeps them.
