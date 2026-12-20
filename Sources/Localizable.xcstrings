@@ -2771,6 +2771,16 @@
     },
     "verge.com": {
       "shouldTranslate": false
+    },
+    "Personal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnel"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
