@@ -159,6 +159,12 @@ struct Settings: View {
                     AppearanceRow(prefs: prefs)
                 }
 
+                Section {
+                    NavigationLink("Profiles") { ProfilesPage(current: browser.profileID) }
+                } footer: {
+                    Text("Separate tabs, sign-ins and history, one profile at a time.")
+                }
+
                 if browser.roomy {
                     Section {
                         Toggle("Sidebar", isOn: $prefs.sidebar)
