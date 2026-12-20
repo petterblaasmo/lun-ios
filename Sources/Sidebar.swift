@@ -53,11 +53,16 @@ struct Shell: View {
 
 struct Sidebar: View {
     @ObservedObject var browser: Browser
+    @ObservedObject private var prefs = Prefs.shared
+    @ObservedObject private var sync = Sync.shared
     @Namespace private var space
 
     static let width: CGFloat = 264
 
-    private var pinned: [Tab] { browser.tabs.filter { $0.pin != nil } }
+    /// The pins drawn as squares: all but the Mac's pinned rows.
+    private var pinned: [Tab] { browser.tabs.filter { $0.pin != nil && !$0.isPinRow } }
+    /// The Mac's pinned rows and folders, under the squares.
+    private var pinLines: [PinTree.Line] { browser.pinLines(folders: sync.pinFolders, open: prefs.openPinFolders) }
     private var loose: [Tab] { browser.tabs.filter { $0.pin == nil && $0.isPrivate == browser.privateView } }
 
     var body: some View {
@@ -66,6 +71,10 @@ struct Sidebar: View {
             ScrollView {
                 VStack(spacing: 2) {
                     pins
+                    if !pinLines.isEmpty {
+                        Sheet.PinRows(browser: browser, lines: pinLines, space: space, side: true, pick: pick)
+                        Palette.hairline.frame(height: 0.5).padding(.horizontal, 14).padding(.vertical, 6)
+                    }
                     ForEach(loose) { tab in
                         Sheet.Swipe {
                             Feel.tick()
@@ -86,6 +95,7 @@ struct Sidebar: View {
                 .padding(.horizontal, 10)
                 .padding(.bottom, 12)
                 .animation(Motion.settle, value: loose.map(\.id))
+                .animation(Motion.settle, value: pinLines.map(\.id))
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
