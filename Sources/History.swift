@@ -39,7 +39,16 @@ final class History: ObservableObject {
     private var searched: [String: Searched] = [:]
     private var saving = false
 
-    init() { load() }
+    /// Where the places and the searches are kept: a profile's own files
+    /// (Profiles.history, Profiles.searches), Personal's by default.
+    private let file: URL
+    private let searchesFile: URL
+
+    init(profile: UUID = Profile.personalID) {
+        file = Profiles.history(profile)
+        searchesFile = Profiles.searches(profile)
+        load()
+    }
 
     /// A results page came in: its words are a search to offer again.
     func record(search words: String) {
@@ -220,15 +229,12 @@ final class History: ObservableObject {
         return text
     }
 
-    private static var file: URL { Store.file("history.json") }
-    private static var searchesFile: URL { Store.file("searches.json") }
-
     private func load() {
-        if let data = try? Data(contentsOf: History.file),
+        if let data = try? Data(contentsOf: file),
            let list = try? JSONDecoder().decode([Visit].self, from: data) {
             visits = Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
         }
-        if let data = try? Data(contentsOf: History.searchesFile),
+        if let data = try? Data(contentsOf: searchesFile),
            let list = try? JSONDecoder().decode([Searched].self, from: data) {
             searched = Dictionary(list.map { ($0.words.lowercased(), $0) }, uniquingKeysWith: { $1 })
         }
@@ -238,27 +244,47 @@ final class History: ObservableObject {
         guard !saving else { return }
         saving = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            guard let self else { return }
+            guard let self, saving else { return }
             saving = false
-            let now = Date()
-            let list = self.visits.values
-                .sorted { self.frecency($0, now: now) > self.frecency($1, now: now) }
-                .prefix(1_000)
-                .map { $0 }
-            let words = self.searched.values
-                .sorted { $0.last > $1.last }
-                .prefix(500)
-                .map { $0 }
-            let file = History.file
-            let searchesFile = History.searchesFile
+            let (list, words) = kept()
+            let file = file
+            let searchesFile = searchesFile
             DispatchQueue.global(qos: .utility).async {
-                if let data = try? JSONEncoder().encode(list) {
-                    try? data.write(to: file, options: .atomic)
-                }
-                if let data = try? JSONEncoder().encode(words) {
-                    try? data.write(to: searchesFile, options: .atomic)
-                }
+                History.write(list, words, file: file, searchesFile: searchesFile)
             }
+        }
+    }
+
+    /// Written now, before this returns: its profile is being left, and a
+    /// write still waiting would come after the other profile's read.
+    func flush() {
+        guard saving else { return }
+        saving = false
+        let (list, words) = kept()
+        History.write(list, words, file: file, searchesFile: searchesFile)
+    }
+
+    /// What is written down: the thousand places and the five hundred
+    /// searches that count most.
+    private func kept() -> ([Visit], [Searched]) {
+        let now = Date()
+        let list = visits.values
+            .sorted { self.frecency($0, now: now) > self.frecency($1, now: now) }
+            .prefix(1_000)
+            .map { $0 }
+        let words = searched.values
+            .sorted { $0.last > $1.last }
+            .prefix(500)
+            .map { $0 }
+        return (list, words)
+    }
+
+    private nonisolated static func write(_ list: [Visit], _ words: [Searched], file: URL, searchesFile: URL) {
+        if let data = try? JSONEncoder().encode(list) {
+            try? data.write(to: file, options: .atomic)
+        }
+        if let data = try? JSONEncoder().encode(words) {
+            try? data.write(to: searchesFile, options: .atomic)
         }
     }
 }
