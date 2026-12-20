@@ -58,6 +58,7 @@ struct Sheet: View {
     /// A line lifted to be put somewhere else.
     @State private var carried: Tab?
     @ObservedObject private var prefs = Prefs.shared
+    @ObservedObject private var sync = Sync.shared
     /// How wide the cards have to share.
     @State private var gridWidth: CGFloat = 360
     /// How tall the cards really are, all of them, as laid out (names grow
@@ -65,6 +66,10 @@ struct Sheet: View {
     @State private var gridContent: CGFloat = 0
 
     private var pinned: [Tab] { browser.tabs.filter { $0.pin != nil } }
+    /// The pins drawn as squares: all but the Mac's pinned rows.
+    private var squares: [Tab] { pinned.filter { !$0.isPinRow } }
+    /// The Mac's pinned rows and folders, under the squares.
+    private var pinLines: [PinTree.Line] { browser.pinLines(folders: sync.pinFolders, open: prefs.openPinFolders) }
     /// The tabs of the side shown: private, or the others.
     private var loose: [Tab] { browser.tabs.filter { $0.pin == nil && $0.isPrivate == browser.privateView } }
 
@@ -95,9 +100,13 @@ struct Sheet: View {
         max(2, Int((width + gap) / (170 + gap)))
     }
     private var pinsTall: CGFloat {
-        let rows = CGFloat(Self.rows(of: pinned).count)
-        return rows == 0 ? 0 : 10 + rows * 50 + (rows - 1) * 6
+        let rows = CGFloat(Self.rows(of: squares).count)
+        return (rows == 0 ? 0 : 10 + rows * 50 + (rows - 1) * 6) + linesTall
     }
+    /// The pinned rows' room: every line while there are a few, then four
+    /// and a half, the rest scrolled to, so the cards keep the screen.
+    private var linesShown: CGFloat { min(CGFloat(pinLines.count), 4.5) * 48 }
+    private var linesTall: CGFloat { pinLines.isEmpty ? 0 : (squares.isEmpty ? 10 : 6) + linesShown }
     /// The pins and the room for the bar, which stays where it is on a page
     /// and becomes New tab here.
     private var footRoom: CGFloat { pinsTall + 10 + Metrics.pill + 8 }
@@ -213,9 +222,29 @@ struct Sheet: View {
             .contentShape(Rectangle())
     }
 
-    /// The pins, down by the thumb, just over New tab.
+    /// The pins, down by the thumb, just over New tab: the squares, then
+    /// the Mac's pinned rows and folders.
     @ViewBuilder private var pins: some View {
-        if !pinned.isEmpty {
+        squaresGrid
+        if !pinLines.isEmpty {
+            ScrollView {
+                VStack(spacing: 0) {
+                    PinRows(browser: browser, lines: pinLines, space: space, pick: pick)
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+            .frame(height: linesShown)
+            .padding(.leading, padL)
+            .padding(.trailing, padR)
+            .padding(.top, squares.isEmpty ? 10 : 6)
+            .animation(Motion.settle, value: pinLines.map(\.id))
+        }
+    }
+
+    /// The squares: rows of at most four, reordered by holding one.
+    @ViewBuilder private var squaresGrid: some View {
+        if !squares.isEmpty {
             let slots = pinSlots(gridWidth)
             let tall = (slots.map(\.rect.maxY).max() ?? 50)
             ZStack(alignment: .topLeading) {
@@ -254,7 +283,7 @@ struct Sheet: View {
             }
             .frame(width: gridWidth, height: tall, alignment: .topLeading)
             .coordinateSpace(.named("pins"))
-            .animation(.spring(response: 0.3, dampingFraction: 0.82), value: pinned.map(\.id))
+            .animation(.spring(response: 0.3, dampingFraction: 0.82), value: squares.map(\.id))
             .padding(.leading, padL)
             .padding(.trailing, padR)
             .padding(.top, 10)
@@ -278,8 +307,8 @@ struct Sheet: View {
 
     private func pinSlots(_ width: CGFloat) -> [PinSlot] {
         var out: [PinSlot] = []
-        for (row, line) in Self.rows(of: pinned).enumerated() {
-            let places = CGFloat(pinned.count < 3 ? 3 : line.count)
+        for (row, line) in Self.rows(of: squares).enumerated() {
+            let places = CGFloat(squares.count < 3 ? 3 : line.count)
             let w = (width - 6 * (places - 1)) / places
             for (index, tab) in line.enumerated() {
                 out.append(PinSlot(tab: tab, rect: CGRect(x: CGFloat(index) * (w + 6), y: CGFloat(row) * 56, width: w, height: 50)))
@@ -1306,6 +1335,117 @@ struct Sheet: View {
             .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 12, style: .continuous))
             .hoverEffect(.highlight)
         }
+    }
+
+    /// The Mac's pinned rows under the squares, read-only (PinTree.swift):
+    /// a row is a line, as a tab's; a folder a line that opens and closes,
+    /// on this device alone; a live folder a line that opens its feed.
+    /// Nothing here moves a pin or makes a folder.
+    struct PinRows: View {
+        @ObservedObject var browser: Browser
+        let lines: [PinTree.Line]
+        let space: Namespace.ID
+        /// In the sidebar: lines as its tabs are.
+        var side = false
+        let pick: (Tab) -> Void
+
+        /// 14 points a level, never farther in than three: a deep folder's
+        /// lines keep their names readable.
+        static func indent(_ depth: Int) -> CGFloat { 14 * CGFloat(min(max(depth, 0), 3)) }
+
+        var body: some View {
+            ForEach(lines) { line in
+                row(line).padding(.leading, Self.indent(line.depth))
+            }
+        }
+
+        @ViewBuilder private func row(_ line: PinTree.Line) -> some View {
+            switch line.kind {
+            case .pin(let id):
+                if let tab = browser.tabs.first(where: { $0.pin != nil && $0.pinID == id }) {
+                    Line(tab: tab, live: tab.id == browser.activeID, space: space, side: side)
+                        .contentShape(Rectangle())
+                        .onTapGesture { pick(tab) }
+                        .contextMenu {
+                            Button {
+                                withAnimation(Motion.settle) { browser.pin(tab) }
+                            } label: { Label("Unpin", systemImage: "pin.slash") }
+                            if let url = tab.pinHome ?? tab.address {
+                                Button { UIPasteboard.general.url = url } label: { Label("Copy Link", systemImage: "link") }
+                            }
+                        }
+                }
+            case .folder(let folder, let open):
+                Button {
+                    Feel.tick()
+                    withAnimation(Motion.settle) { Prefs.shared.setPinFolder(folder.id, open: !open) }
+                } label: {
+                    FolderLine(name: folder.name, symbol: "folder", chevron: open ? "chevron.down" : "chevron.right", side: side)
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(Text(open ? "Open" : "Closed"))
+            case .live(let folder):
+                Button {
+                    Feel.tick()
+                    if let feed = folder.feed { browser.open(feed) }
+                } label: {
+                    FolderLine(name: folder.name, symbol: "dot.radiowaves.up.forward", chevron: nil, side: side)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens its feed"))
+            }
+        }
+    }
+
+    /// A folder's line: its mark and name where a tab's are, and which way
+    /// it opens at the end.
+    struct FolderLine: View {
+        let name: String
+        let symbol: String
+        let chevron: String?
+        var side = false
+
+        var body: some View {
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .font(.scaled(13, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                    .frame(width: 18, height: 18)
+                Text(name)
+                    .font(.scaled(15))
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                if let chevron {
+                    Image(systemName: chevron)
+                        .font(.scaled(11, weight: .semibold))
+                        .foregroundStyle(Palette.faint)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(height: side ? 42 : 48)
+            .contentShape(Rectangle())
+            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .hoverEffect(.highlight)
+        }
+    }
+}
+
+extension Tab {
+    /// One of the Mac's pinned rows, drawn as a line under the squares
+    /// rather than as one of them.
+    var isPinRow: Bool { pin != nil && pinListed == true && pinID != nil }
+}
+
+extension Browser {
+    /// The Mac's pinned rows as lines, in their folders: none for a space
+    /// of squares only, which looks as it always has.
+    func pinLines(folders: [PinFolderDef], open: Set<UUID>) -> [PinTree.Line] {
+        let rows = tabs.compactMap { tab in
+            tab.isPinRow ? tab.pinID.map { PinTree.Pin(id: $0, listed: true, folder: tab.pinFolder) } : nil
+        }
+        guard !rows.isEmpty else { return [] }
+        return PinTree.lines(PinTree.build(pins: rows, folders: folders).rows, open: open)
     }
 }
 

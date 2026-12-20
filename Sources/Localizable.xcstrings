@@ -350,6 +350,16 @@
         }
       }
     },
+    "Closed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermé"
+          }
+        }
+      }
+    },
     "Colour": {
       "localizations": {
         "fr": {
@@ -1590,6 +1600,16 @@
         }
       }
     },
+    "Open": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvert"
+          }
+        }
+      }
+    },
     "Open Behind": {
       "localizations": {
         "fr": {
@@ -1646,6 +1666,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvert en arrière-plan"
+          }
+        }
+      }
+    },
+    "Opens its feed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre son flux"
           }
         }
       }

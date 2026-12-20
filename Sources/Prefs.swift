@@ -212,6 +212,24 @@ final class Prefs: ObservableObject {
         didSet { store.set(syncSpace, forKey: "sync.space") }
     }
 
+    /// The Mac's pin folders open here, each kept as pinfolder.open.<id>:
+    /// whether a folder is folded is each device's own (SYNC.md, "Pin
+    /// folders"). Closed until opened here.
+    @Published private(set) var openPinFolders: Set<UUID>
+
+    func setPinFolder(_ id: UUID, open: Bool) {
+        let key = Prefs.pinFolderOpen + id.uuidString
+        if open {
+            openPinFolders.insert(id)
+            store.set(true, forKey: key)
+        } else {
+            openPinFolders.remove(id)
+            store.removeObject(forKey: key)
+        }
+    }
+
+    private static let pinFolderOpen = "pinfolder.open."
+
     /// The welcome has been seen.
     @Published var welcomed: Bool {
         didSet { store.set(welcomed, forKey: "welcomed") }
@@ -248,5 +266,8 @@ final class Prefs: ObservableObject {
         tabCards = store.object(forKey: "tabs.cards") as? Bool ?? true
         tabDeck = store.bool(forKey: "tabs.deck")
         sidebar = store.object(forKey: "sidebar") as? Bool ?? true
+        openPinFolders = Set(store.dictionaryRepresentation().keys.compactMap { key in
+            key.hasPrefix(Prefs.pinFolderOpen) ? UUID(uuidString: String(key.dropFirst(Prefs.pinFolderOpen.count))) : nil
+        })
     }
 }
