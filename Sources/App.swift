@@ -682,7 +682,10 @@ struct ContentView: View {
                             }
                             .offset(x: -(width + Metrics.gap) + walk)
                     }
-                    Still(image: frozen, tint: browser.active?.behindClock, top: top, band: max(0, 1 - lift * 4))
+                    // No picture under the lock: fading in under the zoom,
+                    // the lock's material didn't blur it and the page showed.
+                    Still(image: browser.locked && browser.active?.isPrivate == true ? nil : frozen,
+                          tint: browser.active?.behindClock, top: top, band: max(0, 1 - lift * 4))
                         .overlay {
                             if browser.locked, browser.active?.isPrivate == true { Locked(browser: browser) }
                         }
