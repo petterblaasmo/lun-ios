@@ -5,9 +5,14 @@ import WebKit
 // swap, not a reload.
 
 enum Web {
-    @MainActor static func configuration(private: Bool = false) -> WKWebViewConfiguration {
+    /// A page's settings, in its profile's store; a private page's in the
+    /// one in memory, whichever profile it was opened in. Shield, the
+    /// cookie banners' answers, Your Info and dark pages attach to each
+    /// tab's own controller (Tab.init, Browser.prepare), so every profile
+    /// has them.
+    @MainActor static func configuration(private: Bool = false, profile: UUID = Profile.personalID) -> WKWebViewConfiguration {
         let config = WKWebViewConfiguration()
-        config.websiteDataStore = `private` ? privateStore : .default()
+        config.websiteDataStore = `private` ? privateStore : Profiles.store(profile)
         config.allowsInlineMediaPlayback = true
         config.allowsPictureInPictureMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = .audio

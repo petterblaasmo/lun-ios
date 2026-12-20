@@ -114,7 +114,12 @@ final class Browser: NSObject, ObservableObject {
         return tabs.indices.contains(there) ? tabs[there] : nil
     }
 
-    override init() {
+    /// The profile whose tabs these are (Profiles.swift): its cookies and
+    /// sign-ins are every one of its tabs' but the private ones.
+    let profileID: UUID
+
+    init(profile: UUID = Profile.personalID) {
+        profileID = profile
         super.init()
         defer {
             offering = Offering(self, prefs: .shared)
@@ -158,7 +163,7 @@ final class Browser: NSObject, ObservableObject {
             .store(in: &bag)
         let saved = Session.read()
         guard !saved.tabs.isEmpty else {
-            adopt(Tab())
+            adopt(makeTab())
             // Not under the welcome: the keyboard came up over it with no
             // field in sight. The welcome opens the field when it's done.
             editing = Prefs.shared.welcomed
@@ -176,7 +181,7 @@ final class Browser: NSObject, ObservableObject {
                 Snapshots.remove(entry.key ?? "")
                 continue
             }
-            let tab = Tab(key: entry.key ?? UUID().uuidString)
+            let tab = makeTab(key: entry.key ?? UUID().uuidString)
             prepare(tab)
             tab.pin = entry.pin
             tab.pinID = entry.pinID
@@ -190,7 +195,7 @@ final class Browser: NSObject, ObservableObject {
         closed = Session.readClosed()
         if tabs.isEmpty || saved.active < 0 {
             // Left on a new tab (or a private one): back on a new tab.
-            let fresh = Tab()
+            let fresh = makeTab()
             prepare(fresh)
             tabs.append(fresh)
             activeID = fresh.id
@@ -227,9 +232,7 @@ final class Browser: NSObject, ObservableObject {
         // pictured again it would come out blank.
         if !showingTabs { active?.capture() }
         let from = active?.id
-        let tab = `private`
-            ? Tab(configuration: Web.configuration(private: true), isPrivate: true)
-            : Tab()
+        let tab = makeTab(private: `private`)
         adopt(tab)
         activeID = tab.id
         madeFrom = from.map { (tab.id, $0) }
@@ -246,7 +249,7 @@ final class Browser: NSObject, ObservableObject {
             active.go(to: url)
         } else {
             active?.capture()
-            let tab = Tab()
+            let tab = makeTab()
             adopt(tab)
             activeID = tab.id
             tab.go(to: url)
@@ -278,7 +281,7 @@ final class Browser: NSObject, ObservableObject {
         // A pinned tab is put down, not closed: the letter keeps its place.
         if tab.pin != nil {
             tab.close()
-            let fresh = Tab()
+            let fresh = makeTab()
             prepare(fresh)
             fresh.pin = tab.pin
             fresh.pinID = tab.pinID
@@ -343,7 +346,7 @@ final class Browser: NSObject, ObservableObject {
             here.go(to: url)
         } else {
             active?.capture()
-            let tab = Tab()
+            let tab = makeTab()
             prepare(tab)
             let here = activeIndex.map { $0 + 1 } ?? tabs.count
             tabs.insert(tab, at: min(here, tabs.count))
@@ -420,6 +423,12 @@ final class Browser: NSObject, ObservableObject {
             }
         }
         remember()
+    }
+
+    /// A new tab in this profile's store, or in the one store every private
+    /// tab shares, whatever the profile.
+    func makeTab(private: Bool = false, key: String = UUID().uuidString) -> Tab {
+        Tab(configuration: Web.configuration(private: `private`, profile: profileID), isPrivate: `private`, key: key)
     }
 
     /// A tab made elsewhere (a pin from iCloud), ready to be put in.
@@ -580,9 +589,7 @@ final class Browser: NSObject, ObservableObject {
     @Published var peek: Peek?
 
     func peek(_ url: URL, from opener: Tab?) {
-        let tab = opener?.isPrivate == true
-            ? Tab(configuration: Web.configuration(private: true), isPrivate: true)
-            : Tab()
+        let tab = makeTab(private: opener?.isPrivate == true)
         prepare(tab)
         // In its card nothing covers it: no clock over its top, no bar
         // over its foot. Put right when it becomes a tab.
@@ -629,9 +636,7 @@ final class Browser: NSObject, ObservableObject {
     }
 
     func open(_ url: URL, private: Bool, behind: Bool) {
-        let tab = `private`
-            ? Tab(configuration: Web.configuration(private: true), isPrivate: true)
-            : Tab()
+        let tab = makeTab(private: `private`)
         prepare(tab)
         let here = activeIndex.map { $0 + 1 } ?? tabs.count
         tabs.insert(tab, at: min(here, tabs.count))
@@ -743,7 +748,7 @@ final class Browser: NSObject, ObservableObject {
     private func typingTab() -> Tab? {
         guard let here = active, here.pin != nil else { return active }
         here.capture()
-        let tab = Tab()
+        let tab = makeTab()
         adopt(tab)
         activeID = tab.id
         // Typed from a pin, it is a new tab made from that pin.
