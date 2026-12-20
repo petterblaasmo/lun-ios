@@ -224,7 +224,8 @@ struct Settings: View {
                 isPresented: $askingData, titleVisibility: .visible
             ) {
                 Button("Clear Cookies and Website Data", role: .destructive) {
-                    WKWebsiteDataStore.default().removeData(
+                    // The profile in front's alone: another's sign-ins stay.
+                    Profiles.store(browser.profileID).removeData(
                         ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast
                     ) {
                         browser.say(String(localized: "Website data cleared"))

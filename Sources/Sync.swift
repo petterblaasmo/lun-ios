@@ -1015,7 +1015,7 @@ extension Browser {
                 tab.pinFolder = def.folder
                 kept.append(tab)
             } else if let home {
-                let tab = Tab()
+                let tab = makeTab()
                 bring(tab)
                 tab.pin = def.letter
                 tab.pinID = def.id

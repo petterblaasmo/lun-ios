@@ -90,6 +90,17 @@ final class ProfilesTests: XCTestCase {
         XCTAssertTrue(Profiles.store(Profile.personalID) === WKWebsiteDataStore.default())
     }
 
+    func testATabsStoreIsItsProfilesAndAPrivateTabsIsNoProfiles() {
+        let id = UUID()
+        XCTAssertTrue(Web.configuration().websiteDataStore === WKWebsiteDataStore.default())
+        let other = Web.configuration(profile: id).websiteDataStore
+        XCTAssertTrue(other === Profiles.store(id), "one store object per profile")
+        XCTAssertEqual(other.identifier, id)
+        let hidden = Web.configuration(private: true, profile: id).websiteDataStore
+        XCTAssertFalse(hidden.isPersistent)
+        XCTAssertTrue(hidden === Web.configuration(private: true).websiteDataStore, "every private tab shares one")
+    }
+
     func testPersonalsNameIsTheIPhonesUntilRenamed() {
         XCTAssertEqual(Profile.personal.title, String(localized: "Personal"))
         XCTAssertEqual(Profile(id: Profile.personalID, name: "Home").title, "Home")
