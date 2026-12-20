@@ -218,14 +218,11 @@ struct ContentView: View {
                         newPrivate: browser.privateView,
                         newKind: { browser.newTab(private: $0) },
                         tabsMenu: { withAnimation(Motion.settle) { browser.tabsMenu = true } },
-                        rail: browser.rail,
-                        // Back stands up the rail, under the clock, where a
-                        // thumb reaches it as in Safari.
                         bookmarks: { browser.showingBookmarks = true },
                         others: othersOpen ? { Feel.tick(); browser.showingOthers = true } : nil
                     )
-                    // A Duo's rail holds its buttons at the screen's edge:
-                    // there it keeps the whole width.
+                    // Beside a Duo's rail, Back and Tabs keep to the
+                    // screen's edges: there it keeps the whole width.
                     .frame(maxWidth: rail.on ? .infinity : Metrics.bar)
                     .opacity(browser.finding || browser.editing || browser.zapping != nil ? 0 : 1)
                     // Free as soon as it's on its way back: a thumb that came
@@ -240,23 +237,9 @@ struct ContentView: View {
                     ZapBar(browser: browser, zap: zap)
                         .padding(.horizontal, 12)
                         .frame(maxWidth: rail.on ? .infinity : Metrics.bar)
-                        .padding(rail.on ? rail.edge : [], rail.on ? rail.width - 8 : 0)
                         .padding(.bottom, 8)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-
-                // Back up the Duo's rail, under the clock: a view of its
-                // own, placed from the top, so its taps are its own.
-                if rail.on, let tab = browser.active {
-                    RailBack(tab: tab, morph: max(0, min(1, lift)), over: browser.showingTabs) {
-                        browser.showingBookmarks = true
-                    }
-                    .padding(rail.edge, rail.inset)
-                    .padding(.top, Self.railBack - geo.safeAreaInsets.top)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: rail.leading ? .topLeading : .topTrailing)
-                    .opacity(browser.finding || browser.editing || browser.zapping != nil ? 0 : 1)
-                    .allowsHitTesting(!landing && !browser.finding && !browser.editing && browser.zapping == nil)
                 }
 
                 // Always there, shown by scale and opacity: put in and taken
@@ -292,12 +275,10 @@ struct ContentView: View {
                     TabsMenu(browser: browser, tab: tab) {
                         withAnimation(Motion.settle) { browser.tabsMenu = false }
                     }
-                    .padding(.trailing, rail.on && !rail.leading ? 8 : 16)
-                    .padding(.leading, rail.on && rail.leading ? 8 : 16)
+                    .padding(.horizontal, 16)
                     .padding(.bottom, Metrics.pill + 18)
-                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity,
-                           alignment: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
-                    .scaleEffect(browser.tabsMenu ? 1 : 0.9, anchor: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
+                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .scaleEffect(browser.tabsMenu ? 1 : 0.9, anchor: .bottomTrailing)
                     .opacity(browser.tabsMenu ? 1 : 0)
                     .allowsHitTesting(browser.tabsMenu)
                     .accessibilityHidden(!browser.tabsMenu)
@@ -328,12 +309,10 @@ struct ContentView: View {
                 // A download under way, or just arrived: a round button
                 // over Tabs, by the thumb, there only while it matters.
                 DownloadButton()
-                    .padding(.trailing, rail.on && !rail.leading ? (rail.width - 44) / 2 : 18)
-                    .padding(.leading, rail.on && rail.leading ? (rail.width - 44) / 2 : 18)
+                    .padding(.trailing, 18)
                     .padding(.bottom, Metrics.pill + 22)
                     // Over Tabs where the bar ends, not at the screen's edge.
-                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity,
-                           alignment: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
+                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity, alignment: .bottomTrailing)
                     .opacity(browser.editing || browser.showingTabs || browser.holding || browser.tabsMenu || browser.finding || browser.zapping != nil ? 0 : 1)
                     .allowsHitTesting(browser.zapping == nil)
                     .animation(Motion.quick, value: browser.showingTabs)
@@ -364,7 +343,7 @@ struct ContentView: View {
                 }
             }
             // The whole width, the camera's column included: what sits in
-            // it (the Duo's rail) is placed there by hand. Left to the safe
+            // it (the tabs screen's column) is placed there by hand. Left to the safe
             // area, the page (wider than it) pushed everything aside and
             // left a grey strip at the other edge.
             .ignoresSafeArea(.container, edges: .horizontal)
@@ -560,17 +539,6 @@ struct ContentView: View {
             #endif
         }
     }
-
-    /// Where the page zooms to when the tabs come up: its card's picture,
-    /// while tabs are cards and it has one.
-    /// One layer of the tabs screen, the whole screen's size, never more: a
-    /// taller one grew the stack, and the field above the keyboard slid down.
-    /// Where Back stands in the rail, from the screen's top: under the
-    /// camera, the clock and the signal, with room for the camera's pill to
-    /// grow. A live activity or the camera in use (a call, a delivery)
-    /// stretches it and pushes the clock and signal down about 34 points:
-    /// at 170 they came over Back (27 Nov, two testers).
-    static let railBack: CGFloat = 210
 
     /// A moment after the page has drawn, or after the welcome: not over
     /// the first thing the person sees.
