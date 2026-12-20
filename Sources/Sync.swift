@@ -29,6 +29,11 @@ struct PinDef: Codable, Equatable {
     var home: String
     var title: String
     var name: String?
+    /// A row rather than a square, and the pin folder that holds it (the
+    /// Mac's; see PinTree.swift). Read here, never written: putPins lets
+    /// them ride along as they came.
+    var listed: Bool? = nil
+    var folder: UUID? = nil
 }
 
 /// A bookmark or a folder, as the Mac keeps it (Bookmarks.swift there).
@@ -966,7 +971,8 @@ extension Browser {
             guard let letter = tab.pin else { return nil }
             if tab.pinID == nil { tab.pinID = UUID() }
             let home = tab.pinHome ?? tab.address
-            return PinDef(id: tab.pinID!, letter: letter, home: home?.absoluteString ?? "", title: tab.title, name: tab.pinName)
+            return PinDef(id: tab.pinID!, letter: letter, home: home?.absoluteString ?? "", title: tab.title, name: tab.pinName,
+                          listed: tab.pinListed, folder: tab.pinFolder)
         }
     }
 
@@ -984,6 +990,8 @@ extension Browser {
                 tab.pin = def.letter
                 tab.pinName = def.name
                 tab.pinHome = home
+                tab.pinListed = def.listed
+                tab.pinFolder = def.folder
                 kept.append(tab)
             } else if let home {
                 let tab = Tab()
@@ -992,6 +1000,8 @@ extension Browser {
                 tab.pinID = def.id
                 tab.pinName = def.name
                 tab.pinHome = home
+                tab.pinListed = def.listed
+                tab.pinFolder = def.folder
                 tab.restore(home, title: def.title)
                 tab.icon = Favicons.shared.cached(home)
                 if tab.icon == nil { Favicons.shared.prefetch(home) }
@@ -999,7 +1009,9 @@ extension Browser {
             }
         }
         // Pins gone elsewhere: their tabs stay, unpinned.
-        for tab in pinned { tab.pin = nil; tab.pinID = nil; tab.pinHome = nil; tab.pinName = nil }
+        for tab in pinned {
+            tab.pin = nil; tab.pinID = nil; tab.pinHome = nil; tab.pinName = nil; tab.pinListed = nil; tab.pinFolder = nil
+        }
         let loose = tabs.filter { $0.pin == nil && !kept.contains($0) }
         let next = kept + loose
         if next.map(\.id) != tabs.map(\.id) || !pinned.isEmpty {

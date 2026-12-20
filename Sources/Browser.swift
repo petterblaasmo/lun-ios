@@ -182,6 +182,8 @@ final class Browser: NSObject, ObservableObject {
             tab.pinID = entry.pinID
             tab.pinHome = entry.home.flatMap(URL.init(string:))
             tab.pinName = entry.pinName
+            tab.pinListed = entry.pinListed
+            tab.pinFolder = entry.pinFolder
             tab.seen = entry.seen ?? Date()
             tab.restore(url, title: entry.title, history: entry.history)
             if tab.icon == nil { Favicons.shared.prefetch(url) }
@@ -284,6 +286,8 @@ final class Browser: NSObject, ObservableObject {
             fresh.pinID = tab.pinID
             fresh.pinHome = tab.pinHome
             fresh.pinName = tab.pinName
+            fresh.pinListed = tab.pinListed
+            fresh.pinFolder = tab.pinFolder
             // Back to the page it was pinned at, as a pin in Arc goes home.
             if let url = tab.pinHome ?? tab.address { fresh.go(to: url) }
             tabs[index] = fresh
@@ -406,6 +410,8 @@ final class Browser: NSObject, ObservableObject {
             tab.pinID = nil
             tab.pinHome = nil
             tab.pinName = nil
+            tab.pinListed = nil
+            tab.pinFolder = nil
             remember()
             return
         }
@@ -915,6 +921,7 @@ final class Browser: NSObject, ObservableObject {
                     url: tab.address!.absoluteString, title: tab.title, pin: tab.pin, key: tab.key,
                     seen: tab.id == activeID ? Date() : tab.seen,
                     pinID: tab.pinID, home: tab.pinHome?.absoluteString, pinName: tab.pinName,
+                    pinListed: tab.pinListed, pinFolder: tab.pinFolder,
                     history: tab.history
                 )
             },
@@ -1431,6 +1438,9 @@ enum Session {
         var pinID: UUID? = nil
         var home: String? = nil
         var pinName: String? = nil
+        /// A row rather than a square, and its pin folder: the Mac's.
+        var pinListed: Bool? = nil
+        var pinFolder: UUID? = nil
         /// Its back and forward pages, as WebKit keeps them: so a tab
         /// brought back after iOS closed Search still goes back.
         var history: Data? = nil
