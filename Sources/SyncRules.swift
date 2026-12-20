@@ -6,7 +6,7 @@ import Foundation
 // SyncRulesTests checks.
 //
 //   - Nothing is never where a device starts. "Nothing" is an empty
-//     pins.<space> or bookmarks, and the settings a new install has. It
+//     pins.<space>, pinfolders.<space> or bookmarks, and the settings a new install has. It
 //     goes up only over a record this device has read or written, when the
 //     last one is removed here while Lun runs. A launch that finds nothing
 //     where the record has something (a file that didn't read) takes the
@@ -37,12 +37,12 @@ enum SyncRules {
 
     static func isBookmarks(_ key: String) -> Bool { key == "bookmarks" || key.hasPrefix("bookmarks.") }
 
-    /// Whether a record's JSON says nothing: no pins, no bookmarks, the
-    /// settings a new install has. Never a device's open tabs: only that
+    /// Whether a record's JSON says nothing: no pins, no pin folders, no
+    /// bookmarks, the settings a new install has. Never a device's open tabs: only that
     /// device writes them, and none open is what it has. JSON that can't
     /// be read isn't nothing either.
     static func isNothing(_ key: String, _ data: Data) -> Bool {
-        if key.hasPrefix("pins.") || isBookmarks(key) {
+        if key.hasPrefix("pins.") || key.hasPrefix("pinfolders.") || isBookmarks(key) {
             return ((try? JSONSerialization.jsonObject(with: data)) as? [Any])?.isEmpty == true
         }
         if key == "settings" {
@@ -113,6 +113,16 @@ enum SyncRules {
     static func union(pins theirs: [PinDef], _ ours: [PinDef]) -> [PinDef] {
         var all = theirs
         for mine in ours where !all.contains(where: { $0.id == mine.id || $0.home == mine.home }) {
+            all.append(mine)
+        }
+        return all
+    }
+
+    /// Joining: iCloud's pin folders, then each of ours not already there
+    /// by id. A folder has no address to match by.
+    static func union(folders theirs: [PinFolderDef], _ ours: [PinFolderDef]) -> [PinFolderDef] {
+        var all = theirs
+        for mine in ours where !all.contains(where: { $0.id == mine.id }) {
             all.append(mine)
         }
         return all

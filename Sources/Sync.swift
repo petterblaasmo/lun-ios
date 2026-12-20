@@ -29,6 +29,11 @@ struct PinDef: Codable, Equatable {
     var home: String
     var title: String
     var name: String?
+    /// A row rather than a square, and the pin folder that holds it (the
+    /// Mac's; see PinTree.swift). Read here, never written: putPins lets
+    /// them ride along as they came.
+    var listed: Bool? = nil
+    var folder: UUID? = nil
 }
 
 /// A bookmark or a folder, as the Mac keeps it (Bookmarks.swift there).
@@ -89,6 +94,9 @@ final class Sync: NSObject, ObservableObject {
     @Published private(set) var spaces: [SpaceInfo] = []
     /// What went wrong, said plainly, or nil.
     @Published private(set) var problem: String?
+    /// The pin folders of the space whose pins this iPhone shows, as the
+    /// Mac keeps them (pinfolders.<space>); none while pins aren't synced.
+    @Published private(set) var pinFolders: [PinFolderDef] = []
 
     /// Personal's browser, set as it opens with its tabs read: the moment
     /// to see a store that came back empty (`recover`), before anything is
@@ -168,6 +176,7 @@ final class Sync: NSObject, ObservableObject {
         if let data = meta.values["spaces"], let list = try? JSONDecoder().decode([SpaceInfo].self, from: data) {
             spaces = list
         }
+        showFolders()
     }
 
     // MARK: on and off
@@ -219,6 +228,7 @@ final class Sync: NSObject, ObservableObject {
                 self.meta = Meta(device: self.meta.device)
                 self.others = [:]
                 self.spaces = []
+                self.showFolders()
                 self.save()
             }
         }
@@ -420,6 +430,17 @@ final class Sync: NSObject, ObservableObject {
     func syncPins(_ on: Bool) {
         Prefs.shared.syncPins = on
         if on { choose(space: pinSpace) } else { browser?.adopt(pins: []) }
+        showFolders()
+    }
+
+    /// The chosen space's folders, from what came: kept as it came, every
+    /// field, like any record the iPhone doesn't write.
+    private func showFolders() {
+        let key = "pinfolders.\(pinSpace)"
+        let folders = Prefs.shared.syncPins
+            ? meta.values[key].flatMap { try? JSONDecoder().decode([PinFolderDef].self, from: $0) } ?? []
+            : []
+        if folders != pinFolders { pinFolders = folders }
     }
 
     func choose(space: UUID) {
@@ -430,6 +451,7 @@ final class Sync: NSObject, ObservableObject {
         } else {
             browser?.adopt(pins: [])
         }
+        showFolders()
     }
 
     // MARK: what comes in
@@ -518,6 +540,7 @@ final class Sync: NSObject, ObservableObject {
                 Prefs.shared.adopt(settings)
             }
         }
+        showFolders()
         save()
     }
 
@@ -535,6 +558,7 @@ final class Sync: NSObject, ObservableObject {
            let roots = try? JSONDecoder().decode([Bookmark].self, from: whole) {
             Bookmarks.shared.adopt(roots)
         }
+        showFolders()
         save()
     }
 
@@ -630,6 +654,7 @@ final class Sync: NSObject, ObservableObject {
             meta = Meta(device: meta.device)
             others = [:]
             spaces = []
+            showFolders()
             problem = String(localized: "Signed out of iCloud")
             save()
         @unknown default:
@@ -649,6 +674,7 @@ final class Sync: NSObject, ObservableObject {
         meta = Meta(device: meta.device)
         others = [:]
         spaces = []
+        showFolders()
         save()
         engine = nil
         if Prefs.shared.sync { Prefs.shared.turnSync(false) }
@@ -1008,7 +1034,8 @@ extension Browser {
             guard let letter = tab.pin else { return nil }
             if tab.pinID == nil { tab.pinID = UUID() }
             let home = tab.pinHome ?? tab.address
-            return PinDef(id: tab.pinID!, letter: letter, home: home?.absoluteString ?? "", title: tab.title, name: tab.pinName)
+            return PinDef(id: tab.pinID!, letter: letter, home: home?.absoluteString ?? "", title: tab.title, name: tab.pinName,
+                          listed: tab.pinListed, folder: tab.pinFolder)
         }
     }
 
@@ -1026,6 +1053,8 @@ extension Browser {
                 tab.pin = def.letter
                 tab.pinName = def.name
                 tab.pinHome = home
+                tab.pinListed = def.listed
+                tab.pinFolder = def.folder
                 kept.append(tab)
             } else if let home {
                 let tab = makeTab()
@@ -1034,6 +1063,8 @@ extension Browser {
                 tab.pinID = def.id
                 tab.pinName = def.name
                 tab.pinHome = home
+                tab.pinListed = def.listed
+                tab.pinFolder = def.folder
                 tab.restore(home, title: def.title)
                 tab.icon = Favicons.shared.cached(home)
                 if tab.icon == nil { Favicons.shared.prefetch(home) }
@@ -1041,7 +1072,9 @@ extension Browser {
             }
         }
         // Pins gone elsewhere: their tabs stay, unpinned.
-        for tab in pinned { tab.pin = nil; tab.pinID = nil; tab.pinHome = nil; tab.pinName = nil }
+        for tab in pinned {
+            tab.pin = nil; tab.pinID = nil; tab.pinHome = nil; tab.pinName = nil; tab.pinListed = nil; tab.pinFolder = nil
+        }
         let loose = tabs.filter { $0.pin == nil && !kept.contains($0) }
         let next = kept + loose
         if next.map(\.id) != tabs.map(\.id) || !pinned.isEmpty {
