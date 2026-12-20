@@ -143,6 +143,27 @@ final class SyncRulesTests: XCTestCase {
         XCTAssertEqual(SyncRules.union(pins: [mail], []), [mail])
     }
 
+    func testNoPinFoldersAreNothingAndAFolderIsSomething() {
+        let key = "pinfolders.00000000-0000-0000-0000-000000000001"
+        XCTAssertTrue(SyncRules.isNothing(key, Data("[]".utf8)))
+        XCTAssertFalse(SyncRules.isNothing(key, json([PinFolderDef(id: UUID(), name: "Work")])))
+        XCTAssertFalse(SyncRules.isNothing(key, Data("not json".utf8)))
+        XCTAssertFalse(SyncRules.sends(key, Data("[]".utf8), over: nil), "none and no record: no record")
+    }
+
+    func testJoiningKeepsTheirPinFoldersAndAddsOursById() {
+        let work = PinFolderDef(id: UUID(), name: "Work"), news = PinFolderDef(id: UUID(), name: "News")
+        let mine = PinFolderDef(id: UUID(), name: "Mine")
+        var renamed = work
+        renamed.name = "Job"
+        XCTAssertEqual(SyncRules.union(folders: [work, news], [renamed, mine]), [work, news, mine])
+        XCTAssertEqual(SyncRules.union(folders: [], [mine]), [mine])
+        XCTAssertEqual(SyncRules.union(folders: [work], []), [work])
+        var sameName = mine
+        sameName.id = UUID()
+        XCTAssertEqual(SyncRules.union(folders: [mine], [sameName]), [mine, sameName], "by id only, never by name")
+    }
+
     // MARK: played out
 
     /// iCloud, for one record: a save is taken only over the version the
