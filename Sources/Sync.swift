@@ -94,6 +94,9 @@ final class Sync: NSObject, ObservableObject {
     @Published private(set) var spaces: [SpaceInfo] = []
     /// What went wrong, said plainly, or nil.
     @Published private(set) var problem: String?
+    /// The pin folders of the space whose pins this iPhone shows, as the
+    /// Mac keeps them (pinfolders.<space>); none while pins aren't synced.
+    @Published private(set) var pinFolders: [PinFolderDef] = []
 
     /// Set once, as Lun opens, with its tabs read: the moment to see a
     /// store that came back empty (`recover`), before anything is touched.
@@ -145,6 +148,7 @@ final class Sync: NSObject, ObservableObject {
         if let data = meta.values["spaces"], let list = try? JSONDecoder().decode([SpaceInfo].self, from: data) {
             spaces = list
         }
+        showFolders()
     }
 
     // MARK: on and off
@@ -196,6 +200,7 @@ final class Sync: NSObject, ObservableObject {
                 self.meta = Meta(device: self.meta.device)
                 self.others = [:]
                 self.spaces = []
+                self.showFolders()
                 self.save()
             }
         }
@@ -394,6 +399,17 @@ final class Sync: NSObject, ObservableObject {
     func syncPins(_ on: Bool) {
         Prefs.shared.syncPins = on
         if on { choose(space: pinSpace) } else { browser?.adopt(pins: []) }
+        showFolders()
+    }
+
+    /// The chosen space's folders, from what came: kept as it came, every
+    /// field, like any record the iPhone doesn't write.
+    private func showFolders() {
+        let key = "pinfolders.\(pinSpace)"
+        let folders = Prefs.shared.syncPins
+            ? meta.values[key].flatMap { try? JSONDecoder().decode([PinFolderDef].self, from: $0) } ?? []
+            : []
+        if folders != pinFolders { pinFolders = folders }
     }
 
     func choose(space: UUID) {
@@ -404,6 +420,7 @@ final class Sync: NSObject, ObservableObject {
         } else {
             browser?.adopt(pins: [])
         }
+        showFolders()
     }
 
     // MARK: what comes in
@@ -492,6 +509,7 @@ final class Sync: NSObject, ObservableObject {
                 Prefs.shared.adopt(settings)
             }
         }
+        showFolders()
         save()
     }
 
@@ -509,6 +527,7 @@ final class Sync: NSObject, ObservableObject {
            let roots = try? JSONDecoder().decode([Bookmark].self, from: whole) {
             Bookmarks.shared.adopt(roots)
         }
+        showFolders()
         save()
     }
 
@@ -604,6 +623,7 @@ final class Sync: NSObject, ObservableObject {
             meta = Meta(device: meta.device)
             others = [:]
             spaces = []
+            showFolders()
             problem = String(localized: "Signed out of iCloud")
             save()
         @unknown default:
@@ -623,6 +643,7 @@ final class Sync: NSObject, ObservableObject {
         meta = Meta(device: meta.device)
         others = [:]
         spaces = []
+        showFolders()
         save()
         engine = nil
         if Prefs.shared.sync { Prefs.shared.turnSync(false) }
