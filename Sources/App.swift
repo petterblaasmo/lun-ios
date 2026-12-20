@@ -6,7 +6,9 @@ import SwiftUI
 @main
 struct SearchApp: App {
     @UIApplicationDelegateAdaptor(Shortcuts.self) private var shortcuts
-    @StateObject private var browser = Browser()
+    /// The profile in front's browser, made again when another is chosen.
+    @ObservedObject private var front = Front.shared
+    private var browser: Browser { front.browser }
     @ObservedObject private var prefs = Prefs.shared
     @Environment(\.scenePhase) private var phase
 
@@ -16,10 +18,11 @@ struct SearchApp: App {
             if let number = Mock.screen {
                 MockScreen(number: number)
             } else {
-                Shell(browser: browser)
+                Shell(browser: browser).id(browser.profileID)
             }
             #else
-            Shell(browser: browser)
+            // Everything shown is the profile's: a new one, a new screen.
+            Shell(browser: browser).id(browser.profileID)
             #endif
         }
         .commands { Menus() }

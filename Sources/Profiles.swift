@@ -148,3 +148,24 @@ final class Profiles: ObservableObject {
         return made
     }
 }
+
+/// The browser in front: the profile chosen's, made again whenever another
+/// is chosen. One live profile at a time: the one leaving writes itself
+/// down first, then the other comes back from its files where it was.
+@MainActor
+final class Front: ObservableObject {
+    static let shared = Front()
+
+    @Published private(set) var browser: Browser
+
+    private init() {
+        browser = Browser(profile: Profiles.shared.currentID)
+    }
+
+    func show(profile id: UUID) {
+        guard id != browser.profileID, Profiles.shared.list.contains(where: { $0.id == id }) else { return }
+        browser.retire()
+        Profiles.shared.choose(id)
+        browser = Browser(profile: id)
+    }
+}

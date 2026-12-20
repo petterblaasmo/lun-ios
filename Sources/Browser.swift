@@ -86,7 +86,7 @@ final class Browser: NSObject, ObservableObject {
     @Published private(set) var toast: String?
     private var toastTimer: DispatchWorkItem?
 
-    let history = History()
+    let history: History
     /// How far the pill is folded. Its own object, so that a page scrolling
     /// redraws the pill and nothing else.
     let chrome = Chrome()
@@ -98,6 +98,9 @@ final class Browser: NSObject, ObservableObject {
 
     private var bag = Set<AnyCancellable>()
     private var saving = false
+    /// Another profile is in front now (retire): nothing more is written.
+    private var retired = false
+    private static var launched = false
 
     var active: Tab? { tabs.first { $0.id == activeID } }
     var activeIndex: Int? { tabs.firstIndex { $0.id == activeID } }
@@ -120,14 +123,19 @@ final class Browser: NSObject, ObservableObject {
 
     init(profile: UUID = Profile.personalID) {
         profileID = profile
+        history = History(profile: profile)
         super.init()
         defer {
             offering = Offering(self, prefs: .shared)
             Sync.shared.browser = self
             if Prefs.shared.sync { Sync.shared.start() }
         }
-        Shield.shared.compile()
-        Lists.shared.start()
+        // Once a launch, not again with each profile chosen.
+        if !Browser.launched {
+            Browser.launched = true
+            Shield.shared.compile()
+            Lists.shared.start()
+        }
         // Dark pages (see Dusk.swift), turned on or off or switched for a
         // site: every tab's next page, and the page each is showing now.
         Dusk.shared.$revision
@@ -161,7 +169,7 @@ final class Browser: NSObject, ObservableObject {
             .removeDuplicates()
             .sink { [weak self] id in self?.tabs.first { $0.id == id }?.wake() }
             .store(in: &bag)
-        let saved = Session.read()
+        let saved = Session.read(from: Profiles.session(profileID))
         guard !saved.tabs.isEmpty else {
             adopt(makeTab())
             // Not under the welcome: the keyboard came up over it with no
@@ -192,7 +200,7 @@ final class Browser: NSObject, ObservableObject {
             if tab.icon == nil { Favicons.shared.prefetch(url) }
             tabs.append(tab)
         }
-        closed = Session.readClosed()
+        closed = Session.readClosed(from: Profiles.closed(profileID))
         if tabs.isEmpty || saved.active < 0 {
             // Left on a new tab (or a private one): back on a new tab.
             let fresh = makeTab()
@@ -204,7 +212,9 @@ final class Browser: NSObject, ObservableObject {
             activeID = tabs[min(max(0, saved.active), tabs.count - 1)].id
         }
         active?.wake()
-        Snapshots.prune(keeping: Set(tabs.map(\.key)))
+        // Every profile's pictures stay, not only the ones of this one's tabs.
+        let others = Profiles.shared.list.map(\.id).filter { $0 != profileID }.map(Profiles.session)
+        Snapshots.prune(keeping: Set(tabs.map(\.key)).union(Session.keys(in: others)))
     }
 
     /// The page offered to one's own Mac, while Handoff is on.
@@ -330,7 +340,7 @@ final class Browser: NSObject, ObservableObject {
         guard !tab.isPrivate, let url = tab.address, url.scheme?.hasPrefix("http") == true else { return }
         closed.insert(Session.Entry(url: url.absoluteString, title: tab.title, pin: nil, key: nil), at: 0)
         if closed.count > 20 { closed.removeLast(closed.count - 20) }
-        Session.writeClosed(closed)
+        Session.writeClosed(closed, to: Profiles.closed(profileID))
     }
 
     /// The last page closed, or the one picked, open again in front.
@@ -340,7 +350,7 @@ final class Browser: NSObject, ObservableObject {
             return
         }
         closed.removeAll { $0.url == entry.url && $0.title == entry.title }
-        Session.writeClosed(closed)
+        Session.writeClosed(closed, to: Profiles.closed(profileID))
         // An empty tab in front takes it; otherwise it comes back beside it.
         if let here = active, here.isBlank, !here.isPrivate {
             here.go(to: url)
@@ -362,7 +372,7 @@ final class Browser: NSObject, ObservableObject {
     /// The list of closed pages, gone with the history.
     func forgetClosed() {
         closed = []
-        Session.writeClosed([])
+        Session.writeClosed([], to: Profiles.closed(profileID))
     }
 
     /// Every tab but the pinned ones.
@@ -895,19 +905,42 @@ final class Browser: NSObject, ObservableObject {
     // MARK: - between launches
 
     func remember(now: Bool = false) {
+        // Left for another profile: what it wrote then is what it has.
+        guard !retired else { return }
         if now {
-            Session.write(shape)
+            Session.write(shape, to: Profiles.session(profileID))
             Sync.shared.publish(self)
             return
         }
         guard !saving else { return }
         saving = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-            guard let self else { return }
+            guard let self, !retired else { return }
             saving = false
-            Session.write(shape)
+            Session.write(shape, to: Profiles.session(profileID))
             Sync.shared.publish(self)
         }
+    }
+
+    /// Another profile coming to the front in this one's place: its tabs,
+    /// closed pages and history written down before this returns, so the
+    /// next launch, or this profile chosen again, finds them where they
+    /// were. Its pages stop; their pictures stay for when it comes back.
+    /// Its private tabs close, as they would with the app.
+    func retire() {
+        guard !retired else { return }
+        if !showingTabs { active?.capture() }
+        let file = Profiles.session(profileID)
+        Session.write(shape, to: file, now: true)
+        Session.writeClosed(closed, to: Profiles.closed(profileID), now: true)
+        history.flush()
+        retired = true
+        offering?.stop()
+        offering = nil
+        for tab in tabs { tab.close(keepingPicture: true) }
+        peek.map { $0.tab.close() }
+        peek = nil
+        Web.forgetPrivate()
     }
 
     /// What is written down: every tab that has a web address, private
@@ -1424,7 +1457,7 @@ final class Chrome: ObservableObject {
 }
 
 enum Session {
-    struct Entry: Codable {
+    struct Entry: Codable, Sendable {
         var url: String
         var title: String
         var pin: String?
@@ -1441,43 +1474,48 @@ enum Session {
         var history: Data? = nil
     }
 
-    struct Shape: Codable {
+    struct Shape: Codable, Sendable {
         var tabs: [Entry]
         var active: Int
     }
 
-    private static var file: URL { Store.file("session.json") }
-
-    static func read() -> Shape {
+    /// The tabs as last written down, from a profile's file
+    /// (Profiles.session).
+    static func read(from file: URL) -> Shape {
         guard let data = try? Data(contentsOf: file),
               let shape = try? JSONDecoder().decode(Shape.self, from: data)
         else { return Shape(tabs: [], active: 0) }
         return shape
     }
 
-    private static var closedFile: URL { Store.file("closed.json") }
-
-    static func readClosed() -> [Entry] {
-        guard let data = try? Data(contentsOf: closedFile),
+    static func readClosed(from file: URL) -> [Entry] {
+        guard let data = try? Data(contentsOf: file),
               let list = try? JSONDecoder().decode([Entry].self, from: data)
         else { return [] }
         return list
     }
 
-    static func writeClosed(_ list: [Entry]) {
-        let file = closedFile
-        DispatchQueue.global(qos: .utility).async {
-            guard let data = try? JSONEncoder().encode(list) else { return }
-            try? data.write(to: file, options: .atomic)
-        }
+    /// `now`: before this returns, for a profile being left, whose next
+    /// launch may read it before a write in the background is done.
+    static func writeClosed(_ list: [Entry], to file: URL, now: Bool = false) {
+        put(list, in: file, now: now)
     }
 
-    static func write(_ shape: Shape) {
-        let file = Session.file
-        DispatchQueue.global(qos: .utility).async {
-            guard let data = try? JSONEncoder().encode(shape) else { return }
+    static func write(_ shape: Shape, to file: URL, now: Bool = false) {
+        put(shape, in: file, now: now)
+    }
+
+    private static func put<T: Encodable & Sendable>(_ value: T, in file: URL, now: Bool) {
+        let work = {
+            guard let data = try? JSONEncoder().encode(value) else { return }
             try? data.write(to: file, options: .atomic)
         }
+        if now { work() } else { DispatchQueue.global(qos: .utility).async(execute: work) }
+    }
+
+    /// The names of the pictures the tabs written down in these files keep.
+    static func keys(in files: [URL]) -> Set<String> {
+        Set(files.flatMap { read(from: $0).tabs.compactMap(\.key) })
     }
 }
 
