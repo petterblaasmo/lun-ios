@@ -121,7 +121,8 @@ PinFolder     { id: UUID, name: String, parent: UUID?, feed: String?, pinsAbove:
   it into their own history, so a clearing on one device can't come back
   from another. A device clearing its history also stops offering the
   other devices' places from that time, on itself. A device that doesn't
-  know the record keeps it and passes it over.
+  know the record keeps it and passes it over. The iPhone doesn't write or
+  read it yet.
 - `SharedSettings.suggest`: a custom engine's suggestions address, optional:
   https, with `%s` where the words go. Empty or absent, and a custom engine
   has none, as before. It may be on a different host than `custom`.
