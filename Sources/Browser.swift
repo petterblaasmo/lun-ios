@@ -265,12 +265,36 @@ final class Browser: NSObject, ObservableObject {
         let fromTabs = showingTabs
         showingTabs = false
         guard tab.id != activeID else { return }
+        // Gone first, so the page dropped isn't pictured on its way out.
+        dropBlank(leaving: tab)
         if !fromTabs { active?.capture() }
         tab.seen = Date()
         activeID = tab.id
         editing = false
         chrome.unfold(animated: false)
         remember()
+    }
+
+    /// An untouched new tab goes when another tab is picked: it was only
+    /// ever for typing. Called before the other tab comes to the front, so
+    /// the new tab's `madeFrom` goes with it as usual (see activeID).
+    private func dropBlank(leaving next: Tab) {
+        guard let here = active,
+              Browser.dropsOnLeaving(blank: here.isBlank, pinned: here.pin != nil, forItself: here.id == next.id)
+        else { return }
+        tabs.removeAll { $0.id == here.id }
+        here.close()
+        // The last private tab gone: its cookie jar goes with it, as in close.
+        if here.isPrivate, !tabs.contains(where: \.isPrivate) {
+            Web.forgetPrivate()
+            locked = false
+        }
+    }
+
+    /// Whether the tab in front goes when another is picked: only an empty
+    /// new tab, never a pin (it keeps its place), and not for itself.
+    static func dropsOnLeaving(blank: Bool, pinned: Bool, forItself: Bool) -> Bool {
+        blank && !pinned && !forItself
     }
 
     func close(_ tab: Tab) {
@@ -380,6 +404,7 @@ final class Browser: NSObject, ObservableObject {
     /// way: the tabs stay, for now.
     func hold(_ tab: Tab) {
         guard tab.id != activeID else { return }
+        dropBlank(leaving: tab)
         tab.seen = Date()
         activeID = tab.id
         editing = false
@@ -754,11 +779,8 @@ final class Browser: NSObject, ObservableObject {
     /// A tab picked from the sidebar while a new tab waited for typing: that
     /// blank tab goes, as when an open tab is picked from the suggestions.
     func pickBeside(_ tab: Tab) {
-        if let here = active, here.isBlank, here.pin == nil, here.id != tab.id {
-            if editing { putAway() }
-            tabs.removeAll { $0.id == here.id }
-            here.close()
-        }
+        if editing, let here = active, here.isBlank, here.pin == nil, here.id != tab.id { putAway() }
+        dropBlank(leaving: tab)
         select(tab)
     }
 
