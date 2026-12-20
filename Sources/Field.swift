@@ -188,6 +188,8 @@ struct Field: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                // The symbol alone reads "Close" to VoiceOver.
+                .accessibilityLabel(Text("Clear"))
                 .transition(.opacity)
             }
         }
