@@ -72,7 +72,14 @@ struct Sheet: View {
     /// The Mac's pinned rows and folders, under the squares.
     private var pinLines: [PinTree.Line] { browser.pinLines(folders: sync.pinFolders, open: prefs.openPinFolders) }
     /// The tabs of the side shown: private, or the others.
-    private var loose: [Tab] { browser.tabs.filter { $0.pin == nil && $0.isPrivate == browser.privateView } }
+    private var loose: [Tab] {
+        let side = browser.tabs.filter { $0.pin == nil && $0.isPrivate == browser.privateView }
+        // Locked, the private ones don't say by staying which they are.
+        guard let words = browser.tabQuery, !(browser.privateView && browser.locked) else { return side }
+        return side.filter { Browser.matches(words, title: $0.label, address: $0.address) }
+    }
+    private var searching: Bool { browser.tabQuery != nil }
+    @FocusState private var typing: Bool
 
     private let row: CGFloat = 48
 
@@ -85,7 +92,7 @@ struct Sheet: View {
     /// The buttons along the top: the cards scroll on under them.
     private var rail: Rail { browser.rail }
     /// The buttons along the top; none with a rail, where they stand in it.
-    private var topRoom: CGFloat { rail.on ? 12 : 56 - rise }
+    private var topRoom: CGFloat { rail.on && !searching ? 12 : 56 - rise }
     /// A tall band for the clock with nothing on its left (the Duo's inner
     /// screen): the buttons go up into it, level with the clock, rather
     /// than leaving it empty over them.
@@ -128,7 +135,7 @@ struct Sheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 if loose.isEmpty {
-                    Text(browser.privateView ? "No private tabs" : "No tabs")
+                    Text(searching ? "No tab found" : browser.privateView ? "No private tabs" : "No tabs")
                         .font(.scaled(15))
                         .foregroundStyle(Palette.muted)
                         .allowsHitTesting(false)
@@ -152,10 +159,13 @@ struct Sheet: View {
         // the page shrinking into its card does so on it. Lun's own room, so
         // the aura rather than a page's white.
         .background(Aura().opacity(Double(min(1, shown * 1.8))).ignoresSafeArea())
+        // Kept until the screen is gone: put back sooner, the cards moved
+        // about under the page growing out of one of them.
+        .onChange(of: away) { _, away in if away { browser.tabQuery = nil } }
     }
 
     @ViewBuilder private var chromeLayer: some View {
-        if rail.on {
+        if rail.on, !searching {
             // In the rail, over Bookmarks, by the hand: they come in from
             // the column's edge.
             column
@@ -456,6 +466,7 @@ struct Sheet: View {
                 .padding(.leading, padL)
                 .padding(.trailing, padR)
             }
+            .scrollDismissesKeyboard(.immediately)
             // Always free to scroll: whatever doesn't fit is a drag away.
             .scrollBounceBehavior(.basedOnSize)
             // Under the buttons along the top, and down to the pins' floor.
@@ -492,6 +503,9 @@ struct Sheet: View {
             }
             // The other side: from its start.
             .onChange(of: browser.privateView) { _, _ in
+                if !away { position.scrollTo(edge: .top) }
+            }
+            .onChange(of: browser.tabQuery) { _, _ in
                 if !away { position.scrollTo(edge: .top) }
             }
             // The room changed (a tab came or went, the cards were measured
@@ -601,6 +615,7 @@ struct Sheet: View {
         .onChange(of: away, initial: true) { _, away in if away { centreDeck() } }
         .onChange(of: browser.activeID) { _, _ in if away { centreDeck() } }
         .onChange(of: browser.privateView) { _, _ in centreDeck() }
+        .onChange(of: browser.tabQuery) { _, _ in if !away { centreDeck() } }
         .onChange(of: loose.count) { _, count in
             // One closed at the end: the one before it comes to the middle.
             if deckAt > CGFloat(max(0, count - 1)) {
@@ -720,14 +735,61 @@ struct Sheet: View {
     /// The screen's head: what can be done with all the tabs, as glass
     /// buttons on the left, by the thumb's reach from the side. No Done:
     /// a card, a drag down or the page itself takes the screen away.
-    private var header: some View {
-        HStack(spacing: 8) {
-            closeAllButton
-            sides
-            moreMenu
-            profileButton
-            Spacer(minLength: 0)
+    @ViewBuilder private var header: some View {
+        if searching {
+            searchField
+        } else {
+            HStack(spacing: 8) {
+                closeAllButton
+                sides
+                searchButton
+                moreMenu
+                profileButton
+                Spacer(minLength: 0)
+            }
         }
+    }
+
+    private var searchButton: some View {
+        Button {
+            Feel.tick()
+            withAnimation(Motion.quick) { browser.tabQuery = "" }
+        } label: { headerButton("magnifyingglass") }
+        .buttonStyle(.plain)
+        .disabled(loose.isEmpty || (browser.privateView && browser.locked))
+        .accessibilityLabel("Search Tabs")
+    }
+
+    /// In the buttons' place while the tabs are searched.
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
+                TextField("Search Tabs", text: Binding(
+                    get: { browser.tabQuery ?? "" },
+                    // Not after it's closed: the field's last word would
+                    // open it again.
+                    set: { if searching { browser.tabQuery = $0 } }
+                ))
+                .focused($typing)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.go)
+                // One left: that's the one.
+                .onSubmit { if loose.count == 1 { pick(loose[0]) } }
+            }
+            .font(.scaled(15))
+            .padding(.horizontal, 14)
+            .frame(height: 40)
+            .glass(Capsule(), interactive: true, else: Palette.wash)
+            Button {
+                withAnimation(Motion.quick) { browser.tabQuery = nil }
+            } label: { headerButton("xmark") }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Cancel")
+        }
+        .onAppear { typing = true }
+        .onChange(of: browser.showingTabs) { _, up in if !up { typing = false } }
     }
 
     private var closeAllButton: some View {
@@ -832,6 +894,7 @@ struct Sheet: View {
         VStack(spacing: 10) {
             closeAllButton
             sides
+            searchButton
             moreMenu
             profileButton
         }

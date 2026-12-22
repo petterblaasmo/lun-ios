@@ -56,6 +56,8 @@ final class Browser: NSObject, ObservableObject {
     /// The folder the bookmarks open on (a folder tapped on New tab).
     var bookmarkFolder: Bookmark.ID?
     @Published var showingOthers = false
+    /// What the open tabs are searched for; nil while they aren't.
+    @Published var tabQuery: String?
     @Published var showingHistory = false
     @Published var showingDownloads = false
     /// "This site", out of the page's menu.
@@ -92,6 +94,12 @@ final class Browser: NSObject, ObservableObject {
     @Published private(set) var refusals = 0
     /// A word over the pill, and gone: the Mac's toasts.
     @Published private(set) var toast: String?
+    /// What can be done about it, on a button beside the word.
+    struct Remedy {
+        let title: String
+        let act: () -> Void
+    }
+    @Published private(set) var remedy: Remedy?
     private var toastTimer: DispatchWorkItem?
 
     let history: History
@@ -642,14 +650,51 @@ final class Browser: NSObject, ObservableObject {
         }
     }
 
-    func say(_ words: String) {
+    func say(_ words: String, remedy: Remedy? = nil) {
         toastTimer?.cancel()
-        withAnimation(Motion.settle) { toast = words }
+        withAnimation(Motion.settle) {
+            toast = words
+            self.remedy = remedy
+        }
         let gone = DispatchWorkItem { [weak self] in
-            withAnimation(Motion.settle) { self?.toast = nil }
+            self?.hush()
         }
         toastTimer = gone
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.7, execute: gone)
+        // Long enough to reach for the button, when there is one.
+        DispatchQueue.main.asyncAfter(deadline: .now() + (remedy == nil ? 1.7 : 5), execute: gone)
+    }
+
+    private func hush() {
+        withAnimation(Motion.settle) {
+            toast = nil
+            remedy = nil
+        }
+    }
+
+    /// The button beside the word tapped.
+    func remedied() {
+        toastTimer?.cancel()
+        let act = remedy?.act
+        hush()
+        act?()
+    }
+
+    /// Whether every word typed is in a tab's name or address.
+    static func matches(_ words: String, title: String, address: URL?) -> Bool {
+        words.split(whereSeparator: \.isWhitespace).allSatisfy {
+            title.localizedStandardContains($0) || address?.absoluteString.localizedStandardContains($0) == true
+        }
+    }
+
+    /// Whatever sheet is up, gone: something asked for from outside Lun
+    /// comes in front.
+    func putSheetsAway() {
+        settings = false
+        showingBookmarks = false
+        showingOthers = false
+        showingHistory = false
+        showingDownloads = false
+        siteSheet = false
     }
 
     /// A link held and sent to a tab of its own, in front or behind.
@@ -1317,7 +1362,12 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // site still open as they always did.
         let openerHost = webView.url?.host()?.lowercased()
         if Shield.shared.enabled, !Shield.shared.isPaused(on: openerHost), Browser.popUnder(action, windowFeatures, from: webView.url) {
-            say(String(localized: "Pop-up blocked"))
+            let isPrivate = tabs.first { $0.web === webView }?.isPrivate ?? false
+            let target = action.request.url
+            // Now and then it was wanted: one tap has it back.
+            say(String(localized: "Pop-up blocked"), remedy: target.map { url in
+                Remedy(title: String(localized: "Open")) { [weak self] in self?.open(url, private: isPrivate, behind: false) }
+            })
             return nil
         }
         // The child must not share the opener's content controller: closing
