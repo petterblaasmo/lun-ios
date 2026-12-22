@@ -115,7 +115,20 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     var duskFrames: [WKFrameInfo] = []
 
     /// What the page last looked like, for walking past it and the sheet.
-    @Published private(set) var snapshot: UIImage?
+    /// Whole, and only for a few tabs at a time (Pictures): `picture` is
+    /// what to show.
+    @Published private(set) var snapshot: UIImage? {
+        didSet {
+            guard snapshot != nil else { return }
+            if small != nil { small = nil }
+            Pictures.shared.took(self)
+        }
+    }
+    /// The same picture as wide as its card, while the whole one is let go.
+    @Published private(set) var small: UIImage?
+    var picture: UIImage? { snapshot ?? small }
+    /// The whole picture is being read back.
+    private var fetching = false
     /// One letter, when the tab has been pinned.
     @Published var pin: String?
     /// The pin's own name for it everywhere (the Mac's PinDef id), the page
@@ -303,7 +316,6 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         address = url
         self.title = title
         kept = history
-        snapshot = Snapshots.read(key)
     }
 
     /// Back and forward, as written down while a restored tab hasn't loaded.
@@ -328,7 +340,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         }
         guard let url = pending else { return }
         pending = nil
-        waking = snapshot != nil
+        waking = pictureNow() != nil
         if let kept {
             self.kept = nil
             web.interactionState = kept
@@ -535,9 +547,63 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         snap { _ in }
     }
 
+    // MARK: its picture, in memory or not (Pictures)
+
+    /// The whole picture, read back now if it was let go: for the page
+    /// about to grow out of its card. A private tab's is never on disk.
+    func pictureNow() -> UIImage? {
+        if snapshot == nil, !isBlank, !isPrivate, let read = Snapshots.read(key) { snapshot = read }
+        return picture
+    }
+
+    /// The whole picture wanted soon: the page beside this one, walked to.
+    func needPicture() {
+        guard snapshot == nil, !fetching, !isBlank, !isPrivate else { return }
+        fetching = true
+        Snapshots.read(key, width: nil) { [weak self] image in
+            guard let self else { return }
+            fetching = false
+            // A newer one was taken meanwhile: that one.
+            if snapshot == nil, let image { snapshot = image }
+        }
+    }
+
+    /// Its card is on screen, `width` pixels across.
+    func needSmall(width: CGFloat) {
+        guard !isBlank, !isPrivate else { return }
+        if let small, small.size.width * small.scale >= width - 1 { return }
+        Snapshots.read(key, width: width) { [weak self] image in
+            guard let self, snapshot == nil, let image else { return }
+            small = image
+            Pictures.shared.tookSmall(self)
+        }
+    }
+
+    /// The whole picture let go. `width`: its card is on screen, or has
+    /// nowhere else to come from, so one that wide takes its place first.
+    func shrink(to width: CGFloat?) {
+        guard let whole = snapshot else { return }
+        guard let width else {
+            snapshot = nil
+            return
+        }
+        Snapshots.scaled(whole, width: width) { [weak self] image in
+            // Taken again meanwhile: that one stays.
+            guard let self, let image, snapshot === whole else { return }
+            small = image
+            snapshot = nil
+            Pictures.shared.tookSmall(self)
+        }
+    }
+
+    func dropSmall() {
+        small = nil
+    }
+
     /// `keepingPicture`: put away with its profile, to come back with it.
     func close(keepingPicture: Bool = false) {
         dnsRetry.stop()
+        Pictures.shared.forget(self)
         if !keepingPicture { Snapshots.remove(key) }
         watch = []
         scrolled = nil
@@ -605,6 +671,10 @@ enum Snapshots {
     private static let folder = Store.folder.appendingPathComponent("snapshots", isDirectory: true)
     private static func file(_ key: String) -> URL { folder.appendingPathComponent(key + ".jpg") }
 
+    /// One after the other, so a picture read back is the last one written
+    /// and one removed stays removed.
+    private static let queue = DispatchQueue(label: "snapshots", qos: .userInitiated)
+
     static func read(_ key: String) -> UIImage? {
         guard let data = try? Data(contentsOf: file(key)),
               let image = UIImage(data: data, scale: UIScreen.main.scale) else { return nil }
@@ -615,6 +685,30 @@ enum Snapshots {
             return nil
         }
         return image
+    }
+
+    /// The same, off the main thread and ready to draw; no wider than
+    /// `width` pixels when given.
+    static func read(_ key: String, width: CGFloat?, _ done: @escaping @MainActor (UIImage?) -> Void) {
+        queue.async {
+            let image = read(key).flatMap { whole in width.flatMap { fit(whole, $0) } ?? whole.preparingForDisplay() }
+            DispatchQueue.main.async { MainActor.assumeIsolated { done(image) } }
+        }
+    }
+
+    /// A picture made as narrow as a card, off the main thread.
+    static func scaled(_ image: UIImage, width: CGFloat, _ done: @escaping @MainActor (UIImage?) -> Void) {
+        queue.async {
+            let small = fit(image, width) ?? image
+            DispatchQueue.main.async { MainActor.assumeIsolated { done(small) } }
+        }
+    }
+
+    /// Nil when it is that narrow already.
+    private static func fit(_ image: UIImage, _ width: CGFloat) -> UIImage? {
+        guard let cg = image.cgImage, width > 0, CGFloat(cg.width) > width else { return nil }
+        let size = CGSize(width: width.rounded(), height: (CGFloat(cg.height) * width / CGFloat(cg.width)).rounded())
+        return UIImage(cgImage: cg).preparingThumbnail(of: size)
     }
 
     /// Black all over, as only a page that hadn't drawn is.
@@ -634,7 +728,7 @@ enum Snapshots {
 
     static func write(_ image: UIImage, for key: String) {
         let file = file(key)
-        DispatchQueue.global(qos: .utility).async {
+        queue.async {
             guard let data = image.jpegData(compressionQuality: 0.7) else { return }
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try? data.write(to: file, options: .atomic)
@@ -643,13 +737,13 @@ enum Snapshots {
 
     static func remove(_ key: String) {
         let file = file(key)
-        DispatchQueue.global(qos: .utility).async { try? FileManager.default.removeItem(at: file) }
+        queue.async { try? FileManager.default.removeItem(at: file) }
     }
 
     /// Every picture whose tab is gone: left over from a launch that ended
     /// before it could clear up after itself.
     static func prune(keeping keys: Set<String>) {
-        DispatchQueue.global(qos: .utility).async {
+        queue.async {
             let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
             for file in files where !keys.contains(file.deletingPathExtension().lastPathComponent) {
                 try? FileManager.default.removeItem(at: file)

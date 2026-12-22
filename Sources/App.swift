@@ -379,7 +379,7 @@ struct ContentView: View {
             } else if !open, frozen != nil, let tab = browser.active, frozenID != tab.id {
                 // Another card was picked: it's that page that grows out of
                 // its card, from the picture it has.
-                frozen = tab.isBlank ? UIImage() : (tab.snapshot ?? UIImage())
+                frozen = tab.isBlank ? UIImage() : (tab.pictureNow() ?? UIImage())
                 frozenID = tab.id
                 go()
             } else if !open, frozen != nil, let tab = browser.active, let image = tab.now() {
@@ -574,7 +574,7 @@ struct ContentView: View {
                 // Pulled down from a card: that page grows out of it.
                 guard let tab = browser.tabs.first(where: { $0.id == id }) else { return }
                 browser.hold(tab)
-                frozen = tab.isBlank ? UIImage() : (tab.snapshot ?? UIImage())
+                frozen = tab.isBlank ? UIImage() : (tab.pictureNow() ?? UIImage())
                 frozenID = tab.id
             },
             lift: lift,
@@ -713,7 +713,7 @@ struct ContentView: View {
         freezing = true
         tab.snap { image in
             freezing = false
-            frozen = image ?? tab.snapshot ?? UIImage()
+            frozen = image ?? tab.pictureNow() ?? UIImage()
             if let image { tab.keep(image) }
             frozenID = tab.id
             then?()
@@ -747,6 +747,7 @@ struct ContentView: View {
         }
         let moved = moved - walkFrom
         let reach = moved < 0 ? 1 : -1
+        browser.neighbour(reach)?.needPicture()
         // Past the first page there is nothing: the page gives, and comes
         // back. Past the last there is a new one.
         let open = browser.neighbour(reach) != nil || reach == 1
