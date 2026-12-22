@@ -56,6 +56,7 @@ final class Browser: NSObject, ObservableObject {
     /// The folder the bookmarks open on (a folder tapped on New tab).
     var bookmarkFolder: Bookmark.ID?
     @Published var showingOthers = false
+    @Published var showingHistory = false
     /// "This site", out of the page's menu.
     @Published var siteSheet = false
     /// Hide Elements: the page in front is being picked from (Site.swift).

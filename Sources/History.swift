@@ -193,7 +193,74 @@ final class History: ObservableObject {
         save()
     }
 
+    /// A page as the History screen shows it.
+    struct Page: Identifiable, Equatable {
+        let key: String
+        let title: String
+        let url: URL
+        let last: Date
+        var id: String { key }
+    }
+
+    struct Day: Identifiable, Equatable {
+        let start: Date
+        var pages: [Page]
+        var id: Date { start }
+    }
+
+    var isEmpty: Bool { visits.isEmpty && searched.isEmpty }
+
+    /// The pages visited, newest first; with words, those that have every
+    /// one of them in their title or address.
+    func pages(matching words: String = "") -> [Page] {
+        let words = words.split(whereSeparator: \.isWhitespace).map(String.init)
+        // A site only here because a page inside it was read (see record)
+        // has no title: it was never on screen itself.
+        let inside = Set(visits.keys.compactMap { key in key.contains("/") ? Self.site(of: key) : nil })
+        return visits.values
+            .filter { visit in
+                if visit.title.isEmpty, inside.contains(visit.key) { return false }
+                return words.allSatisfy {
+                    visit.title.localizedStandardContains($0) || visit.key.localizedStandardContains($0)
+                }
+            }
+            // A page before its own site, whose moment is the page's.
+            .sorted { $0.last == $1.last ? $0.key.count > $1.key.count : $0.last > $1.last }
+            .compactMap { visit in
+                URL(string: visit.url).map { Page(key: visit.key, title: visit.title, url: $0, last: visit.last) }
+            }
+    }
+
+    /// Pages in order, a day at a time.
+    static func days(_ pages: [Page], calendar: Calendar = .current) -> [Day] {
+        pages.reduce(into: []) { days, page in
+            let start = calendar.startOfDay(for: page.last)
+            if days.last?.start == start {
+                days[days.count - 1].pages.append(page)
+            } else {
+                days.append(Day(start: start, pages: [page]))
+            }
+        }
+    }
+
+    /// One page taken out. Its site goes too when only that page had put it
+    /// here, or it would stay behind in the suggestions.
+    func remove(page key: String) {
+        objectWillChange.send()
+        visits[key] = nil
+        let site = Self.site(of: key)
+        if visits[site]?.title.isEmpty == true, !visits.keys.contains(where: { $0.hasPrefix(site + "/") }) {
+            visits[site] = nil
+        }
+        save()
+    }
+
+    private static func site(of key: String) -> String {
+        key.split(separator: "/", maxSplits: 1).first.map(String.init) ?? key
+    }
+
     func forget() {
+        objectWillChange.send()
         visits = [:]
         searched = [:]
         save()
@@ -202,6 +269,7 @@ final class History: ObservableObject {
     /// What was visited since a moment: its places go. A place visited
     /// before and again since goes too; there is no telling the visits apart.
     func forget(since moment: Date) {
+        objectWillChange.send()
         visits = visits.filter { $0.value.last < moment }
         searched = searched.filter { $0.value.last < moment }
         save()

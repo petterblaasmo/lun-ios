@@ -419,6 +419,7 @@ struct ContentView: View {
             browser.settings = false
             browser.showingBookmarks = false
             browser.showingOthers = false
+            browser.showingHistory = false
             browser.siteSheet = false
             if welcoming {
                 Prefs.shared.welcomed = true
@@ -462,6 +463,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $browser.showingOthers) {
             OtherTabs(browser: browser)
+        }
+        .sheet(isPresented: $browser.showingHistory) {
+            HistoryView(browser: browser)
         }
         .sheet(isPresented: $browser.siteSheet) {
             if let tab = browser.active {
