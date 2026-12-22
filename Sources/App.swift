@@ -840,7 +840,12 @@ struct ContentView: View {
             dropped(max(0, moved), speed: speed)
             return
         }
-        guard frozen != nil else { return }
+        // No picture came in time, so nothing went up: only be sure nothing
+        // stays half up.
+        guard frozen != nil else {
+            if lift != 0 { settle(open: false, speed: 0) }
+            return
+        }
         settle(open: Self.goes(lift, up: -speed, opening: true), speed: -speed)
     }
 

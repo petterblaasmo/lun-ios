@@ -187,6 +187,14 @@ final class Browser: NSObject, ObservableObject {
                 }
             }
             .store(in: &bag)
+        // The page in front may have been ended while the app was away.
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in
+                guard let self, !self.retired else { return }
+                self.active?.wake()
+                self.peek?.tab.wake()
+            }
+            .store(in: &bag)
         let saved = Session.read(from: Profiles.session(profileID))
         guard !saved.tabs.isEmpty else {
             adopt(makeTab())
@@ -349,6 +357,8 @@ final class Browser: NSObject, ObservableObject {
 
     func close(_ tab: Tab) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        passingVeils[tab.id] = nil
+        typedTo[tab.id] = nil
         // A pinned tab is put down, not closed: the letter keeps its place.
         if tab.pin != nil {
             tab.close()
@@ -567,6 +577,7 @@ final class Browser: NSObject, ObservableObject {
     }
 
     private func prepare(_ tab: Tab) {
+        tab.bag = []
         tab.web.navigationDelegate = self
         tab.web.uiDelegate = self
         tab.dnsRetry.sight = { [weak self] tab in
@@ -594,11 +605,11 @@ final class Browser: NSObject, ObservableObject {
                 // Another site: its own icon if one is known, its letter if not.
                 tab?.icon = url.flatMap { Favicons.shared.cached($0) }
             }
-            .store(in: &bag)
+            .store(in: &tab.bag)
         tab.$address
             .dropFirst()
             .sink { [weak self] _ in self?.remember() }
-            .store(in: &bag)
+            .store(in: &tab.bag)
         // Dark pages: the page has painted its ground, so it has a look of
         // its own to be seen (see Dusk.look).
         tab.$ground
@@ -608,7 +619,7 @@ final class Browser: NSObject, ObservableObject {
                 guard let self, let tab else { return }
                 self.duskLook(tab)
             }
-            .store(in: &bag)
+            .store(in: &tab.bag)
     }
 
     // MARK: - the page's own menu
@@ -1061,11 +1072,22 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     /// The page's process ended (iOS took its memory back while Search sat
     /// in the background): the page comes back where it was, history and all.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        if let tab = tabs.first(where: { $0.web === webView }), tab.id == activeID {
-            webView.reload()
-        } else if let tab = tabs.first(where: { $0.web === webView }) {
+        let peeked = peek.flatMap { $0.tab.web === webView ? $0.tab : nil }
+        guard let tab = peeked ?? tabs.first(where: { $0.web === webView }) else { return }
+        // Out of sight it waits until it's looked at: loaded again in the
+        // background, it would only be ended again.
+        guard peeked != nil || tab.id == activeID, UIApplication.shared.applicationState != .background else {
             tab.needsReload = true
+            return
         }
+        // A page that brings its own process down does so each time: said,
+        // not loaded over and over until the phone is hot.
+        if tab.deaths.tooMany(at: Date()) {
+            guard let url = webView.url ?? tab.address else { return }
+            tab.failure = Tab.Failure(url: url, reason: String(localized: "This page keeps stopping."))
+            return
+        }
+        tab.revive()
     }
 
     /// Before each page: the ad blocker goes on or off for the site it's

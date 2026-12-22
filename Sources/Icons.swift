@@ -109,15 +109,22 @@ final class Favicons {
         Task { await self.download(candidates, key: key, keep: true) }
     }
 
+    /// One for every icon: one each was never let go of. Without cookies or
+    /// a cache, so nothing a site sends with its icon reaches another
+    /// profile's or a private tab's.
+    private static let session: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 8
+        config.httpCookieStorage = nil
+        config.urlCache = nil
+        config.urlCredentialStorage = nil
+        return URLSession(configuration: config)
+    }()
+
     private func download(_ candidates: [URL], key: String, keep: Bool) async {
         defer { busy.remove(key) }
-        let session = URLSession(configuration: {
-            let config = URLSessionConfiguration.ephemeral
-            config.timeoutIntervalForRequest = 8
-            return config
-        }())
         for candidate in candidates {
-            guard let (data, response) = try? await session.data(from: candidate),
+            guard let (data, response) = try? await Favicons.session.data(from: candidate),
                   (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
                   data.count > 60, data.count < 2_000_000
             else { continue }

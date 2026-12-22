@@ -660,6 +660,16 @@
         }
       }
     },
+    "This page keeps stopping.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette page s’arrête sans cesse."
+          }
+        }
+      }
+    },
     "This page says": {
       "localizations": {
         "fr": {
