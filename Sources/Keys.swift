@@ -33,6 +33,55 @@ final class Shortcuts: UIResponder, UIApplicationDelegate {
         return MainActor.assumeIsolated { Shortcuts.turning } ? .allButUpsideDown : .portrait
     }
 
+    // MARK: - the icon, held
+
+    /// What Lun's icon offers when it's held.
+    enum Quick: String, CaseIterable {
+        case newTab, newPrivate
+
+        var item: UIApplicationShortcutItem {
+            UIApplicationShortcutItem(
+                type: rawValue,
+                localizedTitle: self == .newTab ? String(localized: "New Tab") : String(localized: "New Private Tab"),
+                localizedSubtitle: nil,
+                icon: UIApplicationShortcutIcon(systemImageName: self == .newTab ? "plus" : "eyeglasses")
+            )
+        }
+    }
+
+    /// Asked for before there was a browser to do it: the icon launched Lun.
+    @MainActor static var asked: Quick?
+
+    @MainActor static func runAsked() {
+        guard let quick = asked, let browser else { return }
+        asked = nil
+        browser.putSheetsAway()
+        browser.newTab(private: quick == .newPrivate)
+    }
+
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        application.shortcutItems = Quick.allCases.map(\.item)
+        return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        Shortcuts.asked = options.shortcutItem.flatMap { Quick(rawValue: $0.type) }
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = Held.self
+        return configuration
+    }
+
+    /// The icon held while Lun is already running.
+    final class Held: UIResponder, UIWindowSceneDelegate {
+        func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem) async -> Bool {
+            guard let quick = Quick(rawValue: item.type) else { return false }
+            Shortcuts.asked = quick
+            Shortcuts.runAsked()
+            return true
+        }
+    }
+
     /// Run on an iPad as an iPhone app: the idiom says phone, the hardware
     /// says iPad. Held to portrait there, the app shows up turned on its side
     /// when the iPad is held the long way, so it turns with the iPad instead.

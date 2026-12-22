@@ -346,7 +346,17 @@ struct ContentView: View {
                 }
 
                 if let words = browser.toast {
-                    Text(words)
+                    HStack(spacing: 12) {
+                        Text(words)
+                        if let remedy = browser.remedy {
+                            Button(remedy.title) { browser.remedied() }
+                                .fontWeight(.semibold)
+                                .buttonStyle(.plain)
+                                // As tall as a finger needs, without the
+                                // word's capsule growing for it.
+                                .contentShape(Rectangle().inset(by: -14))
+                        }
+                    }
                         .font(.scaled(13))
                         .foregroundStyle(Palette.ink)
                         .padding(.horizontal, 15)
@@ -354,7 +364,7 @@ struct ContentView: View {
                         .background(Glass(shape: Capsule()))
                         .padding(.bottom, Metrics.pill + 22)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .allowsHitTesting(false)
+                        .allowsHitTesting(browser.remedy != nil)
                 }
             }
             // The whole width, the camera's column included: what sits in
@@ -416,12 +426,7 @@ struct ContentView: View {
         // A link from another app (Search as the default browser): the page,
         // in front, whatever was showing over it.
         .onOpenURL { url in
-            browser.settings = false
-            browser.showingBookmarks = false
-            browser.showingOthers = false
-            browser.showingHistory = false
-            browser.showingDownloads = false
-            browser.siteSheet = false
+            browser.putSheetsAway()
             if welcoming {
                 Prefs.shared.welcomed = true
                 welcoming = false
@@ -489,6 +494,7 @@ struct ContentView: View {
         }
         .onAppear {
             Shortcuts.browser = browser
+            Shortcuts.runAsked()
             #if DEBUG
             // Test runs: `-open https://…` opens it, no typing needed.
             if let address = UserDefaults.standard.string(forKey: "open"), let url = URL(string: address) {

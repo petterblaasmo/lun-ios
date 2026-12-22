@@ -860,6 +860,46 @@
         }
       }
     },
+    "Search Tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans les onglets"
+          }
+        }
+      }
+    },
+    "No tab found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun onglet trouvé"
+          }
+        }
+      }
+    },
+    "No tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun onglet"
+          }
+        }
+      }
+    },
+    "No private tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun onglet privé"
+          }
+        }
+      }
+    },
     "New Tab": {
       "localizations": {
         "fr": {
