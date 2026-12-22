@@ -935,6 +935,39 @@ final class Bookmarks: ObservableObject {
         changed()
     }
 
+    /// A name, an address or a folder changed. Nothing written, and nothing
+    /// sent to the Mac, when it comes out the same.
+    private func put(_ fresh: [Bookmark]) {
+        guard fresh != roots else { return }
+        roots = fresh
+        changed()
+    }
+
+    /// `url` is left out for a folder.
+    func edit(_ id: Bookmark.ID, title: String, url: String?) {
+        put(Bookmarks.changing(id, in: roots) { node in
+            node.title = title
+            if !node.isFolder, let url { node.url = url }
+        })
+    }
+
+    func add(_ node: Bookmark, to folder: Bookmark.ID?) {
+        put(Bookmarks.adding(node, to: folder, in: roots))
+    }
+
+    func move(_ id: Bookmark.ID, to folder: Bookmark.ID?) {
+        put(Bookmarks.moving(id, to: folder, in: roots))
+    }
+
+    func reorder(in folder: Bookmark.ID?, from: IndexSet, to: Int) {
+        guard let folder else {
+            var fresh = roots
+            fresh.move(fromOffsets: from, toOffset: to)
+            return put(fresh)
+        }
+        put(Bookmarks.changing(folder, in: roots) { $0.children?.move(fromOffsets: from, toOffset: to) })
+    }
+
     /// The last bookmark was taken away here, on purpose: an empty list may
     /// go up then, and only then.
     private(set) var emptiedByHand = false
@@ -972,6 +1005,54 @@ final class Bookmarks: ObservableObject {
 
     static func flat(_ nodes: [Bookmark]) -> [Bookmark] {
         nodes.flatMap { node in [node] + flat(node.children ?? []) }
+    }
+
+    static func changing(_ id: Bookmark.ID, in nodes: [Bookmark], _ change: (inout Bookmark) -> Void) -> [Bookmark] {
+        nodes.map { node in
+            var node = node
+            if node.id == id {
+                change(&node)
+            } else if let children = node.children {
+                node.children = changing(id, in: children, change)
+            }
+            return node
+        }
+    }
+
+    /// Last in the folder, or at the top level without one. A folder gone
+    /// meanwhile (deleted on the Mac) means the top level: never lost.
+    static func adding(_ node: Bookmark, to folder: Bookmark.ID?, in nodes: [Bookmark]) -> [Bookmark] {
+        guard let folder, flat(nodes).contains(where: { $0.id == folder && $0.isFolder }) else { return nodes + [node] }
+        return changing(folder, in: nodes) { $0.children = ($0.children ?? []) + [node] }
+    }
+
+    /// Never into itself or a folder inside it, and where it is already it
+    /// keeps its place.
+    static func moving(_ id: Bookmark.ID, to folder: Bookmark.ID?, in nodes: [Bookmark]) -> [Bookmark] {
+        guard let node = flat(nodes).first(where: { $0.id == id }), parent(of: id, in: nodes) != folder else { return nodes }
+        if let folder, flat([node]).contains(where: { $0.id == folder }) { return nodes }
+        return adding(node, to: folder, in: removing(id, from: nodes))
+    }
+
+    /// The folder it is in, nil at the top level.
+    static func parent(of id: Bookmark.ID, in nodes: [Bookmark]) -> Bookmark.ID? {
+        flat(nodes).first { $0.children?.contains { $0.id == id } == true }?.id
+    }
+
+    /// Every folder with how deep it is, but for one and what's in it.
+    static func folders(in nodes: [Bookmark], but id: Bookmark.ID? = nil, depth: Int = 0) -> [(node: Bookmark, depth: Int)] {
+        nodes.filter { $0.isFolder && $0.id != id }
+            .flatMap { [($0, depth)] + folders(in: $0.children ?? [], but: id, depth: depth + 1) }
+    }
+
+    /// Those with every word in their name or address.
+    static func matching(_ words: String, in nodes: [Bookmark]) -> [Bookmark] {
+        let words = words.split(whereSeparator: \.isWhitespace)
+        return flat(nodes).filter { node in
+            words.allSatisfy {
+                node.title.localizedStandardContains($0) || node.url?.localizedStandardContains($0) == true
+            }
+        }
     }
 
     private static func removing(_ id: Bookmark.ID, from nodes: [Bookmark]) -> [Bookmark] {
@@ -1156,102 +1237,6 @@ struct OtherTabs: View {
         .tint(Palette.ink)
     }
 }
-
-/// The bookmarks: folders open, sites open in a tab, the page in front can
-/// be added, and a swipe takes one away.
-struct BookmarksView: View {
-    @ObservedObject var browser: Browser
-    @ObservedObject private var store = Bookmarks.shared
-    @Environment(\.dismiss) private var done
-
-    /// Opened from a folder on New tab: that folder, Bookmarks behind it.
-    @State private var path: [Bookmark.ID]
-
-    init(browser: Browser) {
-        self.browser = browser
-        _path = State(initialValue: browser.bookmarkFolder.map { [$0] } ?? [])
-        browser.bookmarkFolder = nil
-    }
-
-    var body: some View {
-        NavigationStack(path: $path) {
-            Folder(browser: browser, nodes: store.roots, done: { done() })
-                .navigationTitle("Bookmarks")
-                .navigationBarTitleDisplayMode(.inline)
-                .navigationDestination(for: Bookmark.ID.self) { id in
-                    let node = Bookmarks.flat(store.roots).first { $0.id == id }
-                    Folder(browser: browser, nodes: node?.children ?? [], done: { done() })
-                        .navigationTitle(node?.title ?? "")
-                        .navigationBarTitleDisplayMode(.inline)
-                }
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { done() } }
-                    if let tab = browser.active, let url = tab.address, !tab.isPrivate, !store.contains(url) {
-                        ToolbarItem(placement: .bottomBar) {
-                            Button {
-                                Feel.tick()
-                                store.add(url, title: tab.title)
-                            } label: {
-                                Label("Add this page", systemImage: "plus")
-                                    .labelStyle(.titleAndIcon)
-                            }
-                        }
-                    }
-                }
-        }
-        .tint(Palette.ink)
-    }
-
-    private struct Folder: View {
-        @ObservedObject var browser: Browser
-        let nodes: [Bookmark]
-        let done: () -> Void
-
-        var body: some View {
-            List {
-                if nodes.isEmpty {
-                    Text(Prefs.shared.sync
-                         ? "No bookmarks yet. Add the page you're on; the ones you keep in Lun on your Mac show here too."
-                         : "No bookmarks yet. Add the page you're on, or turn on sync to bring your Mac's.")
-                        .foregroundStyle(Palette.muted)
-                }
-                ForEach(nodes) { node in
-                    if node.isFolder {
-                        NavigationLink(value: node.id) {
-                            // Its name where the sites' names are.
-                            HStack(spacing: 12) {
-                                Image(systemName: "folder")
-                                    .font(.scaled(17))
-                                    .frame(width: 24, height: 24)
-                                Text(node.title).font(.scaled(15)).lineLimit(1)
-                            }
-                        }
-                    } else {
-                        Button {
-                            Feel.tick()
-                            if let url = node.url.flatMap(URL.init(string:)) { browser.open(url) }
-                            done()
-                        } label: {
-                            HStack(spacing: 12) {
-                                SiteIcon(url: node.url.flatMap(URL.init(string:)), size: 24)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(node.title).font(.scaled(15)).foregroundStyle(Palette.ink).lineLimit(1)
-                                    if let url = node.url.flatMap(URL.init(string:)) {
-                                        Text(Address.host(url)).font(.scaled(12.5)).foregroundStyle(Palette.muted)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .onDelete { offsets in
-                    for index in offsets { Bookmarks.shared.remove(nodes[index].id) }
-                }
-            }
-        }
-    }
-}
-
 
 /// A site's own small icon, the one its tab wears: the letter until it is
 /// there. Fetched once and kept (Favicons), then drawn at once.
