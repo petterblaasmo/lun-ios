@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import WebKit
 
@@ -61,6 +62,23 @@ enum Web {
         let os = ProcessInfo.processInfo.operatingSystemVersion
         return "Version/\(os.majorVersion).\(os.minorVersion) Mobile/15E148 Safari/604.1"
     }()
+}
+
+/// When a page's process ended, to tell a page iOS took the memory of from
+/// one that ends itself every time it's loaded.
+struct Deaths {
+    static let most = 3
+    static let within: TimeInterval = 60
+    private var times: [Date] = []
+
+    /// One more. True at the third inside a minute, and counting afresh from
+    /// there, so trying again is given the same chances.
+    mutating func tooMany(at now: Date) -> Bool {
+        times = times.filter { now.timeIntervalSince($0) < Self.within } + [now]
+        guard times.count >= Self.most else { return false }
+        times = []
+        return true
+    }
 }
 
 /// What a page's scrolling tells the pill.
@@ -264,9 +282,16 @@ final class Tab: NSObject, ObservableObject, Identifiable {
             web.observe(\.canGoForward, options: [.new]) { [weak self] _, _ in
                 MainActor.assumeIsolated { self?.canGoForward = self?.web.canGoForward ?? false }
             },
-            web.observe(\.fullscreenState, options: [.new]) { web, _ in
+            web.observe(\.fullscreenState, options: [.new]) { [weak self] web, _ in
                 MainActor.assumeIsolated {
                     Shortcuts.turning = web.fullscreenState == .inFullscreen || web.fullscreenState == .enteringFullscreen
+                    // The colours read while a player filled the screen
+                    // were its own: the page's again.
+                    guard web.fullscreenState == .notInFullscreen else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        self?.readGround()
+                        self?.readEdge()
+                    }
                 }
             },
             // The page's background as soon as it paints it, and whenever it
@@ -311,6 +336,20 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// Its page's process went while it was out of sight: loaded again
     /// when it's shown.
     var needsReload = false
+    /// How often its page's process has gone lately.
+    var deaths = Deaths()
+    /// What the browser listens to this tab for, let go of with it.
+    var bag = Set<AnyCancellable>()
+
+    /// The page once more, after its process went. One that went before the
+    /// page had come in left WebKit no address to load again: ours, then.
+    func revive() {
+        if web.url != nil {
+            web.reload()
+        } else if let address {
+            web.load(URLRequest(url: address))
+        }
+    }
 
     /// Back and forward, to be written down; a tab not loaded yet keeps
     /// what it came back with. Not past a size worth keeping.
@@ -324,7 +363,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     func wake() {
         if needsReload {
             needsReload = false
-            web.reload()
+            revive()
         }
         guard let url = pending else { return }
         pending = nil
@@ -540,9 +579,15 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         dnsRetry.stop()
         if !keepingPicture { Snapshots.remove(key) }
         watch = []
+        bag = []
         scrolled = nil
         web.scrollView.delegate = nil
         web.stopLoading()
+        // Quiet at once, picture in picture and full screen included: it
+        // played on until WebKit got round to letting the page go.
+        web.pauseAllMediaPlayback()
+        web.closeAllMediaPresentations()
+        web.setAllMediaPlaybackSuspended(true)
         web.navigationDelegate = nil
         web.uiDelegate = nil
         // Off the screen for good: a closed page never shows behind the

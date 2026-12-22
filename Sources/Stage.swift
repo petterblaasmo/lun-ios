@@ -141,13 +141,22 @@ final class StageView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        // In full screen WebKit has the page in a window of its own, which
+        // went black when a layout here (the phone turned) took it back.
+        if Self.away(current) { return }
         if let current, current.superview !== self, window != nil {
             addSubview(current)
         }
         current?.frame = bounds
     }
 
+    private static func away(_ page: UIView?) -> Bool {
+        guard let web = page as? WKWebView else { return false }
+        return web.fullscreenState != .notInFullscreen
+    }
+
     func show(_ page: UIView?) {
+        if page != nil, page === current, Self.away(page) { return }
         // Not "is it the same view" but "is it here": a web view can have only
         // one superview, and another stage asking for it takes it away.
         if let page, page.superview === self {
