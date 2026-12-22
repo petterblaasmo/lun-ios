@@ -7,6 +7,13 @@ import LocalAuthentication
 
 final class Shortcuts: UIResponder, UIApplicationDelegate {
     @MainActor static weak var browser: Browser?
+    /// UIKit is there: no page may be made before (see SearchApp.browser).
+    @MainActor private(set) static var up = false
+
+    func application(_ application: UIApplication, willFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        Shortcuts.up = true
+        return true
+    }
 
     /// Portrait, the way the app is drawn, except while a video fills the
     /// screen: then the phone can be turned.

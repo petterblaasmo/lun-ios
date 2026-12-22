@@ -194,6 +194,7 @@ final class Front: ObservableObject {
     @Published private(set) var browser: Browser
 
     private init() {
+        assert(Shortcuts.up, "a page made before the app is up ends it when tapped")
         browser = Browser(profile: Profiles.shared.currentID)
         Profiles.shared.tidy()
     }

@@ -6,9 +6,10 @@ import SwiftUI
 @main
 struct SearchApp: App {
     @UIApplicationDelegateAdaptor(Shortcuts.self) private var shortcuts
-    /// The profile in front's browser, made again when another is chosen.
-    @ObservedObject private var front = Front.shared
-    private var browser: Browser { front.browser }
+    /// Only for once the app is up: kept in a property here, it was made
+    /// before UIKit was, and on iOS 27.2 a tap on a page made that early
+    /// ends the app, so every tab brought back at launch did (see Root).
+    private var browser: Browser { Front.shared.browser }
     @ObservedObject private var prefs = Prefs.shared
     @Environment(\.scenePhase) private var phase
 
@@ -18,11 +19,10 @@ struct SearchApp: App {
             if let number = Mock.screen {
                 MockScreen(number: number)
             } else {
-                Shell(browser: browser).id(browser.profileID)
+                Root()
             }
             #else
-            // Everything shown is the profile's: a new one, a new screen.
-            Shell(browser: browser).id(browser.profileID)
+            Root()
             #endif
         }
         .commands { Menus() }
@@ -46,6 +46,17 @@ struct SearchApp: App {
                 browser.active?.dnsRetry.shown()
             }
         }
+    }
+}
+
+/// The profile in front's browser, made again when another is chosen, and
+/// first made here, with the window.
+private struct Root: View {
+    @ObservedObject private var front = Front.shared
+
+    var body: some View {
+        // Everything shown is the profile's: a new one, a new screen.
+        Shell(browser: front.browser).id(front.browser.profileID)
     }
 }
 
