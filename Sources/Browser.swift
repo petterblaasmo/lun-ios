@@ -243,10 +243,25 @@ final class Browser: NSObject, ObservableObject {
     private(set) var offering: Offering?
 
     /// The app going to the background: the page in front is pictured, so it
-    /// is what comes back first next time.
+    /// is what comes back first next time. Everything is on disk before this
+    /// returns, the picture as soon as WebKit has taken it.
     func rest() {
-        active?.capture()
+        let app = UIApplication.shared
+        var task = UIBackgroundTaskIdentifier.invalid
+        let end = {
+            guard task != .invalid else { return }
+            app.endBackgroundTask(task)
+            task = .invalid
+        }
+        task = app.beginBackgroundTask(withName: "put away", expirationHandler: end)
+        if let active {
+            active.snap { _ in Snapshots.settled(end) }
+        } else {
+            end()
+        }
         remember(now: true)
+        history.flush()
+        Store.settle()
     }
 
     // MARK: - tabs
@@ -360,6 +375,9 @@ final class Browser: NSObject, ObservableObject {
         if tabs.isEmpty {
             activeID = nil
             newTab()
+            // Written down as gone, too: left out, the last tab closed was
+            // back at the next launch.
+            remember()
             return
         }
         if activeID == tab.id {
@@ -980,7 +998,7 @@ final class Browser: NSObject, ObservableObject {
         // Left for another profile: what it wrote then is what it has.
         guard !retired else { return }
         if now {
-            Session.write(shape, to: Profiles.session(profileID))
+            Session.write(shape, to: Profiles.session(profileID), now: true)
             Sync.shared.publish(self)
             return
         }
@@ -1668,19 +1686,11 @@ enum Session {
     /// `now`: before this returns, for a profile being left, whose next
     /// launch may read it before a write in the background is done.
     static func writeClosed(_ list: [Entry], to file: URL, now: Bool = false) {
-        put(list, in: file, now: now)
+        Store.put(list, in: file, now: now)
     }
 
     static func write(_ shape: Shape, to file: URL, now: Bool = false) {
-        put(shape, in: file, now: now)
-    }
-
-    private static func put<T: Encodable & Sendable>(_ value: T, in file: URL, now: Bool) {
-        let work = {
-            guard let data = try? JSONEncoder().encode(value) else { return }
-            try? data.write(to: file, options: .atomic)
-        }
-        if now { work() } else { DispatchQueue.global(qos: .utility).async(execute: work) }
+        Store.put(shape, in: file, now: now)
     }
 
     /// The names of the pictures the tabs written down in these files keep.

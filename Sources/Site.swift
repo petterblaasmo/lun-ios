@@ -103,12 +103,7 @@ final class Sites: ObservableObject {
     }
 
     private func save() {
-        let snapshot = all
-        let file = Sites.file
-        DispatchQueue.global(qos: .utility).async {
-            guard let data = try? JSONEncoder().encode(snapshot) else { return }
-            try? data.write(to: file, options: .atomic)
-        }
+        Store.put(all, in: Sites.file)
     }
 }
 

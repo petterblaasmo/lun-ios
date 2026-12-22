@@ -965,16 +965,8 @@ final class Bookmarks: ObservableObject {
         Sync.shared.putBookmarks(roots)
     }
 
-    /// One after the other, never two at once landing in the wrong order.
-    private static let writing = DispatchQueue(label: "bookmarks.write", qos: .utility)
-
     private func write() {
-        let list = roots
-        let file = Bookmarks.file
-        Bookmarks.writing.async {
-            guard let data = try? JSONEncoder().encode(list) else { return }
-            try? data.write(to: file, options: .atomic)
-        }
+        Store.put(roots, in: Bookmarks.file)
     }
 
     static func flat(_ nodes: [Bookmark]) -> [Bookmark] {

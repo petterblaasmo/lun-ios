@@ -16,7 +16,7 @@ struct Suggestion: Identifiable, Equatable {
     var id: String { (tab != nil ? "tab:" : search ? "search:" : "") + key }
 }
 
-private struct Visit: Codable {
+private struct Visit: Codable, Sendable {
     var url: String
     var key: String
     var title: String
@@ -27,7 +27,7 @@ private struct Visit: Codable {
 /// Words searched for, kept apart from the places: every results page is
 /// one place to `Address.pretty` (google.com/search), so the words were
 /// lost and the same search had to be typed out whole again.
-struct Searched: Codable, Equatable {
+struct Searched: Codable, Equatable, Sendable {
     var words: String
     var count: Int
     var last: Date
@@ -246,22 +246,23 @@ final class History: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self, saving else { return }
             saving = false
-            let (list, words) = kept()
-            let file = file
-            let searchesFile = searchesFile
-            DispatchQueue.global(qos: .utility).async {
-                History.write(list, words, file: file, searchesFile: searchesFile)
-            }
+            write()
         }
     }
 
     /// Written now, before this returns: its profile is being left, and a
-    /// write still waiting would come after the other profile's read.
+    /// write still waiting would come after the other profile's read; or
+    /// Lun is put away, and may never come back to write it.
     func flush() {
         guard saving else { return }
         saving = false
+        write(now: true)
+    }
+
+    private func write(now: Bool = false) {
         let (list, words) = kept()
-        History.write(list, words, file: file, searchesFile: searchesFile)
+        Store.put(list, in: file, now: now)
+        Store.put(words, in: searchesFile, now: now)
     }
 
     /// What is written down: the thousand places and the five hundred
@@ -277,14 +278,5 @@ final class History: ObservableObject {
             .prefix(500)
             .map { $0 }
         return (list, words)
-    }
-
-    private nonisolated static func write(_ list: [Visit], _ words: [Searched], file: URL, searchesFile: URL) {
-        if let data = try? JSONEncoder().encode(list) {
-            try? data.write(to: file, options: .atomic)
-        }
-        if let data = try? JSONEncoder().encode(words) {
-            try? data.write(to: searchesFile, options: .atomic)
-        }
     }
 }

@@ -735,6 +735,11 @@ enum Snapshots {
         }
     }
 
+    /// Told once every picture given to `write` so far is on disk.
+    static func settled(_ done: @escaping @MainActor () -> Void) {
+        queue.async { DispatchQueue.main.async { MainActor.assumeIsolated { done() } } }
+    }
+
     static func remove(_ key: String) {
         let file = file(key)
         queue.async { try? FileManager.default.removeItem(at: file) }
