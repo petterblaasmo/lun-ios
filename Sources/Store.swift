@@ -17,4 +17,23 @@ enum Store {
     }
 
     static let settings = UserDefaults.standard
+
+    /// Every file is written here, one after the other. On a queue that runs
+    /// several at once, an older list of tabs could land on top of a newer
+    /// one: tabs just closed came back, and new ones were gone.
+    private static let writing = DispatchQueue(label: "store.write", qos: .utility)
+
+    /// Puts `value` in `file`. `now`: before this returns, after whatever
+    /// was still waiting to be written.
+    static func put<T: Encodable & Sendable>(_ value: T, in file: URL, now: Bool = false) {
+        let work: @Sendable () -> Void = {
+            guard let data = try? JSONEncoder().encode(value) else { return }
+            try? data.write(to: file, options: .atomic)
+        }
+        if now { writing.sync(execute: work) } else { writing.async(execute: work) }
+    }
+
+    /// Everything still waiting, written before this returns: Lun is being
+    /// put away, and iOS may end it without a word.
+    static func settle() { writing.sync {} }
 }
