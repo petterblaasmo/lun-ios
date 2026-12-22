@@ -84,7 +84,7 @@ struct Card: View {
     var body: some View {
         ZStack {
             Palette.ground
-            if let image = tab?.snapshot {
+            if let image = tab?.picture {
                 // Laid over the ground, not beside it: a picture never gets
                 // to decide how big the card is. The picture is the whole
                 // screen, so filling it scales it evenly and crops nothing.

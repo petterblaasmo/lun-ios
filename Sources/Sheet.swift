@@ -425,7 +425,7 @@ struct Sheet: View {
                     let order = loose
                     let at = order.firstIndex { $0.id == browser.activeID }
                     ForEach(Array(order.enumerated()), id: \.element.id) { index, tab in
-                        Card(tab: tab, live: tab.id == browser.activeID, hidden: browser.locked && tab.isPrivate, pictureHeight: pictureHeight, waiting: zooming == tab.id) {
+                        Card(tab: tab, live: tab.id == browser.activeID, hidden: browser.locked && tab.isPrivate, pictureHeight: pictureHeight, pictureWidth: cardWidth, waiting: zooming == tab.id) {
                             pick(tab)
                         } report: { frames(tab.id, $0) } close: {
                             Feel.tick()
@@ -1052,6 +1052,7 @@ struct Sheet: View {
         /// A private tab while private tabs are locked: no picture, no name.
         var hidden = false
         let pictureHeight: CGFloat
+        let pictureWidth: CGFloat
         /// The page is on its way into this card (or out of it): the card
         /// keeps its place, empty, until it lands.
         var waiting = false
@@ -1070,6 +1071,7 @@ struct Sheet: View {
                     picture
                         .frame(maxWidth: .infinity)
                         .frame(height: pictureHeight)
+                        .modifier(Pictured(tab: tab, width: pictureWidth))
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .opacity(waiting ? 0 : 1)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report($0) }
@@ -1164,7 +1166,7 @@ struct Sheet: View {
                         .font(.scaled(20))
                         .foregroundStyle(Palette.muted)
                 }
-            } else if let image = tab.snapshot, !tab.isBlank {
+            } else if let image = tab.picture, !tab.isBlank {
                 // The top of the page, across its whole width, exactly as
                 // the page zooming into it draws it: filled instead, a page
                 // wider than the card was scaled up and the card changed
@@ -1223,6 +1225,7 @@ struct Sheet: View {
                     .opacity(waiting ? 0 : nameShown)
                 picture
                     .frame(width: width, height: height)
+                    .modifier(Pictured(tab: tab, width: width))
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -1280,7 +1283,7 @@ struct Sheet: View {
                 Palette.wash.overlay {
                     Image(systemName: "lock.fill").font(.scaled(24)).foregroundStyle(Palette.muted)
                 }
-            } else if let image = tab.snapshot, !tab.isBlank {
+            } else if let image = tab.picture, !tab.isBlank {
                 // Drawn as the page zooming into it draws it: across its
                 // whole width, from the top.
                 Image(uiImage: image)

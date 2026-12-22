@@ -173,7 +173,19 @@ final class Browser: NSObject, ObservableObject {
         // brought back from yesterday, or a pin from another device.
         $activeID
             .removeDuplicates()
-            .sink { [weak self] id in self?.tabs.first { $0.id == id }?.wake() }
+            .sink { [weak self] id in
+                guard let self else { return }
+                if let tab = tabs.first(where: { $0.id == id }) {
+                    if tab.snapshot != nil { Pictures.shared.took(tab) }
+                    tab.wake()
+                }
+                // The pages either side of it, ready to be walked to. Later:
+                // this is told before the change.
+                DispatchQueue.main.async { [weak self] in
+                    self?.neighbour(1)?.needPicture()
+                    self?.neighbour(-1)?.needPicture()
+                }
+            }
             .store(in: &bag)
         let saved = Session.read(from: Profiles.session(profileID))
         guard !saved.tabs.isEmpty else {
