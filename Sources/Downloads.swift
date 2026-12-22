@@ -21,6 +21,32 @@ final class Downloads: NSObject, ObservableObject, WKDownloadDelegate {
         case failed
     }
     @Published private(set) var shown: Shown?
+
+    /// One that broke off, to be tried again while the app is open. Never
+    /// written down: a private tab's may be among them.
+    struct Failed: Identifiable {
+        let id = UUID()
+        let name: String
+        let url: URL
+        let isPrivate: Bool
+        /// What WebKit needs to go on from where it stopped, when the site
+        /// allows that, and the half file it goes on with.
+        let resume: Data?
+        let half: URL?
+    }
+    @Published private(set) var failed: [Failed] = []
+    private var names: [ObjectIdentifier: String] = [:]
+    private var privates: Set<ObjectIdentifier> = []
+
+    /// Half files wait here, out of Files, until they're whole.
+    private static let arriving = FileManager.default.temporaryDirectory
+        .appendingPathComponent("Arriving", isDirectory: true)
+
+    private override init() {
+        // Left by a launch that ended half way: nothing can go on with them.
+        try? FileManager.default.removeItem(at: Downloads.arriving)
+        super.init()
+    }
     /// How far along, apart from `shown`: the ring alone redraws as it
     /// fills, never the menu under the finger.
     let part = Part()
@@ -61,22 +87,27 @@ final class Downloads: NSObject, ObservableObject, WKDownloadDelegate {
             // writing and the half file stayed in Files.
             download.cancel { _ in
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    if let file { try? FileManager.default.removeItem(at: file) }
+                    if let file { Downloads.discard(file) }
                 }
             }
         }
         going = [:]
+        names = [:]
+        privates = []
         Feel.tick()
         set(nil)
     }
 
-    static var folder: URL {
+    nonisolated static var folder: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Downloads", isDirectory: true)
     }
 
     func take(_ download: WKDownload, from browser: Browser) {
         self.browser = browser
+        if download.webView?.configuration.websiteDataStore.isPersistent == false {
+            privates.insert(ObjectIdentifier(download))
+        }
         download.delegate = self
         Feel.tick()
         let key = ObjectIdentifier(download)
@@ -99,9 +130,20 @@ final class Downloads: NSObject, ObservableObject, WKDownloadDelegate {
         decideDestinationUsing response: URLResponse,
         suggestedFilename: String
     ) async -> URL? {
-        let folder = Downloads.folder
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let name = suggestedFilename.isEmpty ? "Download" : suggestedFilename
+        // A folder of its own, so the name is free.
+        let folder = Downloads.arriving.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let target = folder.appendingPathComponent(name)
+        landing[ObjectIdentifier(download)] = target
+        names[ObjectIdentifier(download)] = name
+        return target
+    }
+
+    /// A whole file, from where it arrived to Downloads.
+    static func keep(_ file: URL, in folder: URL = Downloads.folder) throws -> URL {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = file.lastPathComponent
         // Never over a file already there: "name 2.pdf", "name 3.pdf"…
         var target = folder.appendingPathComponent(name)
         let stem = target.deletingPathExtension().lastPathComponent
@@ -111,13 +153,27 @@ final class Downloads: NSObject, ObservableObject, WKDownloadDelegate {
             target = folder.appendingPathComponent(kind.isEmpty ? "\(stem) \(count)" : "\(stem) \(count).\(kind)")
             count += 1
         }
-        landing[ObjectIdentifier(download)] = target
+        try FileManager.default.moveItem(at: file, to: target)
+        discard(file)
         return target
     }
 
+    /// A half file and the folder made for it.
+    private static func discard(_ file: URL) {
+        try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+    }
+
     func downloadDidFinish(_ download: WKDownload) {
+        let key = ObjectIdentifier(download)
         finished(download)
-        guard let file = landing.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        names[key] = nil
+        privates.remove(key)
+        guard let half = landing.removeValue(forKey: key) else { return }
+        guard let file = try? Downloads.keep(half) else {
+            Downloads.discard(half)
+            broke()
+            return
+        }
         Feel.done()
         if going.isEmpty {
             // Arrived: a tick in the button, to save or share it, for a
@@ -131,11 +187,87 @@ final class Downloads: NSObject, ObservableObject, WKDownloadDelegate {
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         // Stopped from the button: nothing to say.
         guard going[ObjectIdentifier(download)] != nil else { return }
+        let key = ObjectIdentifier(download)
         finished(download)
-        landing.removeValue(forKey: ObjectIdentifier(download))
+        let half = landing.removeValue(forKey: key)
+        let name = names.removeValue(forKey: key)
+        let isPrivate = privates.remove(key) != nil
+        if resumeData == nil, let half { Downloads.discard(half) }
+        if let url = download.originalRequest?.url {
+            failed.insert(Failed(
+                name: name ?? (url.lastPathComponent.isEmpty ? Address.host(url) : url.lastPathComponent),
+                url: url, isPrivate: isPrivate, resume: resumeData, half: resumeData == nil ? nil : half
+            ), at: 0)
+        }
+        broke()
+    }
+
+    private func broke() {
         Feel.refuse()
         browser?.say(String(localized: "The download didn't finish"))
-        if going.isEmpty { set(.failed, for: 3) } else { progress() }
+        if going.isEmpty { set(.failed, for: 12) } else { progress() }
+    }
+
+    // MARK: - the Downloads screen
+
+    /// A file in Downloads, whoever put it there.
+    struct Item: Identifiable, Equatable {
+        let url: URL
+        let size: Int
+        let date: Date
+        var id: URL { url }
+    }
+
+    /// What is in Downloads, the last to come first.
+    static func files(in folder: URL = Downloads.folder) -> [Item] {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .addedToDirectoryDateKey, .creationDateKey]
+        let found = try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: Array(keys), options: .skipsHiddenFiles
+        )
+        return (found ?? [])
+            .compactMap { url in
+                guard let about = try? url.resourceValues(forKeys: keys), about.isRegularFile == true else { return nil }
+                return Item(url: url, size: about.fileSize ?? 0,
+                            date: about.addedToDirectoryDate ?? about.creationDate ?? .distantPast)
+            }
+            .sorted { $0.date > $1.date }
+    }
+
+    func show() { browser?.showingDownloads = true }
+
+    /// Once more, from where it stopped if the site allows it. A private
+    /// tab's only through a private tab, never with the other tabs' cookies.
+    func retry(_ one: Failed) {
+        guard let browser else { return }
+        guard let web = browser.tabs.first(where: { $0.isPrivate == one.isPrivate })?.web else {
+            browser.say(String(localized: "Open a private tab to try again"))
+            return
+        }
+        failed.removeAll { $0.id == one.id }
+        if let resume = one.resume {
+            web.resumeDownload(fromResumeData: resume) { [weak self] download in
+                guard let self else { return }
+                let key = ObjectIdentifier(download)
+                // It goes on in the file it has, without asking where.
+                landing[key] = one.half
+                names[key] = one.name
+                take(download, from: browser)
+            }
+        } else {
+            web.startDownload(using: URLRequest(url: one.url)) { [weak self] download in
+                self?.take(download, from: browser)
+            }
+        }
+    }
+
+    func drop(_ one: Failed) {
+        failed.removeAll { $0.id == one.id }
+        if let half = one.half { Downloads.discard(half) }
+    }
+
+    /// The last private tab closed: what it tried to download goes with it.
+    func forgetPrivate() {
+        for one in failed where one.isPrivate { drop(one) }
     }
 }
 
@@ -321,7 +453,10 @@ struct DownloadButton: View {
                     Button(role: .destructive) { downloads.cancel() } label: {
                         Label("Stop Download", systemImage: "xmark")
                     }
+                } else if let last = downloads.failed.first {
+                    Button { downloads.retry(last) } label: { Label("Try Again", systemImage: "arrow.clockwise") }
                 }
+                Button { downloads.show() } label: { Label("Downloads", systemImage: "arrow.down.circle") }
             } label: {
                 ZStack {
                     switch shown {
@@ -349,7 +484,7 @@ struct DownloadButton: View {
 }
 
 /// The ring, filling as the file comes.
-private struct Filling: View {
+struct Filling: View {
     @ObservedObject var part: Downloads.Part
 
     var body: some View {

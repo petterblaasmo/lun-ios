@@ -1130,6 +1130,46 @@
         }
       }
     },
+    "No downloads yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de téléchargements"
+          }
+        }
+      }
+    },
+    "Didn't finish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompus"
+          }
+        }
+      }
+    },
+    "Kept in the Files app, in Lun's Downloads folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservés dans l'app Fichiers, dans le dossier Downloads de Lun."
+          }
+        }
+      }
+    },
+    "Open a private tab to try again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez un onglet privé pour réessayer"
+          }
+        }
+      }
+    },
     "Downloads": {
       "localizations": {
         "fr": {

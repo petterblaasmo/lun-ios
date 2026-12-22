@@ -52,7 +52,10 @@ enum Web {
         return fresh
     }
     @MainActor private static var privateKept: WKWebsiteDataStore?
-    @MainActor static func forgetPrivate() { privateKept = nil }
+    @MainActor static func forgetPrivate() {
+        privateKept = nil
+        Downloads.shared.forgetPrivate()
+    }
 
     /// Left alone, WKWebView names no browser at all, and sites serve it their
     /// oldest layout or a captcha. This is the tail Safari sends, with

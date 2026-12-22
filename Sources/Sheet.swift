@@ -762,6 +762,7 @@ struct Sheet: View {
                 }
             }
             Button { browser.showingHistory = true } label: { Label("History", systemImage: "clock") }
+            Button { browser.showingDownloads = true } label: { Label("Downloads", systemImage: "arrow.down.circle") }
             Menu {
                 if browser.closed.isEmpty {
                     Text("Nothing closed lately")
