@@ -1270,6 +1270,26 @@
         }
       }
     },
+    "No history yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore d'historique"
+          }
+        }
+      }
+    },
+    "Clear…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer…"
+          }
+        }
+      }
+    },
     "History cleared": {
       "localizations": {
         "fr": {

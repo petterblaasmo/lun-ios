@@ -196,6 +196,7 @@ struct Sidebar: View {
     private var foot: some View {
         HStack(spacing: 6) {
             round("book", "Bookmarks") { browser.showingBookmarks = true }
+            round("clock", "History") { browser.showingHistory = true }
             round("gearshape", "Settings") { browser.settings = true }
             Spacer()
         }

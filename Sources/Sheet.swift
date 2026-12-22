@@ -761,6 +761,7 @@ struct Sheet: View {
                     Label("Other devices", systemImage: "laptopcomputer.and.iphone")
                 }
             }
+            Button { browser.showingHistory = true } label: { Label("History", systemImage: "clock") }
             Menu {
                 if browser.closed.isEmpty {
                     Text("Nothing closed lately")

@@ -215,16 +215,7 @@ struct Settings: View {
                     browser.say(String(localized: "Deleted from iCloud"))
                 }
             }
-            .confirmationDialog(
-                "Clear the history of…", isPresented: $askingHistory, titleVisibility: .visible
-            ) {
-                Button("The last hour") { clear(since: Date().addingTimeInterval(-3600)) }
-                Button("Today") { clear(since: Calendar.current.startOfDay(for: Date())) }
-                Button("Today and yesterday") {
-                    clear(since: Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: Date()))!)
-                }
-                Button("All time", role: .destructive) { clear(since: nil) }
-            }
+            .clearsHistory(of: browser, asking: $askingHistory)
             .confirmationDialog(
                 "Every site you're signed in to will sign you out.",
                 isPresented: $askingData, titleVisibility: .visible
@@ -240,19 +231,6 @@ struct Settings: View {
             }
         }
         .tint(Palette.ink)
-    }
-
-    /// History from a moment on, or all of it; all of it takes the icons too.
-    private func clear(since moment: Date?) {
-        if let moment {
-            browser.history.forget(since: moment)
-        } else {
-            browser.history.forget()
-            Favicons.shared.forgetAll()
-        }
-        browser.forgetClosed()
-        Feel.tick()
-        browser.say(String(localized: "History cleared"))
     }
 
     static var version: String {
