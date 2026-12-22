@@ -108,35 +108,43 @@ struct Settings: View {
                     Text("A site's cookie pop-up is answered No and closed, usually before you see it.")
                 }
 
-                Section {
-                    Toggle("Sync with iCloud", isOn: Binding(
-                        get: { prefs.sync },
-                        set: { prefs.turnSync($0) }
-                    )).tint(.green)
-                    if prefs.sync {
-                        Toggle("Pins from the Mac", isOn: Binding(
-                            get: { prefs.syncPins },
-                            set: { sync.syncPins($0) }
+                if CloudAccess.granted {
+                    Section {
+                        Toggle("Sync with iCloud", isOn: Binding(
+                            get: { prefs.sync },
+                            set: { prefs.turnSync($0) }
                         )).tint(.green)
-                    }
-                    if prefs.sync, prefs.syncPins, sync.spaces.count > 1 {
-                        Picker("Pins from", selection: Binding(
-                            get: { sync.pinSpace },
-                            set: { sync.choose(space: $0) }
-                        )) {
-                            ForEach(sync.spaces) { Text($0.name).tag($0.id) }
+                        if prefs.sync {
+                            Toggle("Pins from the Mac", isOn: Binding(
+                                get: { prefs.syncPins },
+                                set: { sync.syncPins($0) }
+                            )).tint(.green)
                         }
+                        if prefs.sync, prefs.syncPins, sync.spaces.count > 1 {
+                            Picker("Pins from", selection: Binding(
+                                get: { sync.pinSpace },
+                                set: { sync.choose(space: $0) }
+                            )) {
+                                ForEach(sync.spaces) { Text($0.name).tag($0.id) }
+                            }
+                        }
+                        if prefs.sync, let problem = sync.problem {
+                            Text(problem).foregroundStyle(Palette.muted)
+                        }
+                        Button("Delete Lun's Data from iCloud", role: .destructive) {
+                            askingErase = true
+                        }
+                    } footer: {
+                        Text(Device.pad
+                             ? "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPad and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never."
+                             : "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPhone and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never." as LocalizedStringKey)
                     }
-                    if prefs.sync, let problem = sync.problem {
-                        Text(problem).foregroundStyle(Palette.muted)
+                } else {
+                    Section {
+                        LabeledContent("Sync with iCloud", value: String(localized: "Not in this build"))
+                    } footer: {
+                        Text("Sync needs Lun's own iCloud container, which only Lun's own builds have.")
                     }
-                    Button("Delete Lun's Data from iCloud", role: .destructive) {
-                        askingErase = true
-                    }
-                } footer: {
-                    Text(Device.pad
-                         ? "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPad and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never."
-                         : "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPhone and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never." as LocalizedStringKey)
                 }
 
                 Section {

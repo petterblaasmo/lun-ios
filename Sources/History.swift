@@ -232,7 +232,9 @@ final class History: ObservableObject {
     private func load() {
         if let data = try? Data(contentsOf: file),
            let list = try? JSONDecoder().decode([Visit].self, from: data) {
-            visits = Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
+            // A place twice in the file is one place, not the end of the
+            // launch (uniqueKeysWithValues stops the app on it).
+            visits = Dictionary(list.map { ($0.key, $0) }, uniquingKeysWith: { $0.last > $1.last ? $0 : $1 })
         }
         if let data = try? Data(contentsOf: searchesFile),
            let list = try? JSONDecoder().decode([Searched].self, from: data) {

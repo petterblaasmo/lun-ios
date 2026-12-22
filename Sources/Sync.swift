@@ -184,7 +184,7 @@ final class Sync: NSObject, ObservableObject {
     /// Never with the switch off, whoever calls: Prefs.sync is on only
     /// where somebody turned it on (SyncDefault).
     func start() {
-        guard engine == nil, Prefs.shared.sync else { return }
+        guard engine == nil, Prefs.shared.sync, CloudAccess.granted else { return }
         let database = CKContainer(identifier: Sync.containerID).privateCloudDatabase
         var config = CKSyncEngine.Configuration(database: database, stateSerialization: meta.state, delegate: self)
         config.automaticallySync = true
@@ -216,6 +216,7 @@ final class Sync: NSObject, ObservableObject {
 
     /// Everything Search keeps in iCloud, gone, for every device.
     func erase() {
+        guard CloudAccess.granted else { return }
         let engine = self.engine ?? CKSyncEngine(CKSyncEngine.Configuration(
             database: CKContainer(identifier: Sync.containerID).privateCloudDatabase,
             stateSerialization: meta.state, delegate: self
