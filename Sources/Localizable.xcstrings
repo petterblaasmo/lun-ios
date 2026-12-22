@@ -3002,6 +3002,26 @@
         }
       }
     },
+    "Not in this build": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absent de cette version"
+          }
+        }
+      }
+    },
+    "Sync needs Lun's own iCloud container, which only Lun's own builds have.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La synchronisation a besoin du conteneur iCloud de Lun, que seules les versions publiées par Lun possèdent."
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "fr": {

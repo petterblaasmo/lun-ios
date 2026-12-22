@@ -372,6 +372,8 @@ final class Browser: NSObject, ObservableObject {
         tabs.remove(at: index)
         // The last private tab gone: its cookie jar goes with it.
         if tab.isPrivate, !tabs.contains(where: \.isPrivate) { Web.forgetPrivate() }
+        // Nothing left to lock: kept on, the next private tab opened locked.
+        if !tabs.contains(where: \.isPrivate) { locked = false }
         if tabs.isEmpty {
             activeID = nil
             newTab()
@@ -384,7 +386,6 @@ final class Browser: NSObject, ObservableObject {
             let from = madeFrom.flatMap { $0.tab == tab.id ? $0.from : nil }
             activeID = Browser.front(afterClosing: index, among: tabs.map(\.id), madeFrom: from)
         }
-        if !tabs.contains(where: \.isPrivate) { locked = false }
         remember()
     }
 
