@@ -197,6 +197,7 @@ struct Sidebar: View {
         HStack(spacing: 6) {
             round("book", "Bookmarks") { browser.showingBookmarks = true }
             round("clock", "History") { browser.showingHistory = true }
+            round("arrow.down.circle", "Downloads") { browser.showingDownloads = true }
             round("gearshape", "Settings") { browser.settings = true }
             Spacer()
         }
