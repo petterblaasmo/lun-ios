@@ -57,10 +57,15 @@ final class PageRecoveryTests: XCTestCase {
         let tab = try XCTUnwrap(browser.active)
         tab.go(to: page)
         try await until { await self.answer(tab) == "here" }
-        let kill = Selector(("_killWebContentProcess"))
-        try XCTSkipUnless(tab.web.responds(to: kill))
+        // Ended from here. WebKit's own _killWebContentProcess only asks for
+        // it, and after enough other tests the simulator says no: the page
+        // lives on, and there is nothing to bring back.
+        try XCTSkipUnless(tab.web.responds(to: Selector(("_webProcessIdentifier"))))
+        let process = try XCTUnwrap(tab.web.value(forKey: "_webProcessIdentifier") as? NSNumber).int32Value
+        // Nought, and it would be this app that ended.
+        guard process > 0 else { return XCTFail("the page has no process") }
         _ = try? await tab.web.evaluateJavaScript("document.title = 'old'")
-        tab.web.perform(kill)
+        XCTAssertEqual(kill(process, SIGKILL), 0)
         try await until { await self.answer(tab) == "here" }
         XCTAssertNil(tab.failure)
     }
