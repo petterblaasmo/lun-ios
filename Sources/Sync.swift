@@ -80,11 +80,17 @@ struct SharedSettings: Codable, Equatable {
 // MARK: - the engine
 
 @MainActor
-final class Sync: NSObject, ObservableObject {
-    static let shared = Sync()
+final class Sync: ObservableObject {
+    static let shared = Sync(
+        local: PhoneSide(),
+        file: Store.file("sync.json"),
+        // Never with the switch off, whoever asks: Prefs.sync is on only
+        // where somebody turned it on (SyncDefault).
+        allowed: { Prefs.shared.sync && CloudAccess.granted },
+        makeEngine: { CloudKitEngine(owner: $0, state: $1) }
+    )
 
-    static let containerID = "iCloud.com.lunbrowser.lun"
-    static let zoneID = CKRecordZone.ID(zoneName: "Search", ownerName: CKCurrentUserDefaultName)
+    nonisolated static let containerID = "iCloud.com.lunbrowser.lun"
     /// The Mac's first space, whose pins are the ones there were before spaces.
     static let firstSpace = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
 
@@ -130,11 +136,15 @@ final class Sync: NSObject, ObservableObject {
         browser.adopt(pins: defs)
     }
 
-    private var engine: CKSyncEngine?
+    private(set) var engine: SyncEngine?
+    private let local: SyncSide
+    private let file: URL
+    private let allowed: () -> Bool
+    private let makeEngine: (Sync, CKSyncEngine.State.Serialization?) -> SyncEngine
 
     /// What is kept between launches: the engine's place, each record's
     /// server fields, when each thing last changed, and its last JSON.
-    private struct Meta: Codable {
+    struct Meta: Codable {
         var state: CKSyncEngine.State.Serialization?
         var fields: [String: Data] = [:]
         var at: [String: Date] = [:]
@@ -154,19 +164,21 @@ final class Sync: NSObject, ObservableObject {
         /// stamp (`apply`). Optional, as `unsent`.
         var joining: Set<String>?
     }
-    private var meta = Meta() {
+    private(set) var meta = Meta() {
         // Not joined (off, signed out, erased): the next join recovers.
         didSet { if !meta.joined { recovered = false } }
     }
 
-    private static var file: URL { Store.file("sync.json") }
-
     var deviceID: String { meta.device }
     var isOn: Bool { engine != nil }
 
-    private override init() {
-        super.init()
-        if let data = try? Data(contentsOf: Sync.file),
+    init(local: SyncSide, file: URL, allowed: @escaping () -> Bool,
+         makeEngine: @escaping (Sync, CKSyncEngine.State.Serialization?) -> SyncEngine) {
+        self.local = local
+        self.file = file
+        self.allowed = allowed
+        self.makeEngine = makeEngine
+        if let data = try? Data(contentsOf: file),
            let saved = try? JSONDecoder().decode(Meta.self, from: data) {
             meta = saved
         }
@@ -181,19 +193,11 @@ final class Sync: NSObject, ObservableObject {
 
     // MARK: on and off
 
-    /// Never with the switch off, whoever calls: Prefs.sync is on only
-    /// where somebody turned it on (SyncDefault).
     func start() {
-        guard engine == nil, Prefs.shared.sync, CloudAccess.granted else { return }
-        let database = CKContainer(identifier: Sync.containerID).privateCloudDatabase
-        var config = CKSyncEngine.Configuration(database: database, stateSerialization: meta.state, delegate: self)
-        config.automaticallySync = true
-        let engine = CKSyncEngine(config)
+        guard engine == nil, allowed() else { return }
+        let engine = makeEngine(self, meta.state)
         self.engine = engine
-        if meta.state == nil {
-            engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: Sync.zoneID))])
-        }
-        UIApplication.shared.registerForRemoteNotifications()
+        engine.begin()
         Task.detached { await self.join() }
     }
 
@@ -202,9 +206,9 @@ final class Sync: NSObject, ObservableObject {
         guard let engine else { return }
         let key = "device.\(meta.device)"
         meta.values[key] = nil
-        engine.state.add(pendingRecordZoneChanges: [.deleteRecord(Sync.record(key))])
+        engine.delete([key])
         Task.detached {
-            try? await engine.sendChanges()
+            try? await engine.send()
             await MainActor.run {
                 self.engine = nil
                 self.others = [:]
@@ -217,13 +221,9 @@ final class Sync: NSObject, ObservableObject {
     /// Everything Search keeps in iCloud, gone, for every device.
     func erase() {
         guard CloudAccess.granted else { return }
-        let engine = self.engine ?? CKSyncEngine(CKSyncEngine.Configuration(
-            database: CKContainer(identifier: Sync.containerID).privateCloudDatabase,
-            stateSerialization: meta.state, delegate: self
-        ))
-        engine.state.add(pendingDatabaseChanges: [.deleteZone(Sync.zoneID)])
+        let engine = self.engine ?? makeEngine(self, meta.state)
         Task.detached {
-            try? await engine.sendChanges()
+            try? await engine.eraseZone()
             await MainActor.run {
                 self.engine = nil
                 self.meta = Meta(device: self.meta.device)
@@ -242,14 +242,14 @@ final class Sync: NSObject, ObservableObject {
             Task.detached { await self.join() }
             return
         }
-        Task.detached { try? await engine.fetchChanges() }
+        Task.detached { try? await engine.fetch() }
     }
 
     /// The first fetch, then what is here goes up.
-    private func join() async {
+    func join() async {
         guard let engine else { return }
         do {
-            try await engine.fetchChanges()
+            try await engine.fetch()
             problem = nil
         } catch {
             // Not joined until a first fetch has gone through: nothing here
@@ -275,7 +275,7 @@ final class Sync: NSObject, ObservableObject {
         let personal = browser.flatMap { $0.profileID == Profile.personalID ? $0 : nil }
         // The tabs, not the moment: a device whose tabs haven't changed
         // doesn't write again.
-        let tabs = personal?.deviceTabs ?? DeviceTabs.ios(Session.read(from: Profiles.session(Profile.personalID)))
+        let tabs = personal?.deviceTabs ?? DeviceTabs.ios(local.openTabs())
         let key = "device.\(meta.device)"
         let last = meta.values[key].flatMap { try? JSONDecoder().decode(DeviceTabs.self, from: $0) }
         if last?.tabs != tabs.tabs || last?.name != tabs.name { put(key, tabs) }
@@ -284,10 +284,10 @@ final class Sync: NSObject, ObservableObject {
         // away here by hand: an iPhone that hadn't yet heard the Mac's
         // bookmarks once sent its empty list up, stamped newer, and it
         // emptied the Mac's (18 Nov).
-        if !Bookmarks.shared.roots.isEmpty || Bookmarks.shared.emptiedByHand {
-            putBookmarks(Bookmarks.shared.roots)
+        if !local.bookmarks().isEmpty || local.emptiedByHand {
+            putBookmarks(local.bookmarks())
         }
-        put("settings", Prefs.shared.shared)
+        put("settings", local.settings())
     }
 
     // MARK: nothing is never where a device starts
@@ -303,7 +303,7 @@ final class Sync: NSObject, ObservableObject {
     /// joining takes iCloud's, before anything goes up. Sent instead, the
     /// empty list would be the latest and clear the Mac's (SyncRules).
     private func recover() {
-        guard meta.joined, Prefs.shared.sync, !recovered, let browser else { return }
+        guard meta.joined, allowed(), !recovered, let browser else { return }
         recovered = true
         let pins = "pins.\(pinSpace)"
         if Prefs.shared.syncPins,
@@ -312,14 +312,14 @@ final class Sync: NSObject, ObservableObject {
             browser.adopt(pins: defs)
         }
         let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data))
-        if SyncRules.recovers(mineEmpty: Bookmarks.shared.roots.isEmpty, "bookmarks", record: whole),
+        if SyncRules.recovers(mineEmpty: local.bookmarks().isEmpty, "bookmarks", record: whole),
            let roots = whole.flatMap({ try? JSONDecoder().decode([Bookmark].self, from: $0) }) {
-            Bookmarks.shared.adopt(roots)
+            local.adopt(bookmarks: roots)
         }
     }
 
     /// The engine the last run's unsent records were handed to.
-    private weak var reoffered: CKSyncEngine?
+    private weak var reoffered: SyncEngine?
 
     /// What the last run offered and never saw taken (Lun was ended first),
     /// handed to this engine, once: a removal made just before would
@@ -329,7 +329,7 @@ final class Sync: NSObject, ObservableObject {
         reoffered = engine
         let keys = SyncRules.reoffered(meta.unsent ?? [], values: meta.values)
         guard !keys.isEmpty else { return }
-        engine.state.add(pendingRecordZoneChanges: keys.map { .saveRecord(Sync.record($0)) })
+        engine.save(keys)
     }
 
     /// Everything here has been offered: a record whose union added
@@ -365,7 +365,7 @@ final class Sync: NSObject, ObservableObject {
             meta.fields[key] = nil
             meta.unsent?.remove(key)
             meta.joining?.remove(key)
-            engine.state.add(pendingRecordZoneChanges: [.deleteRecord(Sync.record(key))])
+            engine.delete([key])
         }
         save()
     }
@@ -408,7 +408,7 @@ final class Sync: NSObject, ObservableObject {
         meta.at[key] = Date()
         meta.unsent = (meta.unsent ?? []).union([key])
         save()
-        engine.state.add(pendingRecordZoneChanges: [.saveRecord(Sync.record(key))])
+        engine.save([key])
     }
 
     /// The space whose pins this iPhone shows.
@@ -457,14 +457,18 @@ final class Sync: NSObject, ObservableObject {
 
     // MARK: what comes in
 
-    private func apply(_ record: CKRecord) {
-        let key = record.recordID.recordName
-        meta.fields[key] = Sync.fields(of: record)
-        guard let data = record.encryptedValues["data"] as? Data else { return }
-        let at = record["at"] as? Date ?? record.modificationDate ?? .distantPast
+    /// What one fetch brought, by the engine.
+    func fetched(_ arrivals: [(key: String, data: Data, at: Date, fields: Data?)], gone: [String]) {
+        for record in arrivals { arrived(record.key, data: record.data, at: record.at, fields: record.fields) }
+        for key in gone { removed(key) }
+    }
+
+    /// A record from iCloud, by the engine. `fields`: the server's own.
+    func arrived(_ key: String, data: Data, at: Date, fields: Data?) {
+        meta.fields[key] = fields
         // An empty list of ours never wins over bookmarks that came: what
         // came is kept.
-        let oursEmpty = Sync.bookmarksPart(key) != nil && Bookmarks.shared.roots.isEmpty && !Bookmarks.shared.emptiedByHand
+        let oursEmpty = Sync.bookmarksPart(key) != nil && local.bookmarks().isEmpty && !local.emptiedByHand
         // Joining: everything before the first fetch is done, and after it
         // a record whose first write from here iCloud hasn't taken yet.
         // That one and this have never met (two devices turned on at the
@@ -474,7 +478,7 @@ final class Sync: NSObject, ObservableObject {
         let ours = meta.values[key] == nil ? nil : meta.at[key]
         if SyncRules.arrival(joining: first, ours: ours, theirs: at, lost: oursEmpty) == .stale {
             // Ours is newer: it goes up again over this one.
-            engine?.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
+            engine?.save([key])
             return
         }
         meta.at[key] = at
@@ -515,15 +519,15 @@ final class Sync: NSObject, ObservableObject {
             guard let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data)),
                   var roots = try? decoder.decode([Bookmark].self, from: whole) else { save(); return }
             if first {
-                roots = Bookmarks.union(roots, Bookmarks.shared.roots)
+                roots = Bookmarks.union(roots, local.bookmarks())
                 meta.at[key] = .distantPast
                 meta.joining = (meta.joining ?? []).union([key])
             }
-            Bookmarks.shared.adopt(roots)
+            local.adopt(bookmarks: roots)
             if first {
                 // As the pins: `adopt` sends nothing when the two together
                 // are what was here already, and iCloud doesn't have that.
-                putBookmarks(Bookmarks.shared.roots)
+                putBookmarks(local.bookmarks())
                 settle()
             }
         } else if key == "spaces" {
@@ -538,7 +542,7 @@ final class Sync: NSObject, ObservableObject {
         } else if key == "settings" {
             if let settings = try? decoder.decode(SharedSettings.self, from: data) {
                 canonical(settings)
-                Prefs.shared.adopt(settings)
+                local.adopt(settings: settings)
             }
         }
         showFolders()
@@ -557,77 +561,63 @@ final class Sync: NSObject, ObservableObject {
         if let part = Sync.bookmarksPart(key), part > 1,
            let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data)),
            let roots = try? JSONDecoder().decode([Bookmark].self, from: whole) {
-            Bookmarks.shared.adopt(roots)
+            local.adopt(bookmarks: roots)
         }
         showFolders()
         save()
     }
 
-    /// The record that goes up for a key, on the server's last fields so it
-    /// isn't taken for a stranger.
-    fileprivate func record(for id: CKRecord.ID) -> CKRecord? {
-        let key = id.recordName
+    /// What goes up for a key, on the server's last fields so it isn't
+    /// taken for a stranger.
+    func outgoing(_ key: String) -> (data: Data, at: Date, fields: Data?)? {
         guard let data = meta.values[key] else { return nil }
-        let record = meta.fields[key].flatMap(Sync.record(fields:)) ?? CKRecord(recordType: "Item", recordID: id)
-        record.encryptedValues["data"] = data
-        record["at"] = meta.at[key] ?? Date()
-        return record
+        return (data, meta.at[key] ?? Date(), meta.fields[key])
     }
 
-    fileprivate func sent(_ changes: CKSyncEngine.Event.SentRecordZoneChanges) {
-        for saved in changes.savedRecords {
-            let key = saved.recordID.recordName
-            meta.fields[key] = Sync.fields(of: saved)
-            // Taken by iCloud: no longer owed, and the join is over for it.
+    /// Taken by iCloud: no longer owed, and the join is over for it.
+    /// `data`: what was taken, when the engine says.
+    func saved(_ key: String, fields: Data?, data: Data? = nil) {
+        meta.fields[key] = fields
+        meta.unsent?.remove(key)
+        meta.joining?.remove(key)
+        save()
+    }
+
+    /// A save refused: someone else's version is there. The newer stays.
+    func conflict(_ key: String, serverData: Data?, serverAt: Date, fields: Data?) {
+        meta.fields[key] = fields
+        defer { save() }
+        // Still joining for it: theirs is merged in, not weighed (`arrived`).
+        let joining = meta.joining?.contains(key) == true && serverData != nil
+        if SyncRules.arrival(joining: joining, ours: meta.at[key], theirs: serverAt) == .stale {
+            engine?.save([key])
+        } else {
+            // Ours wasn't taken and isn't owed any more: what goes up
+            // next, if anything, `arrived` offers.
             meta.unsent?.remove(key)
-            meta.joining?.remove(key)
+            meta.at[key] = nil
+            if let serverData { arrived(key, data: serverData, at: serverAt, fields: fields) }
+            settle()
         }
-        var failed = false
-        for failure in changes.failedRecordSaves {
-            let id = failure.record.recordID
-            let key = id.recordName
-            switch failure.error.code {
-            case .serverRecordChanged:
-                // Someone else's version is there: the newer one stays.
-                if let theirs = failure.error.serverRecord {
-                    meta.fields[key] = Sync.fields(of: theirs)
-                    let at = theirs["at"] as? Date ?? .distantPast
-                    // Still joining for it: theirs is merged in, not
-                    // weighed (`apply`).
-                    let joining = meta.joining?.contains(key) == true
-                        && (theirs.encryptedValues["data"] as? Data) != nil
-                    if SyncRules.arrival(joining: joining, ours: meta.at[key], theirs: at) == .stale {
-                        engine?.state.add(pendingRecordZoneChanges: [.saveRecord(id)])
-                    } else {
-                        // Ours wasn't taken and isn't owed any more: what
-                        // goes up next, if anything, `apply` offers.
-                        meta.unsent?.remove(key)
-                        meta.at[key] = nil
-                        apply(theirs)
-                        settle()
-                    }
-                }
-            case .zoneNotFound:
-                engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: Sync.zoneID))])
-                engine?.state.add(pendingRecordZoneChanges: [.saveRecord(id)])
-            case .unknownItem:
-                meta.fields[key] = nil
-                engine?.state.add(pendingRecordZoneChanges: [.saveRecord(id)])
-            case .networkFailure, .networkUnavailable, .serviceUnavailable, .requestRateLimited, .zoneBusy:
-                break // the engine tries again by itself
-            default:
-                // Nothing that fails is quiet: which record, and why.
-                problem = Sync.upload(key, failed: failure.error)
-                failed = true
-            }
-        }
-        if failed {
+    }
+
+    /// Gone from iCloud since it was last written: sent again as new.
+    func forgetFields(_ key: String) {
+        meta.fields[key] = nil
+        engine?.save([key])
+        save()
+    }
+
+    /// One batch is through: whether iCloud took anything of it, and what
+    /// it couldn't, said plainly.
+    func sent(any: Bool, problem: String?) {
+        if let problem {
+            self.problem = problem
             uploadFailed = true
-        } else if uploadFailed, !changes.savedRecords.isEmpty {
-            problem = nil
+        } else if uploadFailed, any {
+            self.problem = nil
             uploadFailed = false
         }
-        save()
     }
 
     private var uploadFailed = false
@@ -645,25 +635,22 @@ final class Sync: NSObject, ObservableObject {
         return String(localized: "Couldn't send \(what(key)): \(why)")
     }
 
-    fileprivate func account(_ change: CKSyncEngine.Event.AccountChange) {
-        switch change.changeType {
-        case .signIn:
+    func account(signedIn: Bool) {
+        if signedIn {
             problem = nil
             Task.detached { await self.join() }
-        case .signOut, .switchAccounts:
-            // Another person's iCloud, or none: nothing of the last one stays.
-            meta = Meta(device: meta.device)
-            others = [:]
-            spaces = []
-            showFolders()
-            problem = String(localized: "Signed out of iCloud")
-            save()
-        @unknown default:
-            break
+            return
         }
+        // Another person's iCloud, or none: nothing of the last one stays.
+        meta = Meta(device: meta.device)
+        others = [:]
+        spaces = []
+        showFolders()
+        problem = String(localized: "Signed out of iCloud")
+        save()
     }
 
-    fileprivate func state(_ update: CKSyncEngine.State.Serialization) {
+    func state(_ update: CKSyncEngine.State.Serialization) {
         meta.state = update
         save()
     }
@@ -671,7 +658,7 @@ final class Sync: NSObject, ObservableObject {
     /// Lun's data was deleted from iCloud, here or on another device:
     /// sync turns off rather than putting it all back. What is on this
     /// device stays.
-    fileprivate func zoneGone() {
+    func zoneGone() {
         meta = Meta(device: meta.device)
         others = [:]
         spaces = []
@@ -697,7 +684,6 @@ final class Sync: NSObject, ObservableObject {
     private func write() {
         guard saving else { return }
         saving = false
-        let file = Sync.file
         guard let data = try? JSONEncoder().encode(meta) else { return }
         try? data.write(to: file, options: .atomic)
     }
@@ -831,27 +817,11 @@ final class Sync: NSObject, ObservableObject {
         return dump(whole)
     }
 
-    static func record(_ key: String) -> CKRecord.ID { CKRecord.ID(recordName: key, zoneID: zoneID) }
-
     fileprivate static let encoder: JSONEncoder = {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         return encoder
     }()
-
-    private static func fields(of record: CKRecord) -> Data {
-        let coder = NSKeyedArchiver(requiringSecureCoding: true)
-        record.encodeSystemFields(with: coder)
-        coder.finishEncoding()
-        return coder.encodedData
-    }
-
-    private static func record(fields: Data) -> CKRecord? {
-        guard let coder = try? NSKeyedUnarchiver(forReadingFrom: fields) else { return nil }
-        coder.requiresSecureCoding = true
-        defer { coder.finishDecoding() }
-        return CKRecord(coder: coder)
-    }
 
     static func say(_ error: Error) -> String {
         guard let error = error as? CKError else { return error.localizedDescription }
@@ -864,43 +834,6 @@ final class Sync: NSObject, ObservableObject {
         case .limitExceeded: return String(localized: "Too big for iCloud to take in one piece.")
         case .networkFailure, .networkUnavailable: return String(localized: "Offline. Sync carries on when you're back.")
         default: return error.localizedDescription
-        }
-    }
-}
-
-extension Sync: CKSyncEngineDelegate {
-    nonisolated func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
-        switch event {
-        case .stateUpdate(let update):
-            await MainActor.run { self.state(update.stateSerialization) }
-        case .accountChange(let change):
-            await MainActor.run { self.account(change) }
-        case .fetchedDatabaseChanges(let changes):
-            let gone = changes.deletions.contains { $0.zoneID == Sync.zoneID }
-            if gone { await MainActor.run { self.zoneGone() } }
-        case .fetchedRecordZoneChanges(let changes):
-            await MainActor.run {
-                // Only from the engine sync runs on: the one `erase` makes
-                // with sync off, to delete the zone, would otherwise bring
-                // the Mac's pins and bookmarks here on its way.
-                guard syncEngine === self.engine else { return }
-                for modification in changes.modifications { self.apply(modification.record) }
-                for deletion in changes.deletions { self.removed(deletion.recordID.recordName) }
-            }
-        case .sentRecordZoneChanges(let changes):
-            await MainActor.run { self.sent(changes) }
-        default:
-            break
-        }
-    }
-
-    nonisolated func nextRecordZoneChangeBatch(
-        _ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine
-    ) async -> CKSyncEngine.RecordZoneChangeBatch? {
-        let pending = syncEngine.state.pendingRecordZoneChanges.filter { context.options.scope.contains($0) }
-        guard !pending.isEmpty else { return nil }
-        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: pending) { id in
-            await MainActor.run { self.record(for: id) }
         }
     }
 }
