@@ -12,13 +12,18 @@ import CloudKit
 // each other without translating.
 //
 // Each thing is the newest version of it, whole: the latest change wins.
-// The first time a device joins, its pins and bookmarks are added to what
-// is already there rather than written over it.
+// Not the bookmarks: a list that comes is met with this iPhone's own one by
+// one (`receive`), by the Mac's own rules (BookmarkMerge.swift). The first
+// time a device joins, its pins and bookmarks are added to what is already
+// there rather than written over it.
 //
 // Two rules keep this iPhone from clearing what the Mac has (SyncRules.swift
 // has them whole): an empty list is never where a device starts, and a join
 // isn't over for a record until iCloud has taken this device's first write
 // of it.
+//
+// CloudKit itself is in SyncEngine.swift. Nothing here knows it from the
+// folder the tests put in its place.
 
 // MARK: - the shapes, the Mac's
 
