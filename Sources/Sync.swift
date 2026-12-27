@@ -161,8 +161,14 @@ final class Sync: ObservableObject {
         /// (the join's union, or one with nothing read under it) is not yet
         /// taken by iCloud, so another device's version has never met this
         /// one's. One that comes meanwhile is merged, not weighed by its
-        /// stamp (`apply`). Optional, as `unsent`.
+        /// stamp (`arrived`). Optional, as `unsent`.
         var joining: Set<String>?
+        /// The bookmarks as iCloud last had them, by record: each as last
+        /// read, or as last taken from here. Never what is still on its way
+        /// up. What is missing from a list that comes was deleted there
+        /// only if it is in this one (ICloudMerge.merge(bookmarks:)).
+        /// Optional, as `unsent` (`bookmarksBase`).
+        var bookmarksBase: [String: Data]?
     }
     private(set) var meta = Meta() {
         // Not joined (off, signed out, erased): the next join recovers.
@@ -193,10 +199,12 @@ final class Sync: ObservableObject {
 
     // MARK: on and off
 
+    /// Only where it is allowed, whoever calls (`shared`).
     func start() {
         guard engine == nil, allowed() else { return }
         let engine = makeEngine(self, meta.state)
         self.engine = engine
+        recoverBookmarks()
         engine.begin()
         Task.detached { await self.join() }
     }
@@ -207,14 +215,17 @@ final class Sync: ObservableObject {
         let key = "device.\(meta.device)"
         meta.values[key] = nil
         engine.delete([key])
+        // Off from now, not from when iCloud has answered: turned on again
+        // before that, it stayed off. And what iCloud had says nothing
+        // about what it has the next time this is on (`join`).
+        self.engine = nil
+        others = [:]
+        meta.joined = false
+        meta.bookmarksBase = nil
+        save()
         Task.detached {
             try? await engine.send()
-            await MainActor.run {
-                self.engine = nil
-                self.others = [:]
-                self.meta.joined = false
-                self.save()
-            }
+            await engine.close()
         }
     }
 
@@ -247,7 +258,9 @@ final class Sync: ObservableObject {
 
     /// The first fetch, then what is here goes up.
     func join() async {
-        guard let engine else { return }
+        guard let engine, fetching !== engine else { return }
+        fetching = engine
+        defer { if fetching === engine { fetching = nil } }
         do {
             try await engine.fetch()
             problem = nil
@@ -257,17 +270,30 @@ final class Sync: ObservableObject {
             problem = Sync.say(error)
             return
         }
-        meta.joined = true
+        // Turned off meanwhile.
+        guard self.engine === engine else { return }
+        let first = !meta.joined
+        if first {
+            // The records it read, and those from the last time sync was
+            // on that haven't changed since.
+            joinBookmarks()
+            meta.bookmarksBase = bookmarksBase()
+            meta.joined = true
+        }
         save()
-        publish(browser)
+        publish(browser, joining: first)
     }
+
+    /// The engine whose first fetch is on its way.
+    private weak var fetching: SyncEngine?
 
     // MARK: what changes here
 
     /// Everything this device has, offered: only what differs goes up.
     /// Only Personal's tabs and pins: with another profile in front (or
     /// none given), Personal's tabs as last written down, and no pins.
-    func publish(_ browser: Browser?) {
+    /// `joining`: the join's own, what was here merged with what iCloud had.
+    func publish(_ browser: Browser?, joining: Bool = false) {
         guard meta.joined else { return }
         recover()
         reoffer()
@@ -280,13 +306,7 @@ final class Sync: ObservableObject {
         let last = meta.values[key].flatMap { try? JSONDecoder().decode(DeviceTabs.self, from: $0) }
         if last?.tabs != tabs.tabs || last?.name != tabs.name { put(key, tabs) }
         if Prefs.shared.syncPins, let personal { putPins(personal.pinDefs) }
-        // Never an empty list over one that isn't, unless they were taken
-        // away here by hand: an iPhone that hadn't yet heard the Mac's
-        // bookmarks once sent its empty list up, stamped newer, and it
-        // emptied the Mac's (18 Nov).
-        if !local.bookmarks().isEmpty || local.emptiedByHand {
-            putBookmarks(local.bookmarks())
-        }
+        send(offer(bookmarks: local.bookmarks(), joining: joining, now: Date()))
         put("settings", local.settings())
     }
 
@@ -296,12 +316,12 @@ final class Sync: ObservableObject {
     private var recovered = false
 
     /// A launch, or a join, that finds nothing here where the last record
-    /// written or read has something: no pins, no bookmarks. The file
-    /// didn't read, or came back empty. Nobody removed them (that is seen
-    /// while Lun runs and stamped then, and kept at once when Lun is put
-    /// away: `flush`), so they come back from that record, as a device
-    /// joining takes iCloud's, before anything goes up. Sent instead, the
-    /// empty list would be the latest and clear the Mac's (SyncRules).
+    /// written or read has something: no pins. The file didn't read, or
+    /// came back empty. Nobody removed them (that is seen while Lun runs
+    /// and stamped then, and kept at once when Lun is put away: `flush`),
+    /// so they come back from that record, as a device joining takes
+    /// iCloud's, before anything goes up. Sent instead, the empty list
+    /// would be the latest and clear the Mac's (SyncRules).
     private func recover() {
         guard meta.joined, allowed(), !recovered, let browser else { return }
         recovered = true
@@ -311,11 +331,33 @@ final class Sync: ObservableObject {
            let defs = meta.values[pins].flatMap({ try? JSONDecoder().decode([PinDef].self, from: $0) }) {
             browser.adopt(pins: defs)
         }
-        let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data))
-        if SyncRules.recovers(mineEmpty: local.bookmarks().isEmpty, "bookmarks", record: whole),
-           let roots = whole.flatMap({ try? JSONDecoder().decode([Bookmark].self, from: $0) }) {
-            local.adopt(bookmarks: roots)
+    }
+
+    /// The same for bookmarks, which are one list whichever profile is in
+    /// front, and they come back when most of them are missing as well: an
+    /// old bookmarks.json put back would go up as the newest list. Fewer
+    /// missing are taken for deleted just before Lun ended, and the list as
+    /// it was is kept in a file in case they weren't.
+    private func recoverBookmarks() {
+        guard meta.joined else { return }
+        if meta.bookmarksBase == nil {
+            meta.bookmarksBase = bookmarksBase()
+            save()
         }
+        let known = ICloudMerge.bookmarks(in: meta.values), mine = local.bookmarks()
+        if mine.isEmpty || ICloudMerge.isLost(known, in: mine) {
+            joinBookmarks()
+        } else {
+            let gone = ICloudMerge.gone(known, from: mine)
+            if !gone.isEmpty { _ = local.keep(known, losing: gone) }
+        }
+    }
+
+    /// What iCloud has, and what only this iPhone has, together.
+    private func joinBookmarks() {
+        let mine = local.bookmarks()
+        let met = ICloudMerge.union(bookmarks: ICloudMerge.bookmarks(in: meta.values), mine)
+        if met != mine { local.adopt(bookmarks: met) }
     }
 
     /// The engine the last run's unsent records were handed to.
@@ -348,26 +390,58 @@ final class Sync: ObservableObject {
         putData(key, data)
     }
 
-    /// The bookmarks: one record while they fit, in parts past the budget
-    /// (SYNC.md, "Big bookmark lists"). Nothing goes when the tree is what
-    /// the parts kept here already say, however they were cut; parts above
-    /// the last are deleted when the tree got shorter.
+    /// The bookmarks changed here.
     func putBookmarks(_ roots: [Bookmark]) {
-        guard let engine, meta.joined, let mine = try? Sync.encoder.encode(roots),
-              let whole = Sync.normal(mine) else { return }
-        let kept = Sync.bookmarksParts(in: meta.values)
-        if let last = Sync.joinBookmarks(kept.map(\.data)), Sync.normal(last) == whole { return }
-        let parts = Sync.splitBookmarks(whole)
-        for (n, data) in parts.enumerated() { putData(Sync.bookmarksKey(n + 1), data) }
-        for (key, _) in kept where (Sync.bookmarksPart(key) ?? 0) > parts.count {
-            meta.values[key] = nil
-            meta.at[key] = nil
-            meta.fields[key] = nil
-            meta.unsent?.remove(key)
-            meta.joining?.remove(key)
-            engine.delete([key])
-        }
+        guard engine != nil, meta.joined else { return }
+        send(offer(bookmarks: roots, now: Date()))
+    }
+
+    /// Owed to iCloud from now on, and handed to the engine.
+    private func send(_ due: [String]) {
+        guard !due.isEmpty else { return }
+        meta.unsent = (meta.unsent ?? []).union(due)
         save()
+        engine?.save(due)
+    }
+
+    /// The bookmarks, as the records that hold them (BookmarkMerge.swift):
+    /// what differs from what was last written or read is stamped and
+    /// returned, to go up. Nothing is, while the records together say this
+    /// list already, wherever they were cut: two devices that cut a little
+    /// differently would otherwise answer each other for ever. `beside`: an
+    /// older version, for the fields this iPhone doesn't know of bookmarks
+    /// the last one lacks.
+    ///
+    /// None goes up only over a record this iPhone has read or written. The
+    /// stamp is always later than the version it goes over, whatever the
+    /// clocks say: a device that takes the latest list whole would
+    /// otherwise put its own back.
+    private func offer(bookmarks roots: [Bookmark], beside: Data? = nil, joining: Bool = false, now: Date) -> [String] {
+        let kept = ICloudMerge.bookmarksParts(meta.values)
+        let last = ICloudMerge.joined(kept)
+        guard !roots.isEmpty || !kept.isEmpty,
+              let whole = ICloudMerge.outgoing(bookmarks: roots, over: ICloudMerge.together(beside, last)),
+              whole != last else { return [] }
+        // One already cut stays cut while it is past what each part is
+        // filled to: not one record here and two there, turn about.
+        var parts = ICloudMerge.split(bookmarks: whole, limit: kept.count > 1 ? ICloudMerge.bookmarksBudget : ICloudMerge.bookmarksLimit)
+        // A record after the last is emptied, never deleted: iCloud refuses
+        // a save over what another device just put there, and not a deletion.
+        while parts.count < (kept.keys.compactMap(ICloudMerge.bookmarksPart).max() ?? 1) { parts.append(Data("[]".utf8)) }
+        let over = kept.keys.compactMap { meta.at[$0] }.max() ?? .distantPast
+        let stamp = max(now, over.addingTimeInterval(1))
+        var due: [String] = []
+        for (n, data) in parts.enumerated() {
+            let key = ICloudMerge.bookmarksKey(n + 1)
+            guard meta.values[key] != data else { continue }
+            meta.values[key] = data
+            meta.at[key] = stamp
+            due.append(key)
+        }
+        // Until iCloud takes it, no other device has seen what this one
+        // had (Meta.joining).
+        if joining || kept.isEmpty { meta.joining = (meta.joining ?? []).union(due) }
+        return due
     }
 
     /// Pins go up over the last version read, so what the Mac keeps in a
@@ -394,10 +468,10 @@ final class Sync: ObservableObject {
     }
 
     private func putData(_ key: String, _ data: Data) {
-        // No pins, no bookmarks or a new install's settings go only over a
-        // record read or written here, so never as where this iPhone
-        // starts: with no record there is nothing to say.
-        guard let engine, meta.joined, meta.values[key] != data,
+        // No pins or a new install's settings go only over a record read or
+        // written here, so never as where this iPhone starts: with no
+        // record there is nothing to say.
+        guard engine != nil, meta.joined, meta.values[key] != data,
               SyncRules.sends(key, data, over: meta.values[key]) else { return }
         // A first write: until iCloud takes it, no other device has seen
         // what this one had (Meta.joining).
@@ -406,9 +480,7 @@ final class Sync: ObservableObject {
         }
         meta.values[key] = data
         meta.at[key] = Date()
-        meta.unsent = (meta.unsent ?? []).union([key])
-        save()
-        engine.save([key])
+        send([key])
     }
 
     /// The space whose pins this iPhone shows.
@@ -457,18 +529,121 @@ final class Sync: ObservableObject {
 
     // MARK: what comes in
 
-    /// What one fetch brought, by the engine.
+    /// What one fetch brought, by the engine: the bookmarks' records are one
+    /// list and are met as one, or a list newly cut in two would read as
+    /// half of it deleted.
     func fetched(_ arrivals: [(key: String, data: Data, at: Date, fields: Data?)], gone: [String]) {
-        for record in arrivals { arrived(record.key, data: record.data, at: record.at, fields: record.fields) }
-        for key in gone { removed(key) }
+        var marks: [BookmarksChange] = []
+        for record in arrivals {
+            guard ICloudMerge.bookmarksPart(record.key) != nil else {
+                arrived(record.key, data: record.data, at: record.at, fields: record.fields)
+                continue
+            }
+            // A fetch that set out before our last save landed brings the
+            // version from before it: what we had just added isn't in it,
+            // and nobody deleted it.
+            if CloudKitEngine.isOlder(record.fields, than: meta.fields[record.key]) { continue }
+            if let fields = record.fields { meta.fields[record.key] = fields }
+            marks.append((record.key, record.data, record.at))
+        }
+        for key in gone {
+            if ICloudMerge.bookmarksPart(key) != nil { marks.append((key, nil, .distantPast)) } else { removed(key) }
+        }
+        receive(bookmarks: marks)
+    }
+
+    /// A record of the bookmarks, as it came; no data when it is gone.
+    private typealias BookmarksChange = (key: String, data: Data?, at: Date)
+
+    /// The bookmarks as iCloud last had them, as far as this iPhone knows.
+    /// With none kept (a file from before it was, or sync turned on again)
+    /// it has the records last read or written, but for one still on its
+    /// way up: that may hold what iCloud never had, and a list without it
+    /// would read as a deletion.
+    private func bookmarksBase() -> [String: Data] {
+        if let base = meta.bookmarksBase { return base }
+        let unsure = (meta.unsent ?? []).union(meta.joining ?? [])
+        return ICloudMerge.bookmarksParts(meta.values).filter { !unsure.contains($0.key) }
+    }
+
+    /// Bookmarks from another device, fetched or handed back with a
+    /// conflict, met with this iPhone's bookmark by bookmark, whichever
+    /// list is newer. Ours goes up again when theirs lacked anything.
+    ///
+    /// Everything is worked out before anything is kept. The list goes to
+    /// the disk before what is kept here does (`write`), and iCloud's place
+    /// with it: ended halfway, Lun reads the same records again.
+    private func receive(bookmarks changes: [BookmarksChange]) {
+        guard !changes.isEmpty else { return }
+        defer { save() }
+        let before = bookmarksBase(), kept = ICloudMerge.bookmarksParts(meta.values)
+        var cloud = before
+        // Unsure of what iCloud had: in a list cut into several, some of
+        // ours may have landed and some not, beside another device's. A
+        // bookmark each had cut into the other part is then in none.
+        var complete = max(before.count, kept.count) < 2 || before == kept
+        var read: [String] = []
+        for change in changes {
+            if let data = change.data {
+                // One this iPhone can't read is left as it is.
+                guard ICloudMerge.decode([Bookmark].self, data) != nil, let canonical = ICloudMerge.canonical(data) else {
+                    complete = false
+                    continue
+                }
+                cloud[change.key] = canonical
+            } else {
+                cloud[change.key] = nil
+                meta.fields[change.key] = nil
+            }
+            read.append(change.key)
+        }
+        guard !read.isEmpty else { return }
+        let ourStamp = read.compactMap { meta.at[$0] }.max() ?? .distantPast
+        let theirStamp = changes.filter { read.contains($0.key) }.map(\.at).max() ?? .distantPast
+        let joining = !(meta.joining ?? []).filter { ICloudMerge.bookmarksPart($0) != nil }.isEmpty
+
+        for key in Set(kept.keys).union(before.keys) where cloud[key] == nil { forget(key) }
+        for (key, data) in cloud { meta.values[key] = data }
+        for change in changes where change.data != nil && read.contains(change.key) { meta.at[change.key] = change.at }
+        meta.bookmarksBase = cloud
+        // Before the first fetch is over: kept, merged when it is (`join`).
+        // With no record left there is no list to meet: ours goes up as a
+        // first one.
+        guard meta.joined, !cloud.isEmpty else { return }
+        for key in cloud.keys { meta.unsent?.remove(key) }
+
+        if !ICloudMerge.isWhole(cloud) { complete = false }
+        let theirs = ICloudMerge.bookmarks(in: cloud), base = ICloudMerge.bookmarks(in: before)
+        let mine = local.bookmarks()
+        var met: [Bookmark]
+        if joining {
+            met = ICloudMerge.union(bookmarks: theirs, mine)
+        } else {
+            // A change here not yet offered is newer than any stamp of ours.
+            let offered = ICloudMerge.bookmarks(in: kept) == mine
+            let newer = theirStamp >= (offered ? ourStamp : max(Date(), ourStamp))
+            func merged(_ complete: Bool) -> [Bookmark] {
+                ICloudMerge.merge(bookmarks: theirs, ours: mine, base: base, theirsNewer: newer, complete: complete)
+            }
+            met = merged(complete)
+            let gone = ICloudMerge.gone(mine, from: met)
+            // Nothing is taken away that couldn't be kept in a file first.
+            if !gone.isEmpty, !local.keep(mine, losing: gone) { met = merged(false) }
+        }
+        if met != mine { local.adopt(bookmarks: met) }
+        let due = offer(bookmarks: met, beside: ICloudMerge.joined(before), joining: joining, now: Date())
+        // Theirs has all of ours: nothing to send, and the join is over.
+        for key in cloud.keys where !due.contains(key) { meta.joining?.remove(key) }
+        send(due)
     }
 
     /// A record from iCloud, by the engine. `fields`: the server's own.
     func arrived(_ key: String, data: Data, at: Date, fields: Data?) {
+        if ICloudMerge.bookmarksPart(key) != nil {
+            fetched([(key, data, at, fields)], gone: [])
+            return
+        }
         meta.fields[key] = fields
-        // An empty list of ours never wins over bookmarks that came: what
-        // came is kept.
-        let oursEmpty = Sync.bookmarksPart(key) != nil && local.bookmarks().isEmpty && !local.emptiedByHand
         // Joining: everything before the first fetch is done, and after it
         // a record whose first write from here iCloud hasn't taken yet.
         // That one and this have never met (two devices turned on at the
@@ -476,7 +651,7 @@ final class Sync: ObservableObject {
         // the other, so they are put together as joining does.
         let first = !meta.joined || meta.joining?.contains(key) == true
         let ours = meta.values[key] == nil ? nil : meta.at[key]
-        if SyncRules.arrival(joining: first, ours: ours, theirs: at, lost: oursEmpty) == .stale {
+        if SyncRules.arrival(joining: first, ours: ours, theirs: at) == .stale {
             // Ours is newer: it goes up again over this one.
             engine?.save([key])
             return
@@ -514,22 +689,6 @@ final class Sync: ObservableObject {
                 putPins(browser.pinDefs)
                 settle()
             }
-        } else if Sync.bookmarksPart(key) != nil {
-            // Every part kept, as the one tree (SYNC.md, "Big bookmark lists").
-            guard let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data)),
-                  var roots = try? decoder.decode([Bookmark].self, from: whole) else { save(); return }
-            if first {
-                roots = Bookmarks.union(roots, local.bookmarks())
-                meta.at[key] = .distantPast
-                meta.joining = (meta.joining ?? []).union([key])
-            }
-            local.adopt(bookmarks: roots)
-            if first {
-                // As the pins: `adopt` sends nothing when the two together
-                // are what was here already, and iCloud doesn't have that.
-                putBookmarks(local.bookmarks())
-                settle()
-            }
         } else if key == "spaces" {
             let shown = pinSpace
             spaces = (try? decoder.decode([SpaceInfo].self, from: data)) ?? []
@@ -549,22 +708,23 @@ final class Sync: ObservableObject {
         save()
     }
 
-    private func removed(_ key: String) {
+    /// A record gone from iCloud.
+    func removed(_ key: String) {
+        if ICloudMerge.bookmarksPart(key) != nil { receive(bookmarks: [(key, nil, .distantPast)]); return }
+        forget(key)
+        if key.hasPrefix("device.") { others[String(key.dropFirst(7))] = nil }
+        if key == "spaces" { spaces = [] }
+        showFolders()
+        save()
+    }
+
+    private func forget(_ key: String) {
         meta.values[key] = nil
         meta.at[key] = nil
         meta.fields[key] = nil
         meta.unsent?.remove(key)
         meta.joining?.remove(key)
-        if key.hasPrefix("device.") { others[String(key.dropFirst(7))] = nil }
-        if key == "spaces" { spaces = [] }
-        // A later part gone: the tree is what the others say.
-        if let part = Sync.bookmarksPart(key), part > 1,
-           let whole = Sync.joinBookmarks(Sync.bookmarksParts(in: meta.values).map(\.data)),
-           let roots = try? JSONDecoder().decode([Bookmark].self, from: whole) {
-            local.adopt(bookmarks: roots)
-        }
-        showFolders()
-        save()
+        if ICloudMerge.bookmarksPart(key) != nil { meta.bookmarksBase?[key] = nil }
     }
 
     /// What goes up for a key, on the server's last fields so it isn't
@@ -578,13 +738,28 @@ final class Sync: ObservableObject {
     /// `data`: what was taken, when the engine says.
     func saved(_ key: String, fields: Data?, data: Data? = nil) {
         meta.fields[key] = fields
+        if ICloudMerge.bookmarksPart(key) != nil, let kept = meta.values[key] {
+            var base = bookmarksBase()
+            base[key] = data.flatMap(ICloudMerge.canonical) ?? kept
+            meta.bookmarksBase = base
+        }
         meta.unsent?.remove(key)
         meta.joining?.remove(key)
         save()
     }
 
-    /// A save refused: someone else's version is there. The newer stays.
+    /// A save refused: someone else's version is there. The newer stays,
+    /// but for bookmarks, where the two are met.
     func conflict(_ key: String, serverData: Data?, serverAt: Date, fields: Data?) {
+        if ICloudMerge.bookmarksPart(key) != nil, let serverData {
+            // Read a later one since, by a fetch: ours is only sent again.
+            if CloudKitEngine.isOlder(fields, than: meta.fields[key]) {
+                engine?.save([key])
+            } else {
+                fetched([(key, serverData, serverAt, fields)], gone: [])
+            }
+            return
+        }
         meta.fields[key] = fields
         defer { save() }
         // Still joining for it: theirs is merged in, not weighed (`arrived`).
@@ -626,7 +801,7 @@ final class Sync: ObservableObject {
     static func what(_ key: String) -> String {
         if key.hasPrefix("device.") { return String(localized: "open tabs") }
         if key.hasPrefix("pins.") { return String(localized: "pins") }
-        if bookmarksPart(key) != nil { return String(localized: "bookmarks") }
+        if ICloudMerge.bookmarksPart(key) != nil { return String(localized: "bookmarks") }
         return key == "settings" ? String(localized: "settings") : String(localized: "something")
     }
 
@@ -681,11 +856,13 @@ final class Sync: ObservableObject {
         }
     }
 
-    private func write() {
+    /// After the lists it speaks of, on the queue that writes them: one that
+    /// says a bookmark was read, beside a bookmarks.json from before it,
+    /// would send that bookmark's deletion at the next launch.
+    private func write(now: Bool = false) {
         guard saving else { return }
         saving = false
-        guard let data = try? JSONEncoder().encode(meta) else { return }
-        try? data.write(to: file, options: .atomic)
+        Store.put(meta, in: file, now: now)
     }
 
     /// Put away, where iOS may end Lun without a word: what is kept is
@@ -693,129 +870,7 @@ final class Sync: ObservableObject {
     /// last bookmark deleted a moment ago is stamped in it; left unwritten,
     /// it would read at the next launch as a list that didn't load, and
     /// come back (`recover`).
-    func flush() { write() }
-
-    // MARK: helpers
-
-    // MARK: bookmarks in parts (SYNC.md, "Big bookmark lists")
-
-    /// What one record's data may hold before the bookmarks go in several:
-    /// CloudKit refuses a record over about 1 MB.
-    static let recordBudget = 700_000
-
-    static func bookmarksKey(_ part: Int) -> String { part <= 1 ? "bookmarks" : "bookmarks.\(part)" }
-
-    /// Which part a record name is, or nil when it isn't one.
-    static func bookmarksPart(_ key: String) -> Int? {
-        if key == "bookmarks" { return 1 }
-        guard key.hasPrefix("bookmarks."), let part = Int(key.dropFirst("bookmarks.".count)), part >= 2 else { return nil }
-        return part
-    }
-
-    /// The bookmark parts kept, in order.
-    static func bookmarksParts(in values: [String: Data]) -> [(key: String, data: Data)] {
-        values.compactMap { key, data in bookmarksPart(key).map { ($0, key, data) } }
-            .sorted { $0.0 < $1.0 }.map { ($0.1, $0.2) }
-    }
-
-    private static func dump(_ object: Any) -> Data? {
-        try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])
-    }
-
-    /// The same JSON written the one way the parts are measured in.
-    static func normal(_ data: Data) -> Data? {
-        (try? JSONSerialization.jsonObject(with: data)).flatMap(dump)
-    }
-
-    /// Cut in reading order, each part filled to the budget; a folder that
-    /// goes on in the next part is there again, same id and title, with the
-    /// rest of its children. One part, exactly as before, while it fits.
-    static func splitBookmarks(_ whole: Data, budget: Int = recordBudget) -> [Data] {
-        guard whole.count > budget, let list = try? JSONSerialization.jsonObject(with: whole) as? [[String: Any]] else { return [whole] }
-        func size(_ object: Any) -> Int { dump(object)?.count ?? 0 }
-        var parts: [[[String: Any]]] = [[]]
-        var used = 0
-        func open(_ path: [[String: Any]]) -> Int {
-            var level = parts[parts.count - 1]
-            var depth = 0
-            for shell in path {
-                guard let last = level.last, last["id"] as? String == shell["id"] as? String,
-                      let kids = last["children"] as? [[String: Any]] else { break }
-                level = kids
-                depth += 1
-            }
-            return depth
-        }
-        func insert(_ leaf: [String: Any], _ path: ArraySlice<[String: Any]>, into list: inout [[String: Any]]) {
-            guard let shell = path.first else { list.append(leaf); return }
-            if list.last?["id"] as? String == shell["id"] as? String, list.last?["children"] != nil {
-                var last = list.removeLast()
-                var kids = last["children"] as? [[String: Any]] ?? []
-                last["children"] = nil
-                insert(leaf, path.dropFirst(), into: &kids)
-                last["children"] = kids
-                list.append(last)
-            } else {
-                var made = shell
-                var kids: [[String: Any]] = []
-                insert(leaf, path.dropFirst(), into: &kids)
-                made["children"] = kids
-                list.append(made)
-            }
-        }
-        func place(_ leaf: [String: Any], through path: [[String: Any]]) {
-            let shells = { (from: Int) in path[from...].reduce(0) { $0 + size($1) + 16 } }
-            var cost = size(leaf) + 1 + shells(open(path))
-            if used + cost > budget, used > 0 {
-                parts.append([])
-                used = 0
-                cost = size(leaf) + 1 + shells(0)
-            }
-            insert(leaf, path[...], into: &parts[parts.count - 1])
-            used += cost
-        }
-        func walk(_ nodes: [[String: Any]], through path: [[String: Any]]) {
-            for node in nodes {
-                if let kids = node["children"] as? [[String: Any]], !kids.isEmpty {
-                    var shell = node
-                    shell["children"] = nil
-                    walk(kids, through: path + [shell])
-                } else {
-                    place(node, through: path)
-                }
-            }
-        }
-        walk(list, through: [])
-        let out = parts.compactMap { dump($0) }
-        return out.count == parts.count ? out : [whole]
-    }
-
-    /// The parts, back as the one list they were cut from: a folder that
-    /// goes on in the next part is one folder again.
-    static func joinBookmarks(_ parts: [Data]) -> Data? {
-        guard parts.count > 1 else { return parts.first }
-        func merge(_ into: inout [[String: Any]], _ more: [[String: Any]]) {
-            for node in more {
-                if let id = node["id"] as? String, let kids = node["children"] as? [[String: Any]],
-                   let at = into.lastIndex(where: { $0["id"] as? String == id && $0["children"] != nil }) {
-                    var host = into[at]
-                    var have = host["children"] as? [[String: Any]] ?? []
-                    host["children"] = nil
-                    merge(&have, kids)
-                    host["children"] = have
-                    into[at] = host
-                } else {
-                    into.append(node)
-                }
-            }
-        }
-        var whole: [[String: Any]] = []
-        for part in parts {
-            guard let list = try? JSONSerialization.jsonObject(with: part) as? [[String: Any]] else { return nil }
-            merge(&whole, list)
-        }
-        return dump(whole)
-    }
+    func flush() { write(now: true) }
 
     fileprivate static let encoder: JSONEncoder = {
         let encoder = JSONEncoder()
@@ -864,7 +919,6 @@ final class Bookmarks: ObservableObject {
 
     func remove(_ id: Bookmark.ID) {
         roots = Bookmarks.removing(id, from: roots)
-        if roots.isEmpty { emptiedByHand = true }
         changed()
     }
 
@@ -901,30 +955,16 @@ final class Bookmarks: ObservableObject {
         put(Bookmarks.changing(folder, in: roots) { $0.children?.move(fromOffsets: from, toOffset: to) })
     }
 
-    /// The last bookmark was taken away here, on purpose: an empty list may
-    /// go up then, and only then.
-    private(set) var emptiedByHand = false
-
     func contains(_ url: URL?) -> Bool {
         guard let url else { return false }
         return Bookmarks.flat(roots).contains { $0.url == url.absoluteString }
     }
 
-    /// From iCloud: kept here; it goes back up only if it differs from
-    /// what came (a first join's union).
+    /// From iCloud, met with what is here already (Sync.receive).
     func adopt(_ fresh: [Bookmark]) {
         guard fresh != roots else { return }
-        // Anything that would go: a copy first, kept beside the file, so a
-        // list emptied elsewhere can always be had back.
-        let losing = Set(Bookmarks.flat(roots).map(\.id)).subtracting(Bookmarks.flat(fresh).map(\.id))
-        if !losing.isEmpty, let data = try? JSONEncoder().encode(roots) {
-            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-            try? data.write(to: Store.file("bookmarks.before-\(stamp).json"), options: .atomic)
-        }
         roots = fresh
-        if !fresh.isEmpty { emptiedByHand = false }
         write()
-        Sync.shared.putBookmarks(roots)
     }
 
     private func changed() {
@@ -995,15 +1035,6 @@ final class Bookmarks: ObservableObject {
             if let children = node.children { node.children = removing(id, from: children) }
             return node
         }
-    }
-
-    /// Two sets of bookmarks, together: theirs first, then each of ours
-    /// that isn't already there by id or by address.
-    static func union(_ theirs: [Bookmark], _ ours: [Bookmark]) -> [Bookmark] {
-        let known = flat(theirs)
-        let ids = Set(known.map(\.id))
-        let urls = Set(known.compactMap(\.url))
-        return theirs + ours.filter { !ids.contains($0.id) && ($0.url.map { !urls.contains($0) } ?? true) }
     }
 }
 

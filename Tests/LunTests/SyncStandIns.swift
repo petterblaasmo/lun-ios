@@ -100,7 +100,7 @@ final class StandInPhone: SyncSide {
     func openTabs() -> [DeviceTabs.Page] { [] }
     func bookmarks() -> [Bookmark] { marks }
     func adopt(bookmarks: [Bookmark]) { marks = bookmarks }
-    var emptiedByHand: Bool { false }
+    func keep(_ bookmarks: [Bookmark], losing: [Bookmark]) -> Bool { true }
     func settings() -> SharedSettings { shared }
     func adopt(settings: SharedSettings) { shared = settings }
 }
@@ -140,6 +140,45 @@ final class SyncStandInTests: XCTestCase {
         try await a.engine.fetch()
         XCTAssertEqual(one.marks, two.marks)
         XCTAssertEqual(a.engine.flush().filter { $0.hasPrefix("bookmarks") }, [], "and nothing is sent back")
+    }
+
+    /// Off and at once on again: on it is, joined anew, and what was
+    /// bookmarked and deleted meanwhile are both here, as when joining.
+    func testOffAndAtOnceOnAgainSyncs() async throws {
+        let folder = temporary(), kept = Bookmark(title: "A", url: "https://a.example/")
+        let phone = StandInPhone([kept]), (sync, engine) = device(phone, folder)
+        sync.start()
+        await sync.join()
+        engine.flush()
+        sync.stop()
+        XCTAssertFalse(sync.isOn)
+        phone.marks = [Bookmark(title: "B", url: "https://b.example/")]
+        sync.start()
+        XCTAssertTrue(sync.isOn)
+        await sync.join()
+        XCTAssertEqual(phone.marks.map(\.title), ["A", "B"])
+        XCTAssertTrue(engine.flush().contains("bookmarks"))
+    }
+
+    /// What the Mac writes in a bookmark that this iPhone doesn't know is
+    /// there after the iPhone has renamed it, moved it and cut the list.
+    func testAFieldOnlyTheMacKnowsRidesAlong() async throws {
+        let phone = StandInPhone(), (sync, engine) = device(phone, temporary())
+        let id = UUID(), folder = UUID()
+        let theirs = """
+        [{"id":"\(folder)","title":"Reading","children":[]},{"id":"\(id)","title":"A","url":"https://a.example/","tint":3}]
+        """
+        sync.start()
+        await sync.join()
+        sync.arrived("bookmarks", data: Data(theirs.utf8), at: Date(), fields: nil)
+        phone.marks = Bookmarks.moving(id, to: folder, in: Bookmarks.changing(id, in: phone.marks) { $0.title = "Mine" })
+        sync.putBookmarks(phone.marks)
+        engine.flush()
+        let sent = try XCTUnwrap(sync.outgoing("bookmarks")).data
+        let list = try XCTUnwrap(JSONSerialization.jsonObject(with: sent) as? [[String: Any]])
+        let moved = try XCTUnwrap((list.first?["children"] as? [[String: Any]])?.first)
+        XCTAssertEqual(moved["title"] as? String, "Mine")
+        XCTAssertEqual(moved["tint"] as? Int, 3)
     }
 
     func testNothingStartsWhereItIsNotAllowed() {

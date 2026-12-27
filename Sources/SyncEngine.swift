@@ -33,8 +33,9 @@ protocol SyncSide: AnyObject {
     func openTabs() -> [DeviceTabs.Page]
     func bookmarks() -> [Bookmark]
     func adopt(bookmarks: [Bookmark])
-    /// The last bookmark was taken away here, on purpose.
-    var emptiedByHand: Bool { get }
+    /// Before sync takes `losing` out of `bookmarks`: they are kept in a
+    /// file on this iPhone (KeptBookmarks.swift). False when they couldn't be.
+    func keep(_ bookmarks: [Bookmark], losing: [Bookmark]) -> Bool
     func settings() -> SharedSettings
     func adopt(settings: SharedSettings)
 }
@@ -45,7 +46,7 @@ final class PhoneSide: SyncSide {
     func openTabs() -> [DeviceTabs.Page] { DeviceTabs.ios(Session.read(from: Profiles.session(Profile.personalID))).tabs }
     func bookmarks() -> [Bookmark] { Bookmarks.shared.roots }
     func adopt(bookmarks: [Bookmark]) { Bookmarks.shared.adopt(bookmarks) }
-    var emptiedByHand: Bool { Bookmarks.shared.emptiedByHand }
+    func keep(_ bookmarks: [Bookmark], losing: [Bookmark]) -> Bool { KeptBookmarks.keep(bookmarks, losing: losing) }
     func settings() -> SharedSettings { Prefs.shared.shared }
     func adopt(settings: SharedSettings) { Prefs.shared.adopt(settings) }
 }
@@ -118,6 +119,14 @@ final class CloudKitEngine: NSObject, SyncEngine {
         return CKRecord(coder: coder)
     }
 
+    /// Whether a version of a record is from before another, by the time
+    /// iCloud took each. Not known of either: no.
+    nonisolated static func isOlder(_ fields: Data?, than other: Data?) -> Bool {
+        guard let fields, let other, let one = record(fields: fields)?.modificationDate,
+              let two = record(fields: other)?.modificationDate else { return false }
+        return one < two
+    }
+
     nonisolated private static func contents(_ record: CKRecord) -> (data: Data, at: Date)? {
         guard let data = record.encryptedValues["data"] as? Data else { return nil }
         return (data, record["at"] as? Date ?? record.modificationDate ?? .distantPast)
@@ -177,7 +186,11 @@ extension CloudKitEngine: CKSyncEngineDelegate {
     nonisolated func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
         switch event {
         case .stateUpdate(let update):
-            await MainActor.run { self.owner?.state(update.stateSerialization) }
+            await MainActor.run {
+                // Turned off and on again meanwhile: the new one's counts.
+                guard let owner = self.owner, owner.engine == nil || owner.engine === self else { return }
+                owner.state(update.stateSerialization)
+            }
         case .accountChange(let change):
             await MainActor.run {
                 switch change.changeType {

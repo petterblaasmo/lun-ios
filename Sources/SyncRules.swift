@@ -19,6 +19,9 @@ import Foundation
 //     other's records are there, and taking the later stamp would lose
 //     everything the other had.
 //
+// Bookmarks follow both, and are met one by one besides, with their own
+// answer to what is lost and what was deleted (BookmarkMerge.swift).
+//
 // The iPhone writes pins.<space>, bookmarks (and its parts), settings and
 // its own device.<id>. It never writes spaces or pinfolders.<space> from
 // anything of its own.
@@ -92,11 +95,11 @@ enum SyncRules {
     }
 
     /// Another device's version of a record, fetched or handed back with a
-    /// conflict. `ours`: when ours last changed, nil with none kept.
-    /// `lost`: ours is an empty list nobody chose, which never wins.
-    static func arrival(joining: Bool, ours: Date?, theirs: Date, lost: Bool = false) -> Arrival {
+    /// conflict. `ours`: when ours last changed, nil with none kept. Never
+    /// asked of bookmarks, which are met one by one (BookmarkMerge.swift).
+    static func arrival(joining: Bool, ours: Date?, theirs: Date) -> Arrival {
         if joining { return .merged }
-        if let ours, ours > theirs, !lost { return .stale }
+        if let ours, ours > theirs { return .stale }
         return .taken
     }
 
