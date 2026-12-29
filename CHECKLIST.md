@@ -158,9 +158,9 @@ carousel's slide change in the frame the live page takes over.
 
 ## Default browser
 
-Apple granted `com.apple.developer.web-browser` (request TT5A52YG77, asked
-22 Nov 2026). It's in Sources/Search.entitlements and the app target builds
+Apple granted `com.apple.developer.web-browser` to Lun's own App ID, on by
+default since 2 Dec 2026. It's in Sources/Search.entitlements and the app target builds
 with `DEFAULT_BROWSER`. Check: Settings shows "Default
-browser app"; choose Search in iOS Settings; a link tapped in Mail or
+browser app"; choose Lun in iOS Settings; a link tapped in Mail or
 Messages opens in a new tab in front, over Settings, the welcome or the
 tabs; a passkey sign-in works on a site that offers one.
