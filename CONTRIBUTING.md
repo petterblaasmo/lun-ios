@@ -28,6 +28,7 @@ On a device, pick your own team and bundle ID under Signing & Capabilities. iClo
 
 - Unit tests are in `Tests/LunTests/` and run inside the app, with iCloud sync off. A new file there is picked up without touching the project.
 - `Sources/BookmarkMerge.swift` and its tests are the Mac's, unchanged: change them in [Lun for Mac](https://github.com/petterblaasmo/lun) first. `Tests/sync_with_mac.py` runs the iPhone's bookmark sync against a real Mac build over a folder, never iCloud.
+- `gh workflow run tests.yml --ref <branch>` runs them on GitHub, all of them or one class with `-f class=AddressTests`. It is started by hand only, never by a push, and GitHub offers it only once `tests.yml` is on `main`.
 - Anything that moves is checked frame by frame on the simulator, as [CHECKLIST.md](CHECKLIST.md) says, not judged from a still.
 
 ## Pull requests

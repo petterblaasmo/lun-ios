@@ -1,0 +1,67 @@
+name: Tests
+
+# ./test.sh on a fresh Mac at GitHub: the app is built and every unit test
+# runs on an iPhone 17 simulator, as they do on your own Mac.
+#
+# Started by hand only, from the Actions tab or with
+# `gh workflow run tests.yml --ref <branch>`. A run should hold a Mac for about
+# ten minutes (not timed yet), and GitHub gives this account five at a time,
+# shared with Lun for Mac; in a private repository each minute is paid for too.
+on:
+  workflow_dispatch:
+    inputs:
+      class:
+        description: One test class, such as AddressTests. Empty runs them all
+        required: false
+        default: ""
+
+concurrency:
+  # Started again on the same branch, the older run stops.
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Unit tests
+    # Xcode 26, the oldest Lun is said to build with, and its simulators.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The simulator
+        # By its id: the image has an iPhone 17 for each iOS it carries, and
+        # a name alone doesn't say which. The newest iOS is the one.
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available -j > devices.json
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, re, sys
+          found = []
+          for runtime, devices in json.load(open("devices.json"))["devices"].items():
+              version = re.search(r"\.iOS-(\d+)-(\d+)", runtime)
+              if version:
+                  found += [(int(version[1]), int(version[2]), d["udid"]) for d in devices if d["name"] == "iPhone 17"]
+          if not found:
+              sys.exit("No iPhone 17 simulator on this Mac")
+          major, minor, udid = max(found)
+          print(f"iPhone 17, iOS {major}.{minor}: {udid}", file=sys.stderr)
+          print(f"LUN_SIM={udid}")
+          PY
+      - name: Unit tests
+        env:
+          CLASS: ${{ inputs.class }}
+        run: ./test.sh "$CLASS"
+      - name: Keep what a failed run recorded
+        # Opens in Xcode, with each failure and its log.
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: .build/Logs/Test/*.xcresult
+          # .build counts as hidden, and is left out unless asked for.
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 5
