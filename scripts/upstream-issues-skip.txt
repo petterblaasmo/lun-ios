@@ -1,3 +1,0 @@
-# Upstream issues and pull requests (driceroland/Search-iOS) never copied
-# into Lun iOS: already in Lun iOS, or not taken. One number per line;
-# text after # is a note.
