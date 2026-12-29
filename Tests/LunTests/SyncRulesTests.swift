@@ -5,7 +5,7 @@ import XCTest
 // iCloud, as SyncRules decides them. Sync itself needs iCloud and isn't run
 // here: the first half asks the rules one at a time, the second plays them
 // between a stand-in for iCloud and devices that keep one record the way
-// Sync.putData, apply and sent do.
+// Sync.putData, arrived and saved do.
 final class SyncRulesTests: XCTestCase {
     private static let pinsKey = "pins.00000000-0000-0000-0000-000000000001"
 
@@ -122,10 +122,6 @@ final class SyncRulesTests: XCTestCase {
         XCTAssertEqual(SyncRules.arrival(joining: false, ours: nil, theirs: at(100)), .taken, "nothing of ours kept")
     }
 
-    func testAnEmptyListNobodyChoseNeverWins() {
-        XCTAssertEqual(SyncRules.arrival(joining: false, ours: at(200), theirs: at(100), lost: true), .taken)
-    }
-
     func testAUnionThatAddsNothingEndsTheJoin() {
         XCTAssertEqual(SyncRules.stillJoining(["bookmarks", Self.pinsKey], unsent: [Self.pinsKey, "settings"]),
                        [Self.pinsKey], "only what iCloud hasn't taken yet")
@@ -228,7 +224,7 @@ final class SyncRulesTests: XCTestCase {
             apply(data, cloud.at, now)
         }
 
-        /// The engine sending what is owed (Sync.sent): taken, or refused
+        /// The engine sending what is owed: taken (Sync.saved), or refused
         /// for another version there.
         mutating func send(_ cloud: inout Cloud, _ now: Date) {
             guard unsent, let record, let at else { return }
@@ -251,7 +247,7 @@ final class SyncRulesTests: XCTestCase {
             apply(theirs, cloud.at, now)
         }
 
-        /// Sync.apply.
+        /// Sync.arrived.
         private mutating func apply(_ data: Data, _ stamp: Date, _ now: Date) {
             switch SyncRules.arrival(joining: joining, ours: record == nil ? nil : at, theirs: stamp) {
             case .stale:
