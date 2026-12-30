@@ -39,6 +39,8 @@ struct Sheet: View {
     var anchor: CGRect?
     /// The whole screen, safe areas and all, as the page fills it.
     var screen: CGSize = .zero
+    /// How wide the tabs are, the rail's column and all.
+    var across: CGFloat = 0
     /// Where the page starts across (past a rail on the left).
     var pageX: CGFloat = 0
     /// Called as soon as the user pulls down on the switcher cards.
@@ -60,8 +62,11 @@ struct Sheet: View {
     @ObservedObject private var prefs = Prefs.shared
     @ObservedObject private var profiles = Profiles.shared
     @ObservedObject private var sync = Sync.shared
-    /// How wide the cards have to share.
-    @State private var gridWidth: CGFloat = 360
+    /// How wide the cards and the pins have to share. Worked out from the
+    /// sheet's own width, never measured from the cards: the pins are laid
+    /// out at this width, so a measured one grew as a Duo opened and never
+    /// shrank back.
+    private var gridWidth: CGFloat { max(80, across - padL - padR) }
     /// How tall the cards really are, all of them, as laid out (names grow
     /// with the iPhone's text size, so no sum of guesses holds).
     @State private var gridContent: CGFloat = 0
@@ -419,7 +424,7 @@ struct Sheet: View {
     private var pictureHeight: CGFloat {
         // The screen's own shape, as far as a card can take it: a screen
         // held sideways makes a wider card, so the page's top fits it.
-        let shape = screen.width > 1 ? max(0.75, min(1.3, screen.height / screen.width)) : 1.3
+        let shape = screen.width > 1 ? max(0.68, min(1.3, screen.height / screen.width)) : 1.3
         return (cardWidth * shape).rounded()
     }
     private var cardHeight: CGFloat { pictureHeight + 26 }
@@ -483,8 +488,6 @@ struct Sheet: View {
             } action: { _, room in self.room = room }
             .scrollPosition($position)
             .scrollIndicators(.hidden)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 - padL - padR }
-            .onChange(of: rail) { _, _ in gridWidth = max(80, gridWidth) }
             .onScrollGeometryChange(for: CGFloat.self) { geo in
                 geo.contentOffset.y + geo.contentInsets.top
             } action: { old, offset in
