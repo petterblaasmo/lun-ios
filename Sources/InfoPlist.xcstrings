@@ -1,56 +1,120 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "NSCameraUsageDescription": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un site que vous ouvrez demande la caméra, pour un appel vidéo ou une photo. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lun"
           }
         }
       }
     },
-    "NSFaceIDUsageDescription": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les onglets privés verrouillés s'ouvrent avec Face ID."
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lun"
           }
         }
       }
     },
-    "NSLocationWhenInUseUsageDescription": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un site que vous ouvrez demande où vous êtes, pour une carte ou un magasin proche. Elle n'est transmise qu'à ce site, jamais conservée par Lun."
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A site you open asks for the camera, for a video call or a photo. Lun asks you first, every time unless you choose otherwise in This site."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un site que vous ouvrez demande la caméra, pour un appel vidéo ou une photo. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
           }
         }
       }
     },
-    "NSMicrophoneUsageDescription": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un site que vous ouvrez demande le micro, pour un appel ou un message vocal. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Privacy - Face ID Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Locked private tabs open with Face ID."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les onglets privés verrouillés s'ouvrent avec Face ID."
           }
         }
       }
     },
-    "NSPhotoLibraryAddUsageDescription": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour enregistrer une image d’une page dans vos photos, quand vous choisissez Enregistrer dans Photos."
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A site you open asks where you are, for a map or a nearby shop. It is passed to that site only, never kept by Lun."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un site que vous ouvrez demande où vous êtes, pour une carte ou un magasin proche. Elle n'est transmise qu'à ce site, jamais conservée par Lun."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - Microphone Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A site you open asks for the microphone, for a call or a voice message. Lun asks you first, every time unless you choose otherwise in This site."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un site que vous ouvrez demande le micro, pour un appel ou un message vocal. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - Photo Library Additions Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "To save a picture from a page to your photos, when you choose Save to Photos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour enregistrer une image d’une page dans vos photos, quand vous choisissez Enregistrer dans Photos."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
