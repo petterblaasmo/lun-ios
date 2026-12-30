@@ -62,7 +62,9 @@ logosystem.co (light top, sign-up modal with a form), news.ycombinator.com
 | 22 | Share | share sheet with the page |
 | 23 | Reader / Leave Reader | the article; the page again |
 | 24 | Hold menu | rises from the pill; tap outside puts it away |
-| 25 | Pill folds / unfolds while scrolling | follows the scroll; page's fixed elements don't move at all |
+| 25 | Pill folds / unfolds while scrolling | follows a slow drag; a flick takes about 0.16 s, never one frame; turned round, it goes from where it is; page's fixed elements don't move at all |
+| 25b | Tap the folded name; tap beside it | the field, in one step; the bar opens |
+| 25c | Tap the address or Back as a walk lands | acts on the page it lands on, once, never the one left |
 | 26 | Rotation | iPhone: portrait only in v1 (the layout isn't drawn for landscape) |
 | 27 | Dark mode | every surface dark; switching while open |
 | 28 | Page with fixed bottom elements | above the pill and the blur, open or folded |
