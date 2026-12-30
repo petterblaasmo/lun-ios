@@ -6,7 +6,8 @@ import WebKit
 /// At the bottom because that is where a thumb is. Every way in starts here:
 /// tap to type, drag sideways to walk the tabs, drag up for all of them, hold
 /// for the page's own menu. While the page scrolls it folds down to the site's
-/// name, following the page rather than a timer, and a tap opens it again.
+/// name, following the page rather than a timer; a tap on the name still types,
+/// one beside it opens the bar again.
 struct Pill: View {
     @ObservedObject var tab: Tab
     @ObservedObject var chrome: Chrome
@@ -14,9 +15,13 @@ struct Pill: View {
     /// Shown instead of this page's site while a walk is far enough to land
     /// somewhere else.
     var heading: String?
+    /// A walk let go of and on its way: the bar is the page's it lands on.
+    var landing = false
     let space: Namespace.ID
 
-    var type: () -> Void
+    /// What a tap on the bar asks of the page it names.
+    enum PageAction { case edit, back }
+    var act: (PageAction) -> Void
     var tabs: () -> Void
     var hold: () -> Void
     var closeAll: () -> Void = {}
@@ -100,7 +105,7 @@ struct Pill: View {
         // not only one that lands on the capsule itself.
         .gesture(Tap { if tucked { chrome.unfold(animated: true) } })
         // Held folded, it opens and its menu with it, as when it's open.
-        .gesture(Hold {
+        .gesture(Hold(enabled: !landing) {
             guard !over else { return }
             Feel.nudge()
             if tucked { chrome.unfold(animated: true) }
@@ -116,7 +121,7 @@ struct Pill: View {
         HStack(spacing: 0) {
             back.offset(x: -28 * f)
             Spacer(minLength: 0)
-            tabsButton.offset(x: 28 * f)
+            tabsButton.offset(x: 28 * f).allowsHitTesting(!landing)
         }
         .padding(.horizontal, 16)
     }
@@ -129,8 +134,7 @@ struct Pill: View {
             if over {
                 bookmarks()
             } else if tab.canGoBack {
-                Feel.tick()
-                tab.back()
+                act(.back)
             }
         }
     }
@@ -236,19 +240,19 @@ struct Pill: View {
         // The whole pill, its words with it, takes the field's place and
         // gives it back: the words travel with the capsule, not after it.
         .matchedGeometryEffect(id: "pill", in: space, isSource: source)
-        .contentShape(Capsule())
         .contentShape(.hoverEffect, Capsule())
         .hoverEffect(.highlight)
+        // As tall to a thumb folded as open, reaching up over the capsule.
+        .padding(.top, Metrics.pill - height)
+        .contentShape(Capsule())
         // Over the tabs it's New tab: held, the other kind (the bar's own
         // hold, the page's menu, is for a page only).
         .modifier(HoldForOther(on: over, privately: other, open: newKind))
         .gesture(Tap {
             if over {
                 newTab()
-            } else if tucked {
-                chrome.unfold(animated: true)
             } else {
-                type()
+                act(.edit)
             }
         })
         .animation(Motion.quick, value: heading)
@@ -287,6 +291,8 @@ struct Pill: View {
     }
 
     private func pan(_ recognizer: UIPanGestureRecognizer) {
+        // Between two pages: nothing to walk or lift yet.
+        guard !landing else { axis = .ignored; return }
         let moved = recognizer.translation(in: nil)
         let speed = recognizer.velocity(in: nil)
         switch recognizer.state {

@@ -13,9 +13,16 @@ final class Browser: NSObject, ObservableObject {
             // Another tab in front: the new tab is no longer closed back to
             // the tab it was made from (see close).
             if madeFrom?.tab != activeID { madeFrom = nil }
+            guard activeID != oldValue else { return }
+            // Only the tab in front is told as the pill folds: one left with
+            // it folded came back with its own bar under the open pill. A tab
+            // starts with the pill open however it came to the front, the
+            // one before it closed included.
+            chrome.unfold(animated: false)
+            if let active { cover(active) }
             // In front now: a try at a site that couldn't be found, waiting
             // for that, goes (DNSRetry).
-            if activeID != oldValue { active?.dnsRetry.shown() }
+            active?.dnsRetry.shown()
         }
     }
     /// The new tab in front and the tab it was made from, until another tab
@@ -606,7 +613,9 @@ final class Browser: NSObject, ObservableObject {
         controller.add(DuskRelay(self), contentWorld: Dusk.world, name: DuskRelay.name)
         cover(tab)
         tab.scrolled = { [weak self, weak tab] event in
-            guard let self, let tab, tab.id == self.activeID else { return }
+            // Not under the field: a page still rolling folded the pill the
+            // field had just taken the place of.
+            guard let self, let tab, tab.id == self.activeID, !self.editing else { return }
             self.chrome.follow(event)
         }
         tab.$address
@@ -1609,13 +1618,26 @@ final class Chrome: ObservableObject {
     var moved: (() -> Void)?
 
     /// How far a page has to travel to fold the pill all the way.
-    private let travel: CGFloat = 44
+    private let travel: CGFloat = 112
+    /// The least time a whole fold takes: a flick covers the way in a
+    /// frame, and the pill was small in one step.
+    private let quickest: CFTimeInterval = 0.16
+    /// How far the page has asked it to fold; the fold is on its way there.
+    private var asked: CGFloat = 0
+    private var lastScroll: CFTimeInterval?
 
-    func follow(_ event: Scrolled) {
+    func follow(_ event: Scrolled, now: CFTimeInterval = CACurrentMediaTime()) {
         switch event {
         case .by(let delta):
             stopTween()
-            let next = min(1, max(0, fold + delta / travel))
+            let elapsed = lastScroll.map { min(1.0 / 30, max(0, now - $0)) } ?? 1.0 / 60
+            lastScroll = now
+            // Turned round: from where the pill is, not from where the flick
+            // would have had it.
+            if (asked - fold) * delta < 0 { asked = fold }
+            asked = min(1, max(0, asked + delta / travel))
+            let step = CGFloat(elapsed / quickest)
+            let next = min(fold + step, max(fold - step, asked))
             // Scrolling back up opens it: the page hears the open cover at
             // once, so its bar is up before the pill grows into it.
             if delta < 0, next < fold, !opening { opening = true; moved?() }
@@ -1624,7 +1646,9 @@ final class Chrome: ObservableObject {
         case .top:
             unfold(animated: true)
         case .rest:
-            let target: CGFloat = fold > 0.5 ? 1 : 0
+            lastScroll = nil
+            let target: CGFloat = asked > 0.5 ? 1 : 0
+            asked = target
             folded = target == 1
             guard target != fold else { return }
             tween(to: target)
@@ -1632,6 +1656,8 @@ final class Chrome: ObservableObject {
     }
 
     func unfold(animated: Bool) {
+        lastScroll = nil
+        asked = 0
         folded = false
         guard fold != 0 else { stopTween(); return }
         if animated {
