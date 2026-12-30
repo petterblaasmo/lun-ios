@@ -854,6 +854,9 @@ final class Browser: NSObject, ObservableObject {
             Engine.words(in: $0, custom: Prefs.shared.customEngine) ?? Address.pretty($0)
         } ?? ""
         holding = false
+        // Open under the field, however it was asked for: left part way by a
+        // page still rolling, the bar came back half folded.
+        chrome.unfold(animated: false)
         editing = true
     }
 

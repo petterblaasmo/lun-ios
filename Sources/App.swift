@@ -782,10 +782,7 @@ struct ContentView: View {
         guard browser.active === tab else { return }
         switch action {
         case .edit:
-            withAnimation(still ? Motion.quick : keyboard.curve) {
-                browser.chrome.unfold(animated: false)
-                browser.edit()
-            }
+            withAnimation(still ? Motion.quick : keyboard.curve) { browser.edit() }
         case .back:
             guard tab.canGoBack else { return }
             Feel.tick()

@@ -110,7 +110,8 @@ final class BarFoldTests: XCTestCase {
         XCTAssertEqual(browser.chrome.fold, 0)
     }
 
-    /// A page still rolling when the field came up leaves the bar alone.
+    /// A page still rolling when the field came up leaves the bar alone, and
+    /// a bar caught part way is open again under the field.
     func testAPageRollingUnderTheFieldDoesntFoldTheBar() throws {
         let id = UUID()
         let browser = Browser(profile: id)
@@ -120,6 +121,8 @@ final class BarFoldTests: XCTestCase {
         }
         browser.open(try XCTUnwrap(URL(string: "https://one.example/")))
         let tab = try XCTUnwrap(browser.active)
+        tab.scrolled?(.by(600))
+        XCTAssertGreaterThan(browser.chrome.fold, 0)
         browser.edit()
         tab.scrolled?(.by(600))
         XCTAssertEqual(browser.chrome.fold, 0)
