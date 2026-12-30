@@ -1,3479 +1,3347 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "" : {
-      "shouldTranslate" : false
+  "sourceLanguage": "en",
+  "strings": {
+    "": {
+      "shouldTranslate": false
     },
-    "%@ asks you to sign in" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ vous demande de vous connecter"
+    "%@ asks you to sign in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vous demande de vous connecter"
           }
         }
       }
     },
-    "%@ rules, updated %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ règles, mises à jour %2$@"
+    "%@ rules, updated %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ règles, mises à jour %2$@"
           }
         }
       }
     },
-    "%lld" : {
-      "shouldTranslate" : false
+    "%lld": {
+      "shouldTranslate": false
     },
-    "%lld %%" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld %%"
+    "%lld %%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
           }
         }
       }
     },
-    "%lld tabs" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld onglets"
+    "%lld tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld onglets"
           }
         }
       }
     },
-    "1 tab" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 onglet"
+    "1 tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 onglet"
           }
         }
       }
     },
-    "A" : {
-      "shouldTranslate" : false
+    "A": {
+      "shouldTranslate": false
     },
-    "A custom engine has no suggestions until you give it an https address, so nothing is sent." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un moteur personnalisé n'a pas de suggestions tant que vous ne lui donnez pas une adresse https ; rien n'est donc envoyé."
+    "A custom engine has no suggestions until you give it an https address, so nothing is sent.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un moteur personnalisé n'a pas de suggestions tant que vous ne lui donnez pas une adresse https ; rien n'est donc envoyé."
           }
         }
       }
     },
-    "A faint, still grain over the colour, as on the Mac." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un grain léger et immobile sur la couleur, comme sur le Mac."
+    "A faint, still grain over the colour, as on the Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un grain léger et immobile sur la couleur, comme sur le Mac."
           }
         }
       }
     },
-    "A site's cookie pop-up is answered No and closed, usually before you see it." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le bandeau de cookies d'un site reçoit un non et se ferme, le plus souvent avant que vous le voyiez."
+    "A site's cookie pop-up is answered No and closed, usually before you see it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bandeau de cookies d'un site reçoit un non et se ferme, le plus souvent avant que vous le voyiez."
           }
         }
       }
     },
-    "Actual Size" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille réelle"
+    "Actual Size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille réelle"
           }
         }
       }
     },
-    "Add a Colour" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter une couleur"
+    "Add a Colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une couleur"
           }
         }
       }
     },
-    "Add this page" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter cette page"
+    "Nothing in this folder yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien encore dans ce dossier."
           }
         }
       }
     },
-    "Add to Bookmarks" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter aux favoris"
+    "Edit…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier…"
           }
         }
       }
     },
-    "Added to Bookmarks" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouté aux favoris"
+    "New Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau dossier"
           }
         }
       }
     },
-    "Address" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adresse"
+    "Edit Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le dossier"
           }
         }
       }
     },
-    "Address copied" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adresse copiée"
+    "Edit Bookmark": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le favori"
           }
         }
       }
     },
-    "Address line 2" : {
-      "comment" : "A label for a line of an address.",
-      "isCommentAutoGenerated" : true
-    },
-    "Ads allowed on %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Publicités autorisées sur %@"
+    "Delete this folder and everything in it?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce dossier et tout son contenu ?"
           }
         }
       }
     },
-    "Ads blocked on %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Publicités bloquées sur %@"
+    "Address": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
           }
         }
       }
     },
-    "After a day" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après un jour"
+    "Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier"
           }
         }
       }
     },
-    "After a month" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après un mois"
+    "Save": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
           }
         }
       }
     },
-    "After a week" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après une semaine"
+    "Add this page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter cette page"
           }
         }
       }
     },
-    "All time" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depuis toujours"
+    "Add to Bookmarks": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter aux favoris"
           }
         }
       }
     },
-    "Allow" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser"
+    "Added to Bookmarks": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouté aux favoris"
           }
         }
       }
     },
-    "Amber" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ambre"
+    "Address copied": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse copiée"
           }
         }
       }
     },
-    "Appearance" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apparence"
+    "Ads allowed on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicités autorisées sur %@"
           }
         }
       }
     },
-    "Ask" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander"
+    "Ads blocked on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicités bloquées sur %@"
           }
         }
       }
     },
-    "Back" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retour"
+    "After a day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après un jour"
           }
         }
       }
     },
-    "Behind the tabs, a new tab and the field. Pages keep their own colours." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Derrière les onglets, un nouvel onglet et le champ. Les pages gardent leurs couleurs."
+    "After a month": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après un mois"
           }
         }
       }
     },
-    "Bigger Text" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte plus grand"
+    "After a week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après une semaine"
           }
         }
       }
     },
-    "Block ads" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloquer les publicités"
+    "All time": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis toujours"
           }
         }
       }
     },
-    "Block ads and trackers" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloquer pubs et traqueurs"
+    "Allow": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser"
           }
         }
       }
     },
-    "Blue" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bleu"
+    "Amber": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambre"
           }
         }
       }
     },
-    "Bookmarks" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Favoris"
+    "Appearance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparence"
           }
         }
       }
     },
-    "Button" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bouton"
+    "Ask": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander"
           }
         }
       }
     },
-    "Camera" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caméra"
+    "Back": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour"
           }
         }
       }
     },
-    "Can't open this page" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d'ouvrir cette page"
+    "Behind the tabs, a new tab and the field. Pages keep their own colours.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derrière les onglets, un nouvel onglet et le champ. Les pages gardent leurs couleurs."
           }
         }
       }
     },
-    "Cancel" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuler"
+    "Bigger Text": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte plus grand"
           }
         }
       }
     },
-    "Cards" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cartes"
+    "Block ads": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquer les publicités"
           }
         }
       }
     },
-    "Chosen" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisi"
+    "Block ads and trackers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquer pubs et traqueurs"
           }
         }
       }
-    },
-    "City" : {
-      "comment" : "A label for a city.",
-      "isCommentAutoGenerated" : true
     },
-    "Clear" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer"
+    "Blue": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleu"
           }
         }
       }
     },
-    "Clear Cookies and Website Data" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer cookies et données de sites"
+    "Bookmarks": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoris"
           }
         }
       }
     },
-    "Clear History…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer l'historique…"
+    "Button": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton"
           }
         }
       }
     },
-    "Clear the history of…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer l'historique de…"
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
     },
-    "Clear…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer…"
+    "Chosen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisi"
           }
         }
       }
     },
-    "Close" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer"
+    "Closed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermé"
           }
         }
       }
     },
-    "Close %lld Tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer %lld onglets"
+    "Colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
           }
         }
       }
     },
-    "Close 1 Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer 1 onglet"
+    "Colour %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur %lld"
           }
         }
       }
     },
-    "Close All" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout fermer"
+    "Colours": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleurs"
           }
         }
       }
     },
-    "Close Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer l'onglet"
+    "Couldn't download the lists. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de télécharger les listes. Vérifiez votre connexion et réessayez."
           }
         }
       }
     },
-    "Close every tab but the pinned ones?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer tous les onglets sauf les épinglés ?"
+    "Couldn't prepare the lists: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de préparer les listes : %@"
           }
         }
       }
     },
-    "Close every tab?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer tous les onglets ?"
+    "Custom Gradient": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dégradé personnalisé"
           }
         }
       }
     },
-    "Close tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer les onglets"
+    "Cyan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyan"
           }
         }
       }
     },
-    "Closed" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermé"
+    "Default browser app": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigateur par défaut"
           }
         }
       }
     },
-    "Colour" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couleur"
+    "Direction": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction"
           }
         }
       }
     },
-    "Colour %lld" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couleur %lld"
+    "Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le bas"
           }
         }
       }
     },
-    "Colours" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couleurs"
+    "Down and left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le bas et la gauche"
           }
         }
       }
     },
-    "Company" : {
-      "comment" : "A label for a company name.",
-      "isCommentAutoGenerated" : true
-    },
-    "Copy" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copier"
+    "Down and right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le bas et la droite"
           }
         }
       }
     },
-    "Copy Link" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copier le lien"
+    "Downloading and preparing the lists…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement et préparation des listes…"
           }
         }
       }
     },
-    "Copy address" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copier l'adresse"
+    "Dusk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crépuscule"
           }
         }
       }
     },
-    "Couldn't download the lists. Check your connection and try again." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de télécharger les listes. Vérifiez votre connexion et réessayez."
+    "Ember": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braise"
           }
         }
       }
     },
-    "Couldn't prepare the lists: %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de préparer les listes : %@"
+    "Forward": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
           }
         }
       }
     },
-    "Couldn't send %@: %@" : {
-      "comment" : "A line in the upload log.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Couldn't send %1$@: %2$@"
+    "Glacier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glacier"
           }
         }
       }
     },
-    "Country" : {
-      "comment" : "A label for a country picker.",
-      "isCommentAutoGenerated" : true
-    },
-    "Create" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer"
+    "Gradients": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dégradés"
           }
         }
       }
     },
-    "Custom" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personnalisé"
+    "Grain": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grain"
           }
         }
       }
     },
-    "Custom Gradient" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dégradé personnalisé"
+    "Graphite": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphite"
           }
         }
       }
     },
-    "Cyan" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cyan"
+    "Green": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vert"
           }
         }
       }
     },
-    "Dark" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sombre"
+    "History": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique"
           }
         }
       }
     },
-    "Darken pages that stay light" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assombrir les pages qui restent claires"
+    "History, icons and site data live on this iPad and nowhere else, even with sync on.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'historique, les icônes et les données des sites restent sur cet iPad et nulle part ailleurs, même avec la synchronisation."
           }
         }
       }
     },
-    "Darken this page" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assombrir cette page"
+    "Indigo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indigo"
           }
         }
       }
     },
-    "Darken this site" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assombrir ce site"
+    "Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
           }
         }
       }
     },
-    "Default browser app" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigateur par défaut"
+    "OK": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
     },
-    "Delete" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer"
+    "Password": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe"
           }
         }
       }
     },
-    "Delete Lun's Data from iCloud" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer les données de Lun d'iCloud"
+    "Sign In": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
           }
         }
       }
     },
-    "Delete Profile" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer le profil"
+    "That wasn't accepted. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça n’a pas été accepté. Réessayez."
           }
         }
       }
-    },
-    "Delete Your Info" : {
-      "comment" : "A button that deletes your name, email, phone and address.",
-      "isCommentAutoGenerated" : true
     },
-    "Delete from iCloud" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer d'iCloud"
+    "The site wants a name and a password.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le site demande un nom et un mot de passe."
           }
         }
       }
     },
-    "Delete this folder and everything in it?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer ce dossier et tout son contenu ?"
+    "This page keeps stopping.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette page s’arrête sans cesse."
           }
         }
       }
     },
-    "Delete “%@”?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer « %@ » ?"
+    "This page says": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette page indique"
           }
         }
       }
     },
-    "Deleted from iCloud" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimé d'iCloud"
+    "iPadOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPad's Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPadOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPad."
           }
         }
       }
     },
-    "Deny" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refuser"
+    "Lagoon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagon"
           }
         }
       }
     },
-    "Desktop version" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version ordinateur"
+    "Left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers la gauche"
           }
         }
       }
     },
-    "Dialog" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fenêtre"
+    "Lime": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citron vert"
           }
         }
       }
     },
-    "Didn't finish" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Interrompus"
+    "Links you tap in other apps open here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens touchés dans les autres apps s'ouvrent ici."
           }
         }
       }
     },
-    "Direction" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Direction"
+    "Links you tap in other apps open here. In Settings, choose Lun under Browser App.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites de Lun votre navigateur par défaut: les liens touchés dans Mail, Messages et les autres apps s'ouvrent ici. Dans Réglages, choisissez Lun comme navigateur."
           }
         }
       }
     },
-    "Done" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+    "Magenta": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magenta"
           }
         }
       }
     },
-    "Down" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers le bas"
+    "Make Lun your default browser": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire de Lun votre navigateur par défaut"
           }
         }
       }
     },
-    "Down and left" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers le bas et la gauche"
+    "New Private Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel onglet privé"
           }
         }
       }
     },
-    "Down and right" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers le bas et la droite"
+    "Search Tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans les onglets"
           }
         }
       }
     },
-    "Downloaded %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ téléchargé"
+    "No tab found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun onglet trouvé"
           }
         }
       }
     },
-    "Downloading and preparing the lists…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargement et préparation des listes…"
+    "No tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun onglet"
           }
         }
       }
     },
-    "Downloading…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargement…"
+    "No private tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun onglet privé"
           }
         }
       }
     },
-    "Downloads" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargements"
+    "New Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel onglet"
           }
         }
       }
     },
-    "Dusk" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crépuscule"
+    "Next Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet suivant"
           }
         }
       }
     },
-    "Each profile has its own tabs, sign-ins, cookies, history and searches. Settings, ad blocking, Your Info and bookmarks are shared. Pins are kept in Personal, and only Personal syncs with iCloud." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque profil a ses propres onglets, connexions, cookies, historique et recherches. Les réglages, le blocage des pubs, Vos infos et les signets sont partagés. Les épingles restent dans Personnel, et seul Personnel se synchronise avec iCloud."
+    "No telemetry, no analytics, no crash reports: the only things that leave your iPad are the pages you ask for and their icons, and the ad blocking lists if you turn them on.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPad que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
           }
         }
       }
     },
-    "Edit Bookmark" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier le favori"
+    "No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons, and the ad blocking lists if you turn them on.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPhone que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
           }
         }
       }
     },
-    "Edit Folder" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier le dossier"
+    "Camera": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra"
           }
         }
       }
     },
-    "Edit…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier…"
+    "Can't open this page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'ouvrir cette page"
           }
         }
       }
     },
-    "Email" : {
-      "comment" : "A label for the user's email address.",
-      "isCommentAutoGenerated" : true
-    },
-    "Embed" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contenu intégré"
+    "Cards": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartes"
           }
         }
       }
     },
-    "Ember" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Braise"
+    "Clear": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer"
           }
         }
       }
     },
-    "Every site you're signed in to will sign you out." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous serez déconnecté de tous les sites."
+    "Clear Cookies and Website Data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer cookies et données de sites"
           }
         }
       }
     },
-    "Figure" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Illustration"
+    "Clear History…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer l'historique…"
           }
         }
       }
-    },
-    "Fill %@" : {
-      "comment" : "A button that fills the selected offer. The argument is the list of the offer's parts.",
-      "isCommentAutoGenerated" : true
     },
-    "Fill Forms" : {
-
-    },
-    "Fill In" : {
-      "comment" : "A button that fills in the address field.",
-      "isCommentAutoGenerated" : true
-    },
-    "Find" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher"
+    "Clear the history of…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer l'historique de…"
           }
         }
       }
     },
-    "Find on page" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher dans la page"
+    "Close": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
           }
         }
       }
-    },
-    "First name" : {
-      "comment" : "A label for a user's first name.",
-      "isCommentAutoGenerated" : true
     },
-    "Folder" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dossier"
+    "Close %lld Tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer %lld onglets"
           }
         }
       }
     },
-    "Footer" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pied de page"
+    "Close 1 Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer 1 onglet"
           }
         }
       }
     },
-    "Form" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Formulaire"
+    "Close All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout fermer"
           }
         }
       }
     },
-    "Forward" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivant"
+    "Close Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer l'onglet"
           }
         }
       }
     },
-    "Glacier" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glacier"
+    "Close every tab but the pinned ones?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer tous les onglets sauf les épinglés ?"
           }
         }
       }
     },
-    "Gradients" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dégradés"
+    "Close every tab?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer tous les onglets ?"
           }
         }
       }
     },
-    "Grain" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grain"
+    "Close tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer les onglets"
           }
         }
       }
     },
-    "Graphite" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Graphite"
+    "Copy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier"
           }
         }
       }
     },
-    "Green" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vert"
+    "Copy Link": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le lien"
           }
         }
       }
     },
-    "Handoff" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Handoff"
+    "Copy address": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier l'adresse"
           }
         }
       }
     },
-    "Header" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En-tête"
+    "Custom": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnalisé"
           }
         }
       }
     },
-    "Hidden element" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Élément masqué"
+    "Dark": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
           }
         }
       }
     },
-    "Hidden on this site" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masqué sur ce site"
+    "Darken pages that stay light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir les pages qui restent claires"
           }
         }
       }
     },
-    "Hide" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquer"
+    "Darken this page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir cette page"
           }
         }
       }
     },
-    "Hide Elements" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquer des éléments"
+    "Darken this site": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir ce site"
           }
         }
       }
     },
-    "Hide Sidebar" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquer la barre latérale"
+    "Delete Lun's Data from iCloud": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer les données de Lun d'iCloud"
           }
         }
       }
     },
-    "History" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Historique"
+    "Delete from iCloud": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer d'iCloud"
           }
         }
       }
     },
-    "History cleared" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Historique effacé"
+    "Deleted from iCloud": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimé d'iCloud"
           }
         }
       }
     },
-    "History, icons and site data live on this iPad and nowhere else, even with sync on." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'historique, les icônes et les données des sites restent sur cet iPad et nulle part ailleurs, même avec la synchronisation."
+    "Deny": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser"
           }
         }
       }
     },
-    "History, icons and site data live on this iPhone and nowhere else, even with sync on." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'historique, les icônes et les données des sites restent sur cet iPhone et nulle part ailleurs, même avec la synchronisation."
+    "Desktop version": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version ordinateur"
           }
         }
       }
     },
-    "Image" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Image"
+    "Dialog": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre"
           }
         }
       }
     },
-    "In Bookmarks" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans les favoris"
+    "Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
     },
-    "In use" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisé"
+    "Downloaded %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ téléchargé"
           }
         }
       }
     },
-    "Indigo" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indigo"
+    "Downloading…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement…"
           }
         }
       }
     },
-    "Its tabs, cookies, sign-ins, history and searches are erased from this iPad." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ses onglets, cookies, connexions, son historique et ses recherches sont effacés de cet iPad."
+    "No downloads yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de téléchargements"
           }
         }
       }
     },
-    "Its tabs, cookies, sign-ins, history and searches are erased from this iPhone." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ses onglets, cookies, connexions, son historique et ses recherches sont effacés de cet iPhone."
+    "Didn't finish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompus"
           }
         }
       }
     },
-    "Kept in the Files app, in Lun's Downloads folder." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conservés dans l'app Fichiers, dans le dossier Downloads de Lun."
+    "Kept in the Files app, in Lun's Downloads folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservés dans l'app Fichiers, dans le dossier Downloads de Lun."
           }
         }
       }
     },
-    "Kept on this device only, never in iCloud, and filled into a form only when you tap Fill." : {
-      "comment" : "A description of how your info is kept.",
-      "isCommentAutoGenerated" : true
-    },
-    "Lagoon" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lagon"
+    "Open a private tab to try again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez un onglet privé pour réessayer"
           }
         }
       }
     },
-    "Large Cards" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grandes cartes"
+    "Downloads": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargements"
           }
         }
       }
-    },
-    "Last name" : {
-      "comment" : "A label for the user's last name.",
-      "isCommentAutoGenerated" : true
     },
-    "Leave Reader" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitter le mode Lecture"
+    "Embed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenu intégré"
           }
         }
       }
     },
-    "Left" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers la gauche"
+    "Every site you're signed in to will sign you out.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous serez déconnecté de tous les sites."
           }
         }
       }
     },
-    "Light" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clair"
+    "Figure": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illustration"
           }
         }
       }
     },
-    "Lime" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Citron vert"
+    "Find": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher"
           }
         }
       }
     },
-    "Links you tap in other apps open here." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les liens touchés dans les autres apps s'ouvrent ici."
+    "Find on page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans la page"
           }
         }
       }
     },
-    "Links you tap in other apps open here. In Settings, choose Lun under Browser App." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faites de Lun votre navigateur par défaut: les liens touchés dans Mail, Messages et les autres apps s'ouvrent ici. Dans Réglages, choisissez Lun comme navigateur."
+    "Footer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pied de page"
           }
         }
       }
     },
-    "List" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste"
+    "Form": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formulaire"
           }
         }
       }
     },
-    "Location" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position"
+    "Handoff": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handoff"
           }
         }
       }
     },
-    "Lock private tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verrouiller les onglets privés"
+    "Header": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En-tête"
           }
         }
       }
     },
-    "Lun" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lun"
+    "Hidden element": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élément masqué"
           }
         }
       }
     },
-    "Lun forgets your name, email, phone and address." : {
-      "comment" : "A confirmation dialog that lets you delete your",
-      "isCommentAutoGenerated" : true
-    },
-    "Lun is open source" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lun est open source"
+    "Hidden on this site": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masqué sur ce site"
           }
         }
       }
     },
-    "Magenta" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magenta"
+    "Hide": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer"
           }
         }
       }
     },
-    "Make Lun your default browser" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faire de Lun votre navigateur par défaut"
+    "Hide Elements": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer des éléments"
           }
         }
       }
     },
-    "Microphone" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Micro"
+    "Hide Sidebar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer la barre latérale"
           }
         }
       }
     },
-    "More" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus"
+    "No history yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore d'historique"
           }
         }
       }
     },
-    "Name" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom"
+    "Clear…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer…"
           }
         }
       }
     },
-    "Narrower" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus étroit"
+    "History cleared": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique effacé"
           }
         }
       }
     },
-    "Navigation" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigation"
+    "History, icons and site data live on this iPhone and nowhere else, even with sync on.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'historique, les icônes et les données des sites restent sur cet iPhone et nulle part ailleurs, même avec la synchronisation."
           }
         }
       }
     },
-    "Never" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jamais"
+    "Image": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
           }
         }
       }
     },
-    "New Folder" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau dossier"
+    "In Bookmarks": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans les favoris"
           }
         }
       }
     },
-    "New Private Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvel onglet privé"
+    "Large Cards": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandes cartes"
           }
         }
       }
     },
-    "New Profile" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau profil"
+    "Leave Reader": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter le mode Lecture"
           }
         }
       }
     },
-    "New Profile…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau profil…"
+    "Light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair"
           }
         }
       }
     },
-    "New Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvel onglet"
+    "List": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste"
           }
         }
       }
     },
-    "New private tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvel onglet privé"
+    "Location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
           }
         }
       }
     },
-    "New tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvel onglet"
+    "Lock private tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouiller les onglets privés"
           }
         }
       }
     },
-    "Next" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivant"
+    "Microphone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micro"
           }
         }
       }
     },
-    "Next Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onglet suivant"
+    "More": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus"
           }
         }
       }
     },
-    "No bookmarks yet. Add the page you're on, or turn on sync to bring your Mac's." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de favoris. Ajoutez la page ouverte, ou activez la synchronisation pour retrouver ceux du Mac."
+    "Narrower": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus étroit"
           }
         }
       }
     },
-    "No bookmarks yet. Add the page you're on; the ones you keep in Lun on your Mac show here too." : {
-      "comment" : "A description of the state when there are no bookmarks.",
-      "isCommentAutoGenerated" : true
-    },
-    "No downloads yet" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de téléchargements"
+    "Navigation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigation"
           }
         }
       }
     },
-    "No history yet" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore d'historique"
+    "Never": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais"
           }
         }
       }
-    },
-    "No open tabs." : {
-      "comment" : "A description of a list of open tabs that is empty.",
-      "isCommentAutoGenerated" : true
     },
-    "No open tabs. On a Mac, only the Personal profile's tabs come here." : {
-      "comment" : "A description of the state when there are no open tabs on a Mac.",
-      "isCommentAutoGenerated" : true
-    },
-    "No private tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun onglet privé"
+    "New private tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel onglet privé"
           }
         }
       }
     },
-    "No tab found" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun onglet trouvé"
+    "New tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel onglet"
           }
         }
       }
     },
-    "No tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun onglet"
+    "Next": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
           }
         }
       }
     },
-    "No telemetry, no analytics, no crash reports: the only things that leave your iPad are the pages you ask for and their icons, and the ad blocking lists if you turn them on." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPad que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
+    "No bookmarks yet. Add the page you're on, or turn on sync to bring your Mac's.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de favoris. Ajoutez la page ouverte, ou activez la synchronisation pour retrouver ceux du Mac."
           }
         }
       }
     },
-    "No telemetry, no analytics, no crash reports: the only things that leave your iPhone are the pages you ask for and their icons, and the ad blocking lists if you turn them on." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPhone que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
+    "None": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune"
           }
         }
       }
     },
-    "None" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune"
+    "Not now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
           }
         }
       }
     },
-    "Not Now" : {
-      "comment" : "A button that dismisses a prompt to save user information.",
-      "isCommentAutoGenerated" : true
-    },
-    "Not in this build" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Absent de cette version"
+    "Not secure": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non sécurisé"
           }
         }
       }
     },
-    "Not now" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus tard"
+    "Nothing closed lately": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de fermé récemment"
           }
         }
       }
     },
-    "Not secure" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non sécurisé"
+    "Nothing open on your other devices, or they haven't synced yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien d'ouvert sur vos autres appareils, ou ils ne sont pas encore synchronisés."
           }
         }
       }
     },
-    "Nothing closed lately" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien de fermé récemment"
+    "Nothing to paste": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à coller"
           }
         }
       }
     },
-    "Nothing in this folder yet." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien encore dans ce dossier."
+    "Nothing to read here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à lire ici"
           }
         }
       }
     },
-    "Nothing open on your other devices, or they haven't synced yet." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien d'ouvert sur vos autres appareils, ou ils ne sont pas encore synchronisés."
+    "Nothing to reopen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à rouvrir"
           }
         }
       }
     },
-    "Nothing to paste" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à coller"
+    "Offline. Sync carries on when you're back.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne. La synchronisation reprendra au retour du réseau."
           }
         }
       }
     },
-    "Nothing to read here" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à lire ici"
+    "Often visited": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souvent visités"
           }
         }
       }
     },
-    "Nothing to reopen" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à rouvrir"
+    "On %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur %@"
           }
         }
       }
     },
-    "OK" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+    "On another device": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur un autre appareil"
           }
         }
       }
     },
-    "Offline. Sync carries on when you're back." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hors ligne. La synchronisation reprendra au retour du réseau."
+    "On your Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur votre Mac"
           }
         }
       }
     },
-    "Often visited" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Souvent visités"
+    "One pill": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule pilule"
           }
         }
       }
     },
-    "On %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur %@"
+    "Open": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvert"
           }
         }
       }
-    },
-    "On New tab" : {
-
     },
-    "On another device" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur un autre appareil"
+    "Open Behind": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir en arrière-plan"
           }
         }
       }
     },
-    "On your Mac" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur votre Mac"
+    "Open in New Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans un nouvel onglet"
           }
         }
       }
     },
-    "One pill" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une seule pilule"
+    "Open links in Lun": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les liens dans Lun"
           }
         }
       }
     },
-    "Open" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvert"
+    "Open Location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l'adresse"
           }
         }
       }
     },
-    "Open Behind" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir en arrière-plan"
+    "Open Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages"
           }
         }
       }
     },
-    "Open Location" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir l'adresse"
+    "Opened behind": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvert en arrière-plan"
           }
         }
       }
     },
-    "Open Settings" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir les Réglages"
+    "Opens its feed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre son flux"
           }
         }
       }
     },
-    "Open a private tab to try again" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrez un onglet privé pour réessayer"
+    "Orange": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange"
           }
         }
       }
     },
-    "Open in New Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir dans un nouvel onglet"
+    "Orchard": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verger"
           }
         }
       }
     },
-    "Open links in Lun" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir les liens dans Lun"
+    "Other devices": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres appareils"
           }
         }
       }
     },
-    "Opened behind" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvert en arrière-plan"
+    "Paste and go": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller et ouvrir"
           }
         }
       }
     },
-    "Opens its feed" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre son flux"
+    "Pin": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingler"
           }
         }
       }
     },
-    "Orange" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orange"
+    "Pin Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingler l'onglet"
           }
         }
       }
     },
-    "Orchard" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verger"
+    "Pink": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose"
           }
         }
       }
     },
-    "Other devices" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autres appareils"
+    "Pins from": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingles de"
           }
         }
       }
     },
-    "Password" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mot de passe"
+    "Pins from the Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingles du Mac"
           }
         }
       }
     },
-    "Paste and go" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coller et ouvrir"
+    "Previous Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet précédent"
           }
         }
       }
     },
-    "Personal" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personnel"
+    "Private": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privé"
           }
         }
       }
     },
-    "Phone" : {
-      "comment" : "A label for a phone number.",
-      "isCommentAutoGenerated" : true
-    },
-    "Pin" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Épingler"
+    "Private tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet privé"
           }
         }
       }
     },
-    "Pin Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Épingler l'onglet"
+    "Private tabs are locked": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les onglets privés sont verrouillés"
           }
         }
       }
     },
-    "Pink" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rose"
+    "Private: search or enter an address": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privé : recherchez ou saisissez une adresse"
           }
         }
       }
     },
-    "Pins are kept in Personal" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les épingles restent dans Personnel"
+    "Reader": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture"
           }
         }
       }
     },
-    "Pins from" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Épingles de"
+    "Recently Closed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermés récemment"
           }
         }
       }
     },
-    "Pins from the Mac" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Épingles du Mac"
+    "Red": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouge"
           }
         }
       }
-    },
-    "Pop-up blocked" : {
-      "comment" : "A message that a pop-up was blocked.",
-      "isCommentAutoGenerated" : true
-    },
-    "Postal code" : {
-      "comment" : "A label for a postal code field.",
-      "isCommentAutoGenerated" : true
     },
-    "Previous Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onglet précédent"
+    "Refuse cookie banners": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser les bandeaux de cookies"
           }
         }
       }
     },
-    "Private" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privé"
+    "Reload": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recharger"
           }
         }
       }
     },
-    "Private tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onglet privé"
+    "Remove from Bookmarks": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer des favoris"
           }
         }
       }
     },
-    "Private tabs are locked" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les onglets privés sont verrouillés"
+    "Remove from Often Visited": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer de Souvent visités"
           }
         }
       }
     },
-    "Private: search or enter an address" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privé : recherchez ou saisissez une adresse"
+    "Remove the Last Colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer la dernière couleur"
           }
         }
       }
     },
-    "Profile" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil"
+    "Reopen Closed Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrir l'onglet fermé"
           }
         }
       }
     },
-    "Profile: %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil : %@"
+    "Rich": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riche"
           }
         }
       }
     },
-    "Profiles" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profils"
+    "Right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers la droite"
           }
         }
       }
     },
-    "Reader" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecture"
+    "Same as iPad": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme l'iPad"
           }
         }
       }
     },
-    "Recently Closed" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermés récemment"
+    "Same as iPhone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme l'iPhone"
           }
         }
       }
     },
-    "Red" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rouge"
+    "Sand": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sable"
           }
         }
       }
     },
-    "Refuse cookie banners" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refuser les bandeaux de cookies"
+    "Save to Files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer dans Fichiers"
           }
         }
       }
     },
-    "Reload" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recharger"
+    "Lun": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun"
           }
         }
       }
     },
-    "Remove from Bookmarks" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer des favoris"
+    "Lun is open source": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun est open source"
           }
         }
       }
     },
-    "Remove from Often Visited" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer de Souvent visités"
+    "Search or enter an address": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherchez ou saisissez une adresse"
           }
         }
       }
     },
-    "Remove the Last Colour" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer la dernière couleur"
+    "Search suggestions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions de recherche"
           }
         }
       }
     },
-    "Rename" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renommer"
+    "Search with": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher avec"
           }
         }
       }
     },
-    "Rename Profile" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renommer le profil"
+    "Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
           }
         }
       }
     },
-    "Reopen Closed Tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rouvrir l'onglet fermé"
+    "Share": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager"
           }
         }
       }
     },
-    "Rich" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riche"
+    "Share…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager…"
           }
         }
       }
     },
-    "Right" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers la droite"
+    "Show": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher"
           }
         }
       }
     },
-    "Same as iPad" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comme l'iPad"
+    "Show All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher"
           }
         }
       }
     },
-    "Same as iPhone" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comme l'iPhone"
+    "Show All Tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher tous les onglets"
           }
         }
       }
     },
-    "Sand" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sable"
+    "Show Sidebar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la barre latérale"
           }
         }
       }
     },
-    "Save" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer"
+    "Show Tabs As": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les onglets en"
           }
         }
       }
     },
-    "Save %@ for forms?" : {
-      "comment" : "A button that lets the user decide whether to save their information for future use when filling out a form.",
-      "isCommentAutoGenerated" : true
-    },
-    "Save to Files" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer dans Fichiers"
+    "Show as Cards": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher en cartes"
           }
         }
       }
     },
-    "Search Tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher dans les onglets"
+    "Show as List": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher en liste"
           }
         }
       }
     },
-    "Search or enter an address" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherchez ou saisissez une adresse"
+    "Sidebar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barre latérale"
           }
         }
       }
     },
-    "Search suggestions" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggestions de recherche"
+    "Sideways to go from tab to tab, past the last for a new one. Up to see every tab.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le côté pour passer d'un onglet à l'autre, au-delà du dernier pour en ouvrir un. Vers le haut pour voir tous les onglets."
           }
         }
       }
     },
-    "Search with" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher avec"
+    "Sign in to iCloud in the iPad's Settings to sync.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous à iCloud dans les Réglages de l'iPad pour synchroniser."
           }
         }
       }
     },
-    "Separate tabs, sign-ins and history, one profile at a time." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des onglets, des connexions et un historique séparés, un profil à la fois."
+    "Sign in to iCloud in the iPhone's Settings to sync.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous à iCloud dans les Réglages de l'iPhone pour synchroniser."
           }
         }
       }
     },
-    "Settings" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
+    "Signed out of iCloud": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecté d'iCloud"
           }
         }
       }
     },
-    "Share" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager"
+    "Slide it": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites-la glisser"
           }
         }
       }
     },
-    "Share…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager…"
+    "Smaller Text": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte plus petit"
           }
         }
       }
     },
-    "Show" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher"
+    "Start browsing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
           }
         }
       }
     },
-    "Show All" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout afficher"
+    "Stop": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
           }
         }
       }
     },
-    "Show All Tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher tous les onglets"
+    "Stop Download": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter le téléchargement"
           }
         }
       }
     },
-    "Show Sidebar" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher la barre latérale"
+    "Strength": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensité"
           }
         }
       }
     },
-    "Show Tabs As" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher les onglets en"
+    "Stronger ad blocking": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocage renforcé"
           }
         }
       }
     },
-    "Show as Cards" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher en cartes"
+    "Subtle": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtile"
           }
         }
       }
     },
-    "Show as List" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher en liste"
+    "Suggestions address (optional)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse des suggestions (facultatif)"
           }
         }
       }
     },
-    "Sidebar" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barre latérale"
+    "Sunrise": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aube"
           }
         }
       }
     },
-    "Sideways to go from tab to tab, past the last for a new one. Up to see every tab." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur le côté pour passer d'un onglet à l'autre, au-delà du dernier pour en ouvrir un. Vers le haut pour voir tous les onglets."
+    "Swipe a tab left to close it. Hold it to pin it, bookmark it, or move it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez un onglet vers la gauche pour le fermer. Maintenez-le pour l'épingler, l'ajouter aux signets ou le déplacer."
           }
         }
       }
     },
-    "Sign In" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se connecter"
+    "Switch to tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aller à l'onglet"
           }
         }
       }
     },
-    "Sign in to iCloud in the iPad's Settings to sync." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez-vous à iCloud dans les Réglages de l'iPad pour synchroniser."
+    "Sync was turned off: Lun's data was deleted from iCloud.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation désactivée : les données de Lun ont été supprimées d'iCloud."
           }
         }
       }
     },
-    "Sign in to iCloud in the iPhone's Settings to sync." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez-vous à iCloud dans les Réglages de l'iPhone pour synchroniser."
+    "Sync with iCloud": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchroniser avec iCloud"
           }
         }
       }
     },
-    "Signed out of every site, with no history of its own yet." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déconnecté de tous les sites, sans historique pour l'instant."
+    "Table": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tableau"
           }
         }
       }
     },
-    "Signed out of iCloud" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déconnecté d'iCloud"
+    "Tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglets"
           }
         }
       }
     },
-    "Slide it" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faites-la glisser"
+    "Tabs you haven't looked at for that long close by themselves; pinned tabs never do. Locked private tabs ask for Face ID when you come back to Lun.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les onglets non consultés depuis ce délai se ferment d'eux-mêmes ; jamais les épinglés. Les onglets privés verrouillés demandent Face ID à votre retour dans Lun."
           }
         }
       }
     },
-    "Smaller Text" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte plus petit"
+    "Tap it to search or type an address. Hold it for the page's menu: back, share, find, text size, pin.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez-la pour rechercher ou saisir une adresse. Maintenez-la pour le menu de la page : retour, partage, recherche, taille du texte, épingle."
           }
         }
       }
     },
-    "Start browsing" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer"
+    "Tap what to hide": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez ce qu'il faut masquer"
           }
         }
       }
-    },
-    "State or region" : {
-      "comment" : "A label for a state or region field.",
-      "isCommentAutoGenerated" : true
     },
-    "Stop" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrêter"
+    "Teal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarcelle"
           }
         }
       }
     },
-    "Stop Download" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrêter le téléchargement"
+    "Text size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille du texte"
           }
         }
       }
     },
-    "Strength" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intensité"
+    "The download didn't finish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement n'a pas abouti"
           }
         }
       }
     },
-    "Stronger ad blocking" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blocage renforcé"
+    "The last hour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dernière heure"
           }
         }
       }
     },
-    "Subtle" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtile"
+    "The page keeps that on screen. Try Wider.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page garde cet élément à l’écran. Essayez Plus large."
           }
         }
       }
     },
-    "Suggestions address (optional)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adresse des suggestions (facultatif)"
+    "The page you're on shows up on your Mac, and your Mac's page here, through Apple's Handoff: your own devices, nearby, on the same Apple Account. Private tabs never. Handoff itself keeps nothing.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page ouverte apparaît sur votre Mac, et celle du Mac ici, grâce à Handoff d'Apple : vos propres appareils, à proximité, sur le même compte Apple. Jamais les onglets privés. Handoff ne conserve rien."
           }
         }
       }
     },
-    "Sunrise" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aube"
+    "The pins and the tabs beside the page, as on the Mac, while the screen is wide enough.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les épingles et les onglets à côté de la page, comme sur le Mac, quand l’écran est assez large."
           }
         }
       }
     },
-    "Swipe a tab left to close it. Hold it to pin it, bookmark it, or move it." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glissez un onglet vers la gauche pour le fermer. Maintenez-le pour l'épingler, l'ajouter aux signets ou le déplacer."
+    "The site isn't answering.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le site ne répond pas."
           }
         }
       }
     },
-    "Switch to tab" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aller à l'onglet"
+    "The site took too long to answer.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le site a mis trop de temps à répondre."
           }
         }
       }
     },
-    "Sync needs Lun's own iCloud container, which only Lun's own builds have." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La synchronisation a besoin du conteneur iCloud de Lun, que seules les versions publiées par Lun possèdent."
+    "The site's secure connection can't be trusted.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion sécurisée du site n'est pas fiable."
           }
         }
       }
     },
-    "Sync was turned off: Lun's data was deleted from iCloud." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisation désactivée : les données de Lun ont été supprimées d'iCloud."
+    "Third-party ad networks and trackers are stopped before they load. If a site breaks, hold the address and allow ads on that site alone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les régies publicitaires et les traqueurs tiers sont bloqués avant de se charger. Si un site ne marche plus, autorisez les publicités sur ce site seul dans « Ce site »."
           }
         }
       }
     },
-    "Sync with iCloud" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchroniser avec iCloud"
+    "This site": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site"
           }
         }
       }
     },
-    "Table" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tableau"
+    "This site can't be found. Check the address.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site est introuvable. Vérifiez l'adresse."
           }
         }
       }
     },
-    "Tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onglets"
+    "This site can't be found. Trying again…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site est introuvable. Nouvel essai…"
           }
         }
       }
     },
-    "Tabs you haven't looked at for that long close by themselves; pinned tabs never do. Locked private tabs ask for Face ID when you come back to Lun." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les onglets non consultés depuis ce délai se ferment d'eux-mêmes ; jamais les épinglés. Les onglets privés verrouillés demandent Face ID à votre retour dans Lun."
+    "Today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd'hui"
           }
         }
       }
     },
-    "Tap a form's name, email or address field and Fill comes up over the keyboard. Nothing of yours goes into a page until you tap it." : {
-
-    },
-    "Tap it to search or type an address. Hold it for the page's menu: back, share, find, text size, pin." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez-la pour rechercher ou saisir une adresse. Maintenez-la pour le menu de la page : retour, partage, recherche, taille du texte, épingle."
+    "Today and yesterday": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd'hui et hier"
           }
         }
       }
     },
-    "Tap what to hide" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez ce qu'il faut masquer"
+    "Touch a line to see it on the page.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez une ligne pour la voir sur la page."
           }
         }
       }
     },
-    "Teal" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sarcelle"
+    "Try Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
           }
         }
       }
     },
-    "Text size" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille du texte"
+    "uBlock Origin's lists, EasyList, EasyPrivacy, Peter Lowe's list and wBlock's, downloaded from ublockorigin.github.io, pgl.yoyo.org and raw.githubusercontent.com, and again each week. Nothing about you is sent. If a site breaks, hold the address and allow ads on that site alone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les listes d’uBlock Origin, EasyList, EasyPrivacy, la liste de Peter Lowe et celle de wBlock, téléchargées depuis ublockorigin.github.io, pgl.yoyo.org et raw.githubusercontent.com, puis chaque semaine. Rien sur vous n’est envoyé. Si un site ne marche plus, autorisez les publicités sur ce site seul dans « Ce site »."
           }
         }
       }
     },
-    "That wasn't accepted. Try again." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça n’a pas été accepté. Réessayez."
+    "Undo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
     },
-    "The download didn't finish" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le téléchargement n'a pas abouti"
+    "Unlock": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouiller"
           }
         }
       }
     },
-    "The last hour" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La dernière heure"
+    "Unlock your private tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouiller vos onglets privés"
           }
         }
       }
     },
-    "The page keeps that on screen. Try Wider." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La page garde cet élément à l’écran. Essayez Plus large."
+    "Unpin": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désépingler"
           }
         }
       }
     },
-    "The page you're on shows up on your Mac, and your Mac's page here, through Apple's Handoff: your own devices, nearby, on the same Apple Account. Private tabs never. Handoff itself keeps nothing." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La page ouverte apparaît sur votre Mac, et celle du Mac ici, grâce à Handoff d'Apple : vos propres appareils, à proximité, sur le même compte Apple. Jamais les onglets privés. Handoff ne conserve rien."
+    "Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le haut"
           }
         }
       }
     },
-    "The pins and the tabs beside the page, as on the Mac, while the screen is wide enough." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les épingles et les onglets à côté de la page, comme sur le Mac, quand l’écran est assez large."
+    "Up and left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le haut et la gauche"
           }
         }
       }
     },
-    "The site isn't answering." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le site ne répond pas."
+    "Up and right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers le haut et la droite"
           }
         }
       }
     },
-    "The site took too long to answer." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le site a mis trop de temps à répondre."
+    "Use This Gradient": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser ce dégradé"
           }
         }
       }
     },
-    "The site wants a name and a password." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le site demande un nom et un mot de passe."
+    "Version": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
           }
         }
       }
     },
-    "The site's secure connection can't be trusted." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La connexion sécurisée du site n'est pas fiable."
+    "Video": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidéo"
           }
         }
       }
     },
-    "The sites shown above the field on a new tab. Off, a new tab is the field alone." : {
-
-    },
-    "Third-party ad networks and trackers are stopped before they load. If a site breaks, hold the address and allow ads on that site alone." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les régies publicitaires et les traqueurs tiers sont bloqués avant de se charger. Si un site ne marche plus, autorisez les publicités sur ce site seul dans « Ce site »."
+    "Violet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Violet"
           }
         }
       }
     },
-    "This page keeps stopping." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette page s’arrête sans cesse."
+    "Vivid": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vive"
           }
         }
       }
     },
-    "This page says" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette page indique"
+    "Website data cleared": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données des sites effacées"
           }
         }
       }
     },
-    "This site" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce site"
+    "What you type is sent to %@ as you type, so it can suggest searches. Never from private tabs.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous tapez est envoyé à %@ pendant la saisie, pour suggérer des recherches. Jamais depuis les onglets privés."
           }
         }
       }
     },
-    "This site can't be found. Check the address." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce site est introuvable. Vérifiez l'adresse."
+    "What you type is sent to the suggestions address as you type, so it can suggest searches. Never from private tabs.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous tapez est envoyé à l'adresse des suggestions pendant la saisie, pour suggérer des recherches. Jamais depuis les onglets privés."
           }
         }
       }
     },
-    "This site can't be found. Trying again…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce site est introuvable. Nouvel essai…"
+    "Wider": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus large"
           }
         }
       }
     },
-    "Today" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aujourd'hui"
+    "With your Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec votre Mac"
           }
         }
       }
     },
-    "Today and yesterday" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aujourd'hui et hier"
+    "While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand Lun est sombre, les pages sans apparence sombre à elles sont assombries aussi. Les sites qui en ont une la suivent déjà. Changez-le pour un site dans Ce site."
           }
         }
       }
-    },
-    "Too big for iCloud to take in one piece." : {
-      "comment" : "A record is too big for iCloud.",
-      "isCommentAutoGenerated" : true
     },
-    "Touch a line to see it on the page." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez une ligne pour la voir sur la page."
+    "Words typed in the field go to this search when they aren't an address. Nothing you type is sent anywhere until you press Go.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous tapez part vers ce moteur quand ce n'est pas une adresse. Rien n'est envoyé avant que vous appuyiez sur OK."
           }
         }
       }
     },
-    "Try Again" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réessayer"
+    "You're offline.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes hors ligne."
           }
         }
       }
     },
-    "Undo" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuler"
+    "Your iCloud is full.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre iCloud est plein."
           }
         }
       }
     },
-    "Unlock" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déverrouiller"
+    "Your open tabs, pins and bookmarks can follow you between Lun on your iPad and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
           }
         }
       }
     },
-    "Unlock your private tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déverrouiller vos onglets privés"
+    "Your open tabs, pins and bookmarks can follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
           }
         }
       }
     },
-    "Unpin" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désépingler"
+    "Your open tabs, pins and bookmarks follow you between Lun on your iPad and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
           }
         }
       }
     },
-    "Up" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers le haut"
+    "Your open tabs, pins and bookmarks follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
           }
         }
       }
     },
-    "Up and left" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers le haut et la gauche"
+    "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPad and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles, favoris, moteur de recherche et apparence, identiques sur votre iPad et votre Mac, via votre propre iCloud. Chiffré de bout en bout : personne d'autre, nous compris, ne peut le lire. Jamais les onglets privés."
           }
         }
       }
     },
-    "Up and right" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers le haut et la droite"
+    "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPhone and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets ouverts, épingles, favoris, moteur de recherche et apparence, identiques sur votre iPhone et votre Mac, via votre propre iCloud. Chiffré de bout en bout : personne d'autre, nous compris, ne peut le lire. Jamais les onglets privés."
           }
         }
       }
     },
-    "Use This Gradient" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser ce dégradé"
+    "Your tabs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets"
           }
         }
       }
     },
-    "Version" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version"
+    "Your tabs, pins, bookmarks and settings leave iCloud, for every device. What is on each device stays.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos onglets, épingles, favoris et réglages quittent iCloud, pour tous les appareils. Ce qui est sur chaque appareil reste."
           }
         }
       }
     },
-    "Video" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vidéo"
+    "bottom": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en bas"
           }
         }
       }
     },
-    "Violet" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violet"
+    "go": {
+      "shouldTranslate": false
+    },
+    "https://example.com/search?q=%s": {
+      "shouldTranslate": false
+    },
+    "iOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPhone's Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPhone."
           }
         }
       }
     },
-    "Vivid" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vive"
+    "middle": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "au milieu"
           }
         }
       }
+    },
+    "the": {
+      "shouldTranslate": false
     },
-    "Website data cleared" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Données des sites effacées"
+    "this site": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ce site"
           }
         }
       }
     },
-    "What you type is sent to %@ as you type, so it can suggest searches. Never from private tabs." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que vous tapez est envoyé à %@ pendant la saisie, pour suggérer des recherches. Jamais depuis les onglets privés."
+    "top": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en haut"
           }
         }
       }
     },
-    "What you type is sent to the suggestions address as you type, so it can suggest searches. Never from private tabs." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que vous tapez est envoyé à l'adresse des suggestions pendant la saisie, pour suggérer des recherches. Jamais depuis les onglets privés."
+    "verge.com": {
+      "shouldTranslate": false
+    },
+    "Personal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnel"
           }
         }
       }
     },
-    "While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand Lun est sombre, les pages sans apparence sombre à elles sont assombries aussi. Les sites qui en ont une la suivent déjà. Changez-le pour un site dans Ce site."
+    "Profile: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil : %@"
           }
         }
       }
     },
-    "Wider" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus large"
+    "Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil"
           }
         }
       }
     },
-    "With your Mac" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avec votre Mac"
+    "Pins are kept in Personal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les épingles restent dans Personnel"
           }
         }
       }
     },
-    "Words typed in the field go to this search when they aren't an address. Nothing you type is sent anywhere until you press Go." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que vous tapez part vers ce moteur quand ce n'est pas une adresse. Rien n'est envoyé avant que vous appuyiez sur OK."
+    "In use": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisé"
           }
         }
       }
     },
-    "Work" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travail"
+    "New Profile…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau profil…"
           }
         }
       }
     },
-    "You're offline." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous êtes hors ligne."
+    "Profiles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profils"
           }
         }
       }
     },
-    "Your Info" : {
-      "comment" : "A heading for the user's name and email",
-      "isCommentAutoGenerated" : true
-    },
-    "Your iCloud is full." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre iCloud est plein."
+    "New Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau profil"
           }
         }
       }
     },
-    "Your open tabs, pins and bookmarks can follow you between Lun on your iPad and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
+    "Work": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travail"
           }
         }
       }
     },
-    "Your open tabs, pins and bookmarks can follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud in Lun's Settings, here and on the Mac." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
     },
-    "Your open tabs, pins and bookmarks follow you between Lun on your iPad and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
+    "Not in this build": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absent de cette version"
           }
         }
       }
     },
-    "Your open tabs, pins and bookmarks follow you between Lun on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
+    "Sync needs Lun's own iCloud container, which only Lun's own builds have.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La synchronisation a besoin du conteneur iCloud de Lun, que seules les versions publiées par Lun possèdent."
           }
         }
       }
     },
-    "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPad and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets ouverts, épingles, favoris, moteur de recherche et apparence, identiques sur votre iPad et votre Mac, via votre propre iCloud. Chiffré de bout en bout : personne d'autre, nous compris, ne peut le lire. Jamais les onglets privés."
+    "Create": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer"
           }
         }
       }
     },
-    "Your open tabs, pins, bookmarks, search engine and appearance, the same on your iPhone and your Mac, through your own iCloud. Encrypted end to end: nobody else, us included, can read it. Private tabs never." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets ouverts, épingles, favoris, moteur de recherche et apparence, identiques sur votre iPhone et votre Mac, via votre propre iCloud. Chiffré de bout en bout : personne d'autre, nous compris, ne peut le lire. Jamais les onglets privés."
+    "Rename Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer le profil"
           }
         }
       }
     },
-    "Your tabs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets"
+    "Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
           }
         }
       }
     },
-    "Your tabs, pins, bookmarks and settings leave iCloud, for every device. What is on each device stays." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos onglets, épingles, favoris et réglages quittent iCloud, pour tous les appareils. Ce qui est sur chaque appareil reste."
+    "Rename": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer"
           }
         }
       }
-    },
-    "address" : {
-      "comment" : "A part of a person's address.",
-      "isCommentAutoGenerated" : true
     },
-    "bookmarks" : {
-      "comment" : "A line in a log of what the sync didn't",
-      "isCommentAutoGenerated" : true
-    },
-    "bottom" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "en bas"
+    "Signed out of every site, with no history of its own yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecté de tous les sites, sans historique pour l'instant."
           }
         }
       }
-    },
-    "email" : {
-
     },
-    "https://example.com/search?q=%s" : {
-      "shouldTranslate" : false
-    },
-    "https://example.com/suggest?q=%s" : {
-
-    },
-    "iOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPhone's Settings." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPhone."
+    "Separate tabs, sign-ins and history, one profile at a time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des onglets, des connexions et un historique séparés, un profil à la fois."
           }
         }
       }
     },
-    "iPadOS asks before any site gets your location, and you can turn it off for Lun altogether in the iPad's Settings." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPadOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPad."
+    "Each profile has its own tabs, sign-ins, cookies, history and searches. Settings, ad blocking, Your Info and bookmarks are shared. Pins are kept in Personal, and only Personal syncs with iCloud.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque profil a ses propres onglets, connexions, cookies, historique et recherches. Les réglages, le blocage des pubs, Vos infos et les signets sont partagés. Les épingles restent dans Personnel, et seul Personnel se synchronise avec iCloud."
           }
         }
       }
     },
-    "middle" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "au milieu"
+    "Delete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
           }
         }
       }
-    },
-    "open tabs" : {
-      "comment" : "What a record is, for the line when it can't go up.",
-      "isCommentAutoGenerated" : true
     },
-    "phone" : {
-      "comment" : "\"phone\" is a placeholder for the word for a phone number.",
-      "isCommentAutoGenerated" : true
-    },
-    "pins" : {
-      "comment" : "A line in a log of what a record is,",
-      "isCommentAutoGenerated" : true
-    },
-    "settings" : {
-      "comment" : "A line in a log of what's not in iCloud.",
-      "isCommentAutoGenerated" : true
-    },
-    "something" : {
-      "comment" : "A line in a log of what's not in iCloud.",
-      "isCommentAutoGenerated" : true
+    "Delete Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le profil"
+          }
+        }
+      }
     },
-    "this site" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ce site"
+    "Delete “%@”?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %@ » ?"
           }
         }
       }
     },
-    "top" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "en haut"
+    "Its tabs, cookies, sign-ins, history and searches are erased from this iPhone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses onglets, cookies, connexions, son historique et ses recherches sont effacés de cet iPhone."
           }
         }
       }
     },
-    "uBlock Origin's lists, EasyList, EasyPrivacy, Peter Lowe's list and wBlock's, downloaded from ublockorigin.github.io, pgl.yoyo.org and raw.githubusercontent.com, and again each week. Nothing about you is sent. If a site breaks, hold the address and allow ads on that site alone." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les listes d’uBlock Origin, EasyList, EasyPrivacy, la liste de Peter Lowe et celle de wBlock, téléchargées depuis ublockorigin.github.io, pgl.yoyo.org et raw.githubusercontent.com, puis chaque semaine. Rien sur vous n’est envoyé. Si un site ne marche plus, autorisez les publicités sur ce site seul dans « Ce site »."
+    "Its tabs, cookies, sign-ins, history and searches are erased from this iPad.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses onglets, cookies, connexions, son historique et ses recherches sont effacés de cet iPad."
           }
         }
       }
     }
   },
-  "version" : "1.1"
+  "version": "1.0"
 }
