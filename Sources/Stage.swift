@@ -573,6 +573,9 @@ struct Zoom: View, Animatable {
             }
             .transaction { $0.animation = nil }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // Never bigger than the room it's given: a card taller in shape than
+        // the screen made this taller too, and centred, the page flew too
+        // high and dropped onto its card at the end.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
     }
 }
