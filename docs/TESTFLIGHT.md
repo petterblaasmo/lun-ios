@@ -33,7 +33,7 @@ The four lines in the project change together:
 sed -i '' -E 's/(CURRENT_PROJECT_VERSION = )[0-9]+;/\12026122702;/' Search.xcodeproj/project.pbxproj
 ```
 
-Settings in the app shows both at its foot: `0.6.0 (2026122701)`.
+Settings in the app shows both at its foot: `0.6.0 (2026123101)`.
 
 ## The steps
 
@@ -41,7 +41,7 @@ Settings in the app shows both at its foot: `0.6.0 (2026122701)`.
    `com.lunbrowser.lun`, primary language English. Skip it if there is one.
    A name must be unique in the App Store and other apps are called LUN there:
    try "Lun Browser". The name under the icon stays Lun.
-2. **Number** (ready). `2026122701` is unused. For a later build, as above, in a
+2. **Number** (ready). `2026123101` is the one now. For a later build, as above, in a
    commit of its own.
 3. **Archive** (owner, Xcode, on `main`). Destination *Any iOS Device (arm64)*,
    then Product › Archive.
